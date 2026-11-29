@@ -95,7 +95,8 @@
 }
 
 /* 핫스팟 */
-.anat-hots { position: absolute; inset: 0; }
+.anat-hots { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s ease; }
+.anat-ov.is-ready .anat-hots { opacity: 1; }
 .anat-hot {
   position: absolute;
   width: 44px;

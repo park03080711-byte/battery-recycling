@@ -1,31 +1,40 @@
 # RE:CELL 14 — 폐배터리 활용방안 14개 주제
 
-폐배터리 리사이클링 기술 조사 보고서(문헌 35편)를 바탕으로 만든 소개 웹사이트입니다.
-메인 풀페이지 스크롤 → 층위 패널 → 주제 카드 → 서브페이지(비주얼 배너 + 브레드크럼 드롭다운) 구조입니다.
+폐배터리 리사이클링 기술 조사를 바탕으로 만든 소개 웹사이트입니다(학생 과제). 참고문헌은 DOI · PMID · KCI 등재번호로 하나씩 확인했고,
+문헌 수는 `data/references.ts`에서 자동으로 셉니다.
+메인 풀페이지 스크롤(첫 화면 영상 → 해부도 → 네 층위 → 열네 개의 주제 → WHY NOW → ARCHIVE) → 주제 상세 페이지 구조입니다.
 
-- 프레임워크: Next.js 16 (App Router) + TypeScript, 외부 UI 라이브러리 없음
-- 모든 일러스트·도식은 SVG 코드로 직접 제작 (외부 사진 없음)
-- 폰트: Pretendard (jsDelivr CDN)
+- 프레임워크: Next.js 16 (App Router) + TypeScript + React 19, 외부 UI 라이브러리 없음 (실험실 3D 화면에만 three.js)
+- 그림 · 영상: 외부 사진 · 3D 모델 · AI 이미지 없이 직접 만듦 — 주제 지도 · 해부도 · 첫 화면 영상 · 네 층위 그림은
+  Blender(bpy)를 파이썬 코드로 움직여 렌더, 작은 도식 · 아이콘은 SVG 코드. 만드는 코드는 `tools/`에 주제별로 있습니다(각 폴더 README).
+- 폰트: Pretendard 가변 글꼴(SIL OFL 1.1)을 사이트에서 직접 제공 (`app/fonts`)
+- 자동 검사: ESLint · 주요 페이지 점검(Playwright, `tests/`) · GitHub Actions
 
 ## 폴더 구조
 
 ```
 app/
-  page.tsx                 메인 (풀페이지 5섹션 + 푸터)
+  page.tsx                 메인 (풀페이지 + 푸터)
   topics/page.tsx          14개 주제 한눈에
-  topics/[slug]/page.tsx   주제 상세 (14페이지 정적 생성)
+  topics/[slug]/page.tsx   주제 상세 (14페이지 정적 생성, 개편한 주제는 components/<주제>/의 전용 페이지)
+  anatomy/                 배터리팩 해부도
+  lab/                     실험실 (LAB 01 실측 · LAB 02 가상 ESP32 · LAB 03 관제실)
   about/page.tsx           사이트 소개
-  references/page.tsx      참고문헌 35편 + 정책 자료
-  globals.css              디자인 토큰 · 전체 스타일
-components/                헤더(메가메뉴), 푸터, SVG 아트, 아이콘, 시각화
+  references/page.tsx      참고문헌 + 정책 · 기업 자료
+  globals.css · rc.css · hero.css · anatomy.css   스타일
+components/
+  rc/                      주제 페이지 공통 틀 (지도 · 공정 재생 · 인용 · 문헌 목록)
+  rm · rs · rc · up · sh · sf · ad · bp · tr · ce · lc · te · sc · df   주제별 페이지 · 데이터 · 지도 좌표
+  home/ · about/ · anatomy/ · lab/   메인 · 소개 · 해부도 · 실험실
 data/
-  topics.ts                ★ 14개 주제 본문 — 내용 수정은 여기서
-  layers.ts                네 층위(경로·지원 기술·평가·설계)와 색
-  references.ts            참고문헌 35편
+  topics.ts                14개 주제 요약 (메인 카드 · 주제 목록 · 메가메뉴에 쓰임)
+  layers.ts                네 층위(경로 · 지원 기술 · 평가 · 설계)와 색
+  references.ts            참고문헌
+tools/                     Blender · 영상 · 그림 제작 코드 (사이트 빌드에는 쓰이지 않음)
+tests/                     주요 페이지 점검
 ```
 
-본문을 고치고 싶으면 `data/topics.ts`만 수정하면 됩니다. 각 주제는 `sections → blocks` 구조이고,
-블록 종류는 `p`(문단) · `list` · `note`(강조 상자) · `steps`(단계) · `table` · `viz`(시각화)입니다.
+주제 페이지의 숫자와 문장은 `components/<주제>/data.ts`에 출처 번호(src)와 근거 수준(level)과 함께 들어 있습니다.
 
 ## 내 컴퓨터에서 실행
 
@@ -36,6 +45,8 @@ npm install
 npm run dev
 # http://localhost:3000
 ```
+
+올리기 전 점검: `npm run lint` · `npm run typecheck` · `npm run build && npm run test:smoke`
 
 ## 배포 — GitHub + Vercel
 
@@ -73,4 +84,4 @@ git push -u origin main
 ## 고지
 
 학생 과제물 · 비영리 교육 목적. 언급된 기업과 관련이 없으며 기업 로고를 사용하지 않았습니다.
-기업 발표 수치(회수율 95%, CO₂ 70% 절감)는 자체 발표 기준이고, 정책 수치는 인용 시점에 따라 달라질 수 있습니다.
+기업 발표 수치는 자체 발표 기준(외부 검증 전)으로 따로 표시했고, 정책 수치는 인용 시점에 따라 달라질 수 있습니다.

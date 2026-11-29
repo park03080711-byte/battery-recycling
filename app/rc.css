@@ -113,7 +113,7 @@
 
 /* 출처 번호 · 근거 수준 */
 .rc-cite { display: inline-flex; gap: 3px; vertical-align: 0.15em; margin-left: 2px; white-space: nowrap; }
-.rc-cite a { display: inline-grid; place-items: center; min-width: 20px; height: 18px; padding: 0 5px; border: 1px solid #c9d5fe; border-radius: 5px; font-size: 11px; font-weight: 700; line-height: 1; color: var(--rc-link); text-decoration: none; background: #f7f9ff; }
+.rc-cite a { display: inline-grid; place-items: center; min-width: 24px; height: 18px; padding: 0 5px; border: 1px solid #c9d5fe; border-radius: 5px; font-size: 11px; font-weight: 700; line-height: 1; color: var(--rc-link); text-decoration: none; background: #f7f9ff; }
 .rc-cite a { position: relative; }
 .rc-cite a::after { content: ""; position: absolute; inset: -4px -1px; }
 .rc-cite a:hover { background: var(--rc-tint); border-color: var(--rc-link); }

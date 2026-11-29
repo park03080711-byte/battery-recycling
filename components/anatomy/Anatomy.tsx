@@ -33,9 +33,30 @@ function Stage({
   lidOpen: boolean;
   hotspot: (p: Part) => React.ReactNode;
 }) {
+  /* 그림이 뜨기 전에 번호만 허공에 보이지 않도록, 바탕 그림을 받은 뒤 핫스팟을 드러낸다 */
+  const base = useRef<HTMLImageElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const el = base.current;
+    if (!el?.complete || !el.naturalWidth) return; // 아직이면 onLoad가 알려 준다 (하이드레이션 전에 이미 받은 경우만 여기서)
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
   return (
-    <div className={`anat-ov${hover ? " is-hover" : ""}`}>
-      <img className="anat-img anat-base" src={src("pack_closed")} srcSet={srcSet("pack_closed")} sizes={SIZES} width={RATIO.w} height={RATIO.h} alt="" decoding="async" />
+    <div className={`anat-ov${hover ? " is-hover" : ""}${ready ? " is-ready" : ""}`}>
+      <img
+        ref={base}
+        className="anat-img anat-base"
+        src={src("pack_closed")}
+        srcSet={srcSet("pack_closed")}
+        sizes={SIZES}
+        width={RATIO.w}
+        height={RATIO.h}
+        alt=""
+        decoding="async"
+        onLoad={() => setReady(true)}
+        onError={() => setReady(true)}
+      />
       <img
         className={`anat-img anat-open${lidOpen ? " is-on" : ""}`}
         src={src("pack_open")}

@@ -7,3 +7,5 @@ next-env.d.ts
 .DS_Store
 test-results
 playwright-report
+# Claude 작업 창이 PC 폴더에 남기는 미리보기 그림 (사이트와 무관)
+Claude outputs/

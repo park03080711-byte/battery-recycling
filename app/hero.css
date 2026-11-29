@@ -110,7 +110,7 @@
   gap: calc(5 * var(--u));
   height: calc(var(--lb) - 8 * var(--u));
   min-height: 24px;
-  min-width: calc(22 * var(--u));
+  min-width: max(calc(22 * var(--u)), 24px);   /* 폰에서도 누르는 크기 24px 이상 (WCAG 2.5.8) */
   padding: 0 calc(5 * var(--u));
   border-radius: 999px;
   font-size: max(calc(14 * var(--u)), 12px);
