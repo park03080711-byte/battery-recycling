@@ -246,7 +246,104 @@ def build_design(M):
         seg_line((u, v, 0.5), (u, v, zl), 0.014, M["grid"], dash=0.12, gap=0.1)
 
 
-BUILD = {"paths": build_paths, "support": build_support, "evaluation": build_eval, "design": build_design}
+# ───────────────────────── 메인 WHY NOW · ARCHIVE ─────────────────────────
+def pack(M, u, v, z, body="navy", rot=0.0):
+    """작은 배터리 팩 하나 (0.86 × 0.58 × 0.22)"""
+    box(0.86, 0.58, 0.22, u, v, z, M[body], bevel=0.035, seg=3, rotz=rot)
+    box(0.7, 0.07, 0.012, u, v, z + 0.22, M["teal"] if body == "navy" else M["body"], bevel=0)
+    for du in (-0.27, 0.27):
+        cyl(0.04, 0.035, u + du, v - 0.2, z + 0.22, M["amber"] if body == "navy" else M["navy2"], seg=12)
+
+
+WHY_ANCHORS = {}
+
+
+def build_why(M):
+    """2023년 사용후 배터리 2,355개 = 팩 하나, 2030년 전망 107,500개 = 팩 46개 (6 × 4 칸 두 층 = 48칸에서 둘 비움)"""
+    cu, cv = 1.2, -0.6
+    nu, nv, nz = 6, 4, 2
+    pu, pv, pz = 0.98, 0.7, 0.24
+    box(nu * pu + 0.4, nv * pv + 0.4, 0.16, cu, cv, 0, M["body2"], bevel=0.04)
+    k = 0
+    for l in range(nz):
+        for j in range(nv):
+            for i in range(nu):
+                if l == nz - 1 and j == nv - 1 and i >= nu - 2:
+                    continue  # 46개 = 48칸 중 맨 위 앞 모서리 둘 비움
+                pack(M, cu - (nu - 1) * pu / 2 + i * pu, cv - (nv - 1) * pv / 2 + j * pv, 0.16 + l * pz)
+                k += 1
+    assert k == 46
+    # 2023: 작은 받침 위 하나 (호박색) + 바닥 고리
+    su, sv = -2.5, 3.0
+    cyl(0.95, 0.03, su, sv, 0, M["amber"], seg=64)
+    cyl(0.88, 0.05, su, sv, 0, M["body"], seg=64)
+    pack(M, su, sv, 0.05, body="amber")
+    WHY_ANCHORS["y2023"] = (su + 0.4, sv + 1.2, 0.0)
+    WHY_ANCHORS["y2030"] = (cu + 1.6, cv + nv * pv / 2 + 1.0, 0.0)
+
+
+def build_archive(M):
+    """모든 수치에는 출처가 — 서 있는 자료 판(막대 그래프 · 출처 줄) + 책 더미(층위 넷의 색) + 돋보기"""
+    # 자료 판
+    rbox(0.08, 2.2, 2.8, 0.0, 0.2, 1.5, M["body"], (0, 0, 0), bevel=0.04)
+    box(0.5, 2.0, 0.1, 0.12, 0.2, 0, M["body2"], bevel=0.03)
+    for k, (h, m) in enumerate([(0.55, "blue_l"), (0.85, "blue_l"), (1.25, "blue")]):
+        box(0.06, 0.34, h, 0.06, -0.45 + k * 0.48, 0.95, M[m], bevel=0.01)
+    for k in range(3):
+        box(0.02, 1.6 - k * 0.35, 0.05, 0.05, 0.2 - k * 0.17, 2.55 - k * 0.16, M["navy2"], bevel=0)
+    for k in range(2):
+        box(0.02, 1.5 - k * 0.4, 0.04, 0.05, 0.15 - k * 0.2, 0.55 - k * 0.14, M["steel"], bevel=0)
+    sphere(0.09, 0.08, 0.95, 2.28, M["sun"])
+    # 책 더미 (층위 넷의 색)
+    for k, m in enumerate(["ni", "blue", "rose", "gold"]):
+        rz = [0.08, -0.12, 0.18, -0.05][k]
+        box(1.3, 0.95, 0.2, 1.55, 1.25, k * 0.21, M[m], bevel=0.03, rotz=rz)
+        box(1.24, 0.9, 0.16, 1.57, 1.25, k * 0.21 + 0.02, M["paper"], bevel=0.01, rotz=rz)
+    # 돋보기
+    PL.ring(0.42, 0.08, 1.4, -1.3, 0.04, M["navy"], t=0.08)
+    cyl(0.4, 0.02, 1.4, -1.3, 0.06, M["cloud"], seg=48)
+    rod((1.7, -0.98, 0.08), (2.25, -0.45, 0.08), 0.07, M["navy"])
+
+
+# ───────────────────────── 메인 ARCHIVE 카드 아이콘 ─────────────────────────
+def build_ic_topics(M):
+    box(1.9, 1.9, 0.1, 0, 0, 0, M["body2"], bevel=0.04)
+    for (u, v, m, h) in [(-0.45, -0.45, "ni", 0.5), (0.45, -0.45, "blue", 0.75), (-0.45, 0.45, "rose", 0.6), (0.45, 0.45, "gold", 0.4)]:
+        box(0.78, 0.78, h, u, v, 0.1, M["body"], bevel=0.04)
+        box(0.8, 0.8, 0.06, u, v, 0.1 + h, M[m], bevel=0.02)
+
+
+def build_ic_about(M):
+    box(1.6, 1.2, 0.08, 0, 0, 0, M["body2"], bevel=0.03)
+    rbox(0.08, 1.3, 1.5, 0.0, 0.0, 0.85, M["body"], (0, 0, 0), bevel=0.04)
+    sphere(0.16, 0.06, -0.38, 1.3, M["blue"])
+    for k in range(3):
+        box(0.02, 0.8 - k * 0.2, 0.06, 0.05, 0.05 + k * 0.1, 0.95 - k * 0.22, M["navy2"], bevel=0)
+    box(0.5, 0.36, 0.3, 0.55, 0.38, 0.08, M["teal"], bevel=0.03)
+
+
+def build_ic_refs(M):
+    for k, m in enumerate(["navy", "blue", "teal"]):
+        rz = [0.0, 0.12, -0.08][k]
+        box(1.4, 1.0, 0.24, 0, 0, k * 0.25, M[m], bevel=0.03, rotz=rz)
+        box(1.34, 0.94, 0.2, 0.02, 0, k * 0.25 + 0.02, M["paper"], bevel=0.01, rotz=rz)
+    rbox(1.2, 0.85, 0.03, 0.0, 0.0, 0.83, M["body"], (0.0, 0.25, 0.1), bevel=0.01)
+
+
+def build_ic_lab(M):
+    box(1.7, 1.0, 0.08, 0, 0, 0, M["navy"], bevel=0.02)
+    box(0.5, 0.5, 0.12, -0.2, 0, 0.08, M["steel"], bevel=0.02)
+    for k in range(8):
+        for v in (-0.42, 0.42):
+            box(0.05, 0.05, 0.1, -0.7 + k * 0.2, v, 0.08, M["gold"], bevel=0)
+    cyl(0.12, 0.34, 0.55, -0.15, 0.08, M["body"], seg=24)
+    sphere(0.08, 0.55, 0.25, 0.16, M["led"])
+    PL.poly_pipe([(0.55, -0.15, 0.42), (0.55, -0.15, 0.6), (0.2, 0.1, 0.6), (-0.2, 0.0, 0.2)], 0.02, M["amber"])
+
+
+BUILD = {"paths": build_paths, "support": build_support, "evaluation": build_eval, "design": build_design,
+         "why": build_why, "archive": build_archive,
+         "ic_topics": build_ic_topics, "ic_about": build_ic_about, "ic_refs": build_ic_refs, "ic_lab": build_ic_lab}
 
 
 def build(name):

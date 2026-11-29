@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { layers } from "@/data/layers";
 import { topics, topicsByLayer } from "@/data/topics";
 import SubVisual from "@/components/sub/SubVisual";
 import Footer from "@/components/Footer";
 import LayerNav from "@/components/topics/LayerNav";
 import { revamped } from "@/components/about/data";
+import HoverLink from "@/components/HoverLink";
 
 export const metadata: Metadata = { title: "14개 주제 한눈에" };
 
@@ -83,7 +83,7 @@ export default function TopicsPage() {
                           <span className="en">{t.en}</span>
                         </p>
                         <h3>
-                          <Link href={`/topics/${t.slug}`}>{t.title}</Link>
+                          <HoverLink href={`/topics/${t.slug}`}>{t.title}</HoverLink>
                         </h3>
                         <p className="tl">{t.tagline}</p>
                         {f && (
@@ -128,9 +128,9 @@ export default function TopicsPage() {
                   {topics.map((t) => (
                     <tr key={t.slug}>
                       <td>
-                        <Link href={`/topics/${t.slug}`}>
+                        <HoverLink href={`/topics/${t.slug}`}>
                           {t.no} {t.title}
-                        </Link>
+                        </HoverLink>
                       </td>
                       <td>{t.coverage}</td>
                       <td>{REV[t.slug]?.scene ?? "—"}</td>

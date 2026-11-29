@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import HoverLink from "@/components/HoverLink";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import HeroPlate, { HeroRingFront } from "./HeroPlate";
 import HeroLife, { type LifeStep } from "./HeroLife";
@@ -209,7 +210,7 @@ export default function Hero({ refTotal, life }: { refTotal: number; life: LifeS
                 재제조부터 분해를 고려한 설계까지, 열네 갈래의 길.
               </span>
             </div>
-            <Link className="hx-panel hx-l hx-c hx-r" style={at(58, -165)} href="/topics/soh-diagnosis" aria-label="잔존용량에 따른 경로 분기 — 05 잔존수명 진단으로 이동">
+            <HoverLink className="hx-panel hx-l hx-c hx-r" style={at(58, -165)} href="/topics/soh-diagnosis" aria-label="잔존용량에 따른 경로 분기 — 05 잔존수명 진단으로 이동">
               <span className="hx-p-title">잔존용량</span>
               <span className="hx-dot" />
               <span className="hx-shield">
@@ -237,7 +238,7 @@ export default function Hero({ refTotal, life }: { refTotal: number; life: LifeS
                 <i className="seg-b" />
                 <i className="seg-c" />
               </span>
-            </Link>
+            </HoverLink>
           </div>
 
           {/* 배터리의 일생 영상 — Blender로 직접 모델링 · 렌더(tools/hero/life.py). 넓은 화면에서는 제목과 패널 사이 빈 통로에,

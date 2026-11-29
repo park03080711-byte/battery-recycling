@@ -42,6 +42,9 @@ for name in WHICH:
     sc.view_settings.look = "None"
     sc.view_settings.exposure = float(args.get("exp", -0.1))
     sc.cycles.max_bounces = 6
+    if name == "why":  # 2023 · 2030 이름표 자리 (그림 안 비율 %)
+        import json as _j
+        _j.dump(S.project(cam, {k: PL.L(*v) for k, v in PN.WHY_ANCHORS.items()}), open(f"{OUT}/why_coords.json", "w"))
     sc.render.filepath = f"{OUT}/{name}.png"
     t0 = time.time()
     bpy.ops.render.render(write_still=True)

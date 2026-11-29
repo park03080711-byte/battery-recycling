@@ -8,9 +8,8 @@ import { AnatomyPreview } from "@/components/anatomy/Anatomy";
 import { parts } from "@/data/anatomy";
 import TopicGrid from "@/components/home/TopicGrid";
 import Footer from "@/components/Footer";
-import { ReportBg, WhyArt } from "@/components/Art";
 import LayerArt from "@/components/home/LayerArt";
-import { ReportIcon } from "@/components/Icons";
+import HoverLink from "@/components/HoverLink";
 
 const sections = [
   { id: "s-intro", label: "INTRO" },
@@ -19,6 +18,14 @@ const sections = [
   { id: "s-topics", label: "TOPICS" },
   { id: "s-why", label: "WHY NOW" },
   { id: "s-report", label: "ARCHIVE" },
+];
+
+/* WHY NOW 숫자 넷 — 각 숫자를 다룬 주제 페이지로 잇는다 (출처는 그 페이지에 번호로) */
+const whyStats = [
+  { v: "107,500개", label: "2030년 국내 사용후 배터리 배출 전망", note: "2023년 2,355개 · 환경부 등 집계", href: "/topics/supply-chain", to: "13 공급망 · 자원안보" },
+  { v: "리튬 50%", label: "EU 폐배터리 리튬 추출률 목표", note: "2027년 말까지 · EU 배터리 규정", href: "/topics/recycling", to: "03 재활용" },
+  { v: "58%+", label: "광산 원료보다 줄어든 재활용 원료의 환경영향", note: "미국 재활용 공장 실제 자료 · 온실가스 · 에너지 · 물", href: "/topics/lca", to: "11 전과정평가" },
+  { v: "4 / 9", label: "재활용 공정 9종 가운데 상용 · 준상용", note: "나머지 5종은 연구 단계", href: "/topics/recycling#rc-nine", to: "03 재활용 · 공정 9종" },
 ];
 
 /* 첫 화면 영상의 여섯 단계 — 각 단계를 다루는 주제 페이지로 잇는다 (시각은 tools/hero/life.py의 STAGES와 같다) */
@@ -90,9 +97,9 @@ export default function Home() {
                     <ul>
                       {topicsByLayer(l.id).map((t) => (
                         <li key={t.slug}>
-                          <Link href={`/topics/${t.slug}`}>
+                          <HoverLink href={`/topics/${t.slug}`}>
                             {t.no} {t.title}
-                          </Link>
+                          </HoverLink>
                         </li>
                       ))}
                     </ul>
@@ -129,38 +136,46 @@ export default function Home() {
             폐배터리 재활용은 환경 보호라는 명분만으로 움직이는 분야가 아닙니다. 전기차 배터리의 교체 주기가 돌아오고, EU는 재생원료 사용을 시장 진입
             요건으로 바꿨습니다.
           </p>
-          <div className="why-stats">
-            <div>
-              <b>107,500개</b>
-              <span>2030년 국내 사용후 배터리 배출 전망</span>
-              <small>2023년 약 2,355개 · 환경 당국 추정</small>
-            </div>
-            <div>
-              <b>리튬 50%</b>
-              <span>EU 폐배터리 리튬 추출률 목표</span>
-              <small>2027년 · EU 배터리 규정</small>
-            </div>
-            <div>
-              <b>95%+</b>
-              <span>습식제련 금속 회수율</span>
-              <small>국내 기업 자체 발표 기준</small>
-            </div>
-            <div>
-              <b>9 → 4</b>
-              <span>재활용 공정 분류 중 상용화</span>
-              <small>상용·준상용 4 · 이론·연구 5</small>
-            </div>
-          </div>
+          <ul className="why-stats">
+            {whyStats.map((w) => (
+              <li key={w.v}>
+                <HoverLink href={w.href}>
+                  <b>{w.v}</b>
+                  <span>{w.label}</span>
+                  <small>{w.note}</small>
+                  <em>
+                    {w.to} <span aria-hidden="true">→</span>
+                  </em>
+                </HoverLink>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="why-art">
-          <WhyArt />
+          <figure className="why-3d">
+            <div className="why-stage">
+              {/* 장식 그림 — 뜻은 아래 이름표와 설명 글이 전한다 */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/home/why.webp" width={1400} height={592} alt="" loading="lazy" decoding="async" />
+              <span className="why-lbl y23" style={{ left: "20.8%", top: "62.6%" }}>
+                <b>2023</b>2,355개
+              </span>
+              <span className="why-lbl y30" style={{ left: "57.1%", top: "79.7%" }}>
+                <b>2030</b>107,500개 (전망)
+              </span>
+            </div>
+            <figcaption>
+              팩 하나 = 2023년 한 해 사용후 배터리 약 2,355개. 2030년 전망 107,500개는 팩 약 46개입니다(환경부 등 집계).
+            </figcaption>
+          </figure>
         </div>
       </section>
 
       {/* 자료실 */}
       <section className="fp-section sec-report" id="s-report" aria-labelledby="report-title">
         <div className="report-bg">
-          <ReportBg />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/home/archive.webp" width={761} height={981} alt="" loading="lazy" decoding="async" />
         </div>
         <div className="report-inner">
           <span className="eyebrow">ARCHIVE</span>
@@ -172,7 +187,7 @@ export default function Home() {
           <div className="report-cards four">
             <div className="report-card">
               <div className="ic">
-                <ReportIcon kind="topics" />
+                <img src="/home/ic-topics.webp" alt="" loading="lazy" decoding="async" />
               </div>
               <h3>주제 한눈에</h3>
               <p>
@@ -186,7 +201,7 @@ export default function Home() {
             </div>
             <div className="report-card">
               <div className="ic">
-                <ReportIcon kind="report" />
+                <img src="/home/ic-about.webp" alt="" loading="lazy" decoding="async" />
               </div>
               <h3>사이트 소개</h3>
               <p>
@@ -200,7 +215,7 @@ export default function Home() {
             </div>
             <div className="report-card">
               <div className="ic">
-                <ReportIcon kind="refs" />
+                <img src="/home/ic-refs.webp" alt="" loading="lazy" decoding="async" />
               </div>
               <h3>참고문헌</h3>
               <p>
@@ -214,7 +229,7 @@ export default function Home() {
             </div>
             <div className="report-card">
               <div className="ic">
-                <ReportIcon kind="lab" />
+                <img src="/home/ic-lab.webp" alt="" loading="lazy" decoding="async" />
               </div>
               <h3>실험실</h3>
               <p>

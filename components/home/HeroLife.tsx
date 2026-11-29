@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import HoverLink from "@/components/HoverLink";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /* 첫 화면 가운데의 "배터리의 일생" 반복 영상 (15초 · 무음).
@@ -294,7 +294,7 @@ export default function HeroLife({ steps }: { steps: LifeStep[] }) {
                 data-on={i === stage ? "" : undefined}
                 data-done={i < stage ? "" : undefined}
               >
-                <Link
+                <HoverLink
                   href={s.href}
                   aria-label={`${i + 1}단계 ${s.label} — ${s.to} 보기`}
                   aria-current={i === stage ? "step" : undefined}
@@ -306,7 +306,7 @@ export default function HeroLife({ steps }: { steps: LifeStep[] }) {
                     {s.label}
                   </span>
                   <i aria-hidden="true" />
-                </Link>
+                </HoverLink>
               </li>
             ))}
           </ol>

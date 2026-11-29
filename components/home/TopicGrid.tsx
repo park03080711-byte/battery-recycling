@@ -2,11 +2,11 @@
 
 /* 메인 '열네 개의 주제' — 층위별로 묶은 카드. 카드마다 그 주제 지도의 축소 그림(소개 페이지 개편 현황과 같은 public/about/*.webp).
    층위마다 한 줄 머리(A · 처리 경로 01—04 · 질문)를 두고, 칸 수로 강약을 준다: 처리 경로 4칸 · 지원 기술 3칸 × 2줄 · 평가 3칸 · 설계는 넓은 한 장. */
-import Link from "next/link";
 import { useState } from "react";
 import { layers, type LayerId } from "@/data/layers";
 import { topicsByLayer } from "@/data/topics";
 import { revamped } from "@/components/about/data";
+import HoverLink from "@/components/HoverLink";
 
 const THUMB: Record<string, string> = Object.fromEntries(revamped.map((r) => [r.slug, r.thumb]));
 
@@ -50,7 +50,7 @@ export default function TopicGrid() {
                   <div className="body">
                     <span className="no">{t.no}</span>
                     <h4>
-                      <Link href={`/topics/${t.slug}`}>{t.title}</Link>
+                      <HoverLink href={`/topics/${t.slug}`}>{t.title}</HoverLink>
                     </h4>
                     <p>{l.id === "design" ? t.lead : t.tagline}</p>
                   </div>

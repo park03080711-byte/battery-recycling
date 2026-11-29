@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { layers } from "@/data/layers";
 import { topicBySlug, topicsByLayer } from "@/data/topics";
 import { Logo } from "./Icons";
+import HoverLink from "@/components/HoverLink";
 
 const menu = [
   { href: "/about", label: "소개" },
@@ -146,10 +147,10 @@ export default function Header({ refTotal }: { refTotal: number }) {
                   <span>{l.range}</span>
                 </h3>
                 {topicsByLayer(l.id).map((t) => (
-                  <Link key={t.slug} href={`/topics/${t.slug}`} tabIndex={megaOpen ? 0 : -1} onClick={() => setMegaOpen(false)}>
+                  <HoverLink key={t.slug} href={`/topics/${t.slug}`} tabIndex={megaOpen ? 0 : -1} onClick={() => setMegaOpen(false)}>
                     <em>{t.no}</em>
                     {t.title}
-                  </Link>
+                  </HoverLink>
                 ))}
               </div>
             ))}
@@ -159,26 +160,26 @@ export default function Header({ refTotal }: { refTotal: number }) {
 
       {mobileOpen && (
         <nav className="mobile-nav" aria-label="전체 메뉴">
-          <Link href="/about"><em>—</em>소개</Link>
-          <Link href="/anatomy"><em>—</em>배터리팩 해부도</Link>
-          <Link href="/topics"><em>—</em>14개 주제 한눈에</Link>
+          <HoverLink href="/about"><em>—</em>소개</HoverLink>
+          <HoverLink href="/anatomy"><em>—</em>배터리팩 해부도</HoverLink>
+          <HoverLink href="/topics"><em>—</em>14개 주제 한눈에</HoverLink>
           {layers.map((l) => (
             <div key={l.id}>
               <h3>{l.no}. {l.title}</h3>
               {topicsByLayer(l.id).map((t) => (
-                <Link key={t.slug} href={`/topics/${t.slug}`}>
+                <HoverLink key={t.slug} href={`/topics/${t.slug}`}>
                   <em>{t.no}</em>
                   {t.title}
-                </Link>
+                </HoverLink>
               ))}
             </div>
           ))}
           <h3>실험실</h3>
-          <Link href="/lab/ess-monitoring"><em>01</em>ESS 상태진단 실험</Link>
-          <Link href="/lab/virtual-esp32"><em>02</em>가상 ESP32 실험대</Link>
-          <Link href="/lab/control-room"><em>03</em>관제실</Link>
+          <HoverLink href="/lab/ess-monitoring"><em>01</em>ESS 상태진단 실험</HoverLink>
+          <HoverLink href="/lab/virtual-esp32"><em>02</em>가상 ESP32 실험대</HoverLink>
+          <HoverLink href="/lab/control-room"><em>03</em>관제실</HoverLink>
           <h3>자료</h3>
-          <Link href="/references"><em>—</em>참고문헌 {refTotal}편</Link>
+          <HoverLink href="/references"><em>—</em>참고문헌 {refTotal}편</HoverLink>
         </nav>
       )}
     </>

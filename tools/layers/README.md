@@ -23,3 +23,17 @@ python compose.py out ../../public/home ../../public/topics   # 층위색 그러
 - 처리 경로 장면의 떠 있는 섬은 바닥 그림자를 끕니다(어두운 구멍처럼 보여서). 세로로 긴 장면이라 카메라 `sensor_fit`을 가로 기준으로 둡니다.
 - '주제 한눈에'(/topics): 머리 배너에 네 물체를 한 줄로 세운 띠 그림(`public/topics/banner.webp`, 투명), 층위 머리 옆에 폰용 그림(`layer-<층위>-m.webp`)을 다시 씁니다.
 - 층위색은 `components/Art.tsx`의 `layerGrad`, `app/globals.css`의 `.panel[data-layer]`와 같은 값입니다.
+
+## 메인 WHY NOW · ARCHIVE 그림
+
+```bash
+python render.py which=why w=1400 s=64 out=out          # 팩 하나(2023) 대 팩 46개(2030) + 이름표 좌표 why_coords.json
+python render.py which=archive w=1000 s=64 out=out      # 자료 판 · 층위색 책 더미 · 돋보기
+python render.py which=ic_topics,ic_about,ic_refs,ic_lab w=360 s=64 out=out   # ARCHIVE 카드 아이콘 넷
+python compose_home.py out ../../public/home
+```
+
+- WHY NOW: 팩 하나 = 2023년 사용후 배터리 약 2,355개, 2030년 전망 107,500개 ≈ 팩 46개(6 × 4 칸 두 층 = 48칸에서 둘 비움).
+  2023 · 2030 이름표는 HTML 글자로 `why_coords.json` 위치에 얹습니다(`app/page.tsx`). why.webp는 좌표가 맞도록 자르지 않습니다.
+- ARCHIVE: 책 넷은 네 층위 색(초록 · 파랑 · 분홍 · 황토). 카드 아이콘: 주제 한눈에(층위색 칸 넷) · 사이트 소개(안내판) · 참고문헌(책 더미) · 실험실(ESP32 기판).
+

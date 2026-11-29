@@ -191,43 +191,6 @@ export function FactIcon({ kind, size = 56 }: { kind: number; size?: number }) {
   return <Frame size={size}>{icons[kind % icons.length]}</Frame>;
 }
 
-export function ReportIcon({ kind }: { kind: "report" | "refs" | "topics" | "lab" }) {
-  const map = {
-    report: (
-      <>
-        <circle cx="16" cy="14" r="8" fill={ACCENT} stroke="none" />
-        <rect x="12" y="8" width="24" height="32" rx="2" />
-        <path d="M17 17h14M17 22h14M17 27h9" />
-        <path d="M28 32l3 3 5-6" />
-      </>
-    ),
-    refs: (
-      <>
-        <circle cx="32" cy="14" r="8" fill={ACCENT} stroke="none" />
-        <path d="M8 12c6-2 11-1 16 2v26c-5-3-10-4-16-2z" />
-        <path d="M40 12c-6-2-11-1-16 2v26c5-3 10-4 16-2z" />
-      </>
-    ),
-    lab: (
-      <>
-        <circle cx="30" cy="30" r="8" fill={ACCENT} stroke="none" />
-        <path d="M19 8h10M21 8v11L11 37a2.5 2.5 0 0 0 2.2 3.7h21.6A2.5 2.5 0 0 0 37 37L27 19V8" />
-        <path d="M15 30h18" />
-      </>
-    ),
-    topics: (
-      <>
-        <circle cx="16" cy="16" r="8" fill={ACCENT} stroke="none" />
-        <rect x="8" y="8" width="13" height="13" rx="2" />
-        <rect x="27" y="8" width="13" height="13" rx="2" />
-        <rect x="8" y="27" width="13" height="13" rx="2" />
-        <rect x="27" y="27" width="13" height="13" rx="2" />
-      </>
-    ),
-  };
-  return <Frame size={84}>{map[kind]}</Frame>;
-}
-
 export function Logo({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">

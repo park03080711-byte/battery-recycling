@@ -2,6 +2,7 @@ import Link from "next/link";
 import { layers } from "@/data/layers";
 import { topicsByLayer } from "@/data/topics";
 import { Logo } from "./Icons";
+import HoverLink from "@/components/HoverLink";
 
 export default function Footer({ snap = false }: { snap?: boolean }) {
   return (
@@ -22,18 +23,18 @@ export default function Footer({ snap = false }: { snap?: boolean }) {
             <div key={l.id}>
               <h2>{l.en}</h2>
               {topicsByLayer(l.id).map((t) => (
-                <Link key={t.slug} href={`/topics/${t.slug}`}>
+                <HoverLink key={t.slug} href={`/topics/${t.slug}`}>
                   {t.no} {t.title}
-                </Link>
+                </HoverLink>
               ))}
             </div>
           ))}
           <div>
             <h2>ARCHIVE</h2>
-            <Link href="/about">사이트 소개</Link>
-            <Link href="/topics">주제 한눈에</Link>
-            <Link href="/lab">실험실</Link>
-            <Link href="/references">참고문헌</Link>
+            <HoverLink href="/about">사이트 소개</HoverLink>
+            <HoverLink href="/topics">주제 한눈에</HoverLink>
+            <HoverLink href="/lab">실험실</HoverLink>
+            <HoverLink href="/references">참고문헌</HoverLink>
           </div>
         </div>
       </div>
