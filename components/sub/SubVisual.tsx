@@ -53,17 +53,26 @@ export default function SubVisual({
   en,
   big,
   crumbs,
+  art,
 }: {
   layer: LayerId | "neutral";
   seed?: number;
   en: string;
   big: string;
   crumbs: Crumb[];
+  /** 별자리 선 그림 대신 쓸 3D 띠 그림 (투명 배경, 오른쪽 아래에 얹힘) */
+  art?: { src: string; w: number; h: number };
 }) {
   return (
-    <div className="sub-visual">
+    <div className={`sub-visual${art ? " has-art" : ""}`}>
       <div className="sub-visual-art">
-        <SubVisualArt layer={layer} seed={seed} />
+        {art ? (
+          // 장식 그림 — 제목 · 경로 탐색이 뜻을 전한다
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="sv-3d" src={art.src} width={art.w} height={art.h} alt="" decoding="async" fetchPriority="high" />
+        ) : (
+          <SubVisualArt layer={layer} seed={seed} />
+        )}
       </div>
       <div className="sub-visual-copy">
         <div className="en">{en}</div>

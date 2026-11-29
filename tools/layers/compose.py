@@ -4,7 +4,8 @@
   물체는 가운데 폭 36% · 높이 13~58% 안에 — 위쪽은 메뉴 바, 아래 40%는 제목 · 설명 · 주제 버튼 자리.
   마지막(설계) 칸은 오른쪽 위치 표시 점을 피하려고 물체를 조금 왼쪽으로.
 폰 (780×440, 투명 배경): 패널 맨 위 띠 그림. 물체를 가운데에 높이 84% 안으로.
-python compose.py <렌더 폴더> <public/home>
+python compose.py <렌더 폴더> <public/home> [<public/topics>]
+<public/topics>를 주면 '주제 한눈에' 머리 배너용 띠 그림(네 물체를 한 줄로, 투명 배경)도 만든다.
 """
 import sys, os
 from PIL import Image, ImageDraw, ImageFilter
@@ -88,3 +89,38 @@ for name, (top, bot) in GRAD.items():
     m.save(f"{dst}/layer-{name}-m.webp", "WEBP", quality=86, method=6)
     print(name, "obj", obj.size, "desk box", [round(v) for v in bx],
           *[f"{f} {os.path.getsize(f'{dst}/{f}') // 1024}KB" for f in (f"layer-{name}.webp", f"layer-{name}-700.webp", f"layer-{name}-m.webp")])
+
+
+# '주제 한눈에' 머리 배너: 네 물체를 같은 높이로 한 줄에 (투명 배경, 남색 배너 위에 얹힘)
+if len(sys.argv) > 3:
+    bdst = sys.argv[3]
+    os.makedirs(bdst, exist_ok=True)
+    OH, GAP, PAD = 340, 70, 30
+    objs = []
+    for name in GRAD:
+        o = Image.open(f"{src}/{name}.png").convert("RGBA")
+        fw, fh = round(o.width * 0.1), round(o.height * 0.1)
+        fade = Image.new("L", o.size, 0)
+        ImageDraw.Draw(fade).rectangle((fw, fh, o.width - fw, o.height - fh), fill=255)
+        fade = fade.filter(ImageFilter.GaussianBlur(min(fw, fh) * 0.6))
+        o.putalpha(Image.composite(o.getchannel("A"), Image.new("L", o.size, 0), fade))
+        o = o.crop(o.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox())
+        objs.append(o.resize((round(o.width * OH / o.height), OH), Image.LANCZOS))
+    BW = sum(o.width for o in objs) + GAP * (len(objs) - 1) + PAD * 2
+    BH = OH + PAD * 2
+    gm = Image.new("L", (BW, BH), 0)
+    d = ImageDraw.Draw(gm)
+    x = PAD
+    for o in objs:
+        cx = x + o.width / 2
+        d.ellipse((cx - o.width * 0.55, BH * 0.15, cx + o.width * 0.55, BH * 0.85), fill=34)
+        x += o.width + GAP
+    gm = gm.filter(ImageFilter.GaussianBlur(OH * 0.18))
+    b = Image.new("RGBA", (BW, BH), (255, 255, 255, 0))
+    b.putalpha(gm)
+    x = PAD
+    for o in objs:
+        b.paste(o, (x, PAD), o)
+        x += o.width + GAP
+    b.save(f"{bdst}/banner.webp", "WEBP", quality=86, method=6)
+    print("banner", b.size, os.path.getsize(f"{bdst}/banner.webp") // 1024, "KB")

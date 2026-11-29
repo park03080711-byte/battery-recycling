@@ -616,7 +616,7 @@ export const topics: Topic[] = [
     en: "Supply Chain & Resource Security",
     tagline: "폐배터리는 도시광산이다",
     lead: "배터리 원료는 몇몇 나라에서 캐고 더 적은 나라에서 정제됩니다. 다 쓴 배터리에서 원료를 되찾는 도시광산은 이 쏠림을 덜어 줄 수 있지만, 국내 배출량이 늘기 전까지는 채우는 몫이 작아 설비 · 수입 원료 · 정책이 함께 맞물려야 합니다.",
-    coverage: "심층 분석",
+    coverage: "확장 후보",
     facts: [
       { value: "72%", label: "핵심 광물 정제 1위 나라의 평균 점유율 (2025)", note: "IEA 2026, 희토류 제외" },
       { value: "11%", label: "2030년 국내 사용후 배터리가 채우는 국내 전처리 용량", note: "김유정, 2024" },
@@ -659,7 +659,7 @@ export const topics: Topic[] = [
     en: "Design for Disassembly",
     tagline: "처리하기 쉽게, 처음부터",
     lead: "앞의 열세 주제는 이미 만들어진 배터리를 어떻게 처리할지 다룹니다. 이 주제는 순서를 뒤집습니다. 나사 · 접착제 · 용접처럼 만들 때 고른 방식이 다 쓴 뒤 몇 분 만에 뜯기느냐, 통째로 파쇄되느냐를 이미 정해 두기 때문입니다.",
-    coverage: "심층 분석",
+    coverage: "확장 후보",
     facts: [
       { value: "1,810개", label: "닛산 리프 40 kWh 팩을 셀까지 뜯을 때 풀어야 하는 나사", note: "Lander 외, 2023" },
       { value: "194→47달러", label: "팩 하나를 셀까지 손으로 뜯는 비용 (리프 → BYD 한)", note: "Lander 외, 2023 · 영국 인건비 기준" },

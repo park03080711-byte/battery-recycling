@@ -62,7 +62,7 @@ export function TopicHead({ slug, sub, lead, papers, kpis, asOf = "2026년 9월"
             <p className="rc-lead">{lead}</p>
             <dl className="rc-facts-inline">
               <div>
-                <dt>조사 비중</dt>
+                <dt>바탕 보고서 비중</dt>
                 <dd>{t.coverage}</dd>
               </div>
               <div>
