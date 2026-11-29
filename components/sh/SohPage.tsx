@@ -177,7 +177,7 @@ export default function SohPage() {
               </dl>
             </section>
 
-            <RefsSection papers={papers} other={other} note={<>보강 — 50~54번 문헌은 2026년 9월 이 페이지를 개편하며 추가했습니다. 54번은 국내 연구입니다. 23번은 동료심사 전 프리프린트입니다.</>} />
+            <RefsSection slug="soh-diagnosis" papers={papers} other={other} note={<>보강 — 50~54번 문헌은 2026년 9월 이 페이지를 개편하며 추가했습니다. 54번은 국내 연구입니다. 23번은 동료심사 전 프리프린트입니다.</>} />
             <NextNav slug="soh-diagnosis" />
           </div>
         </div>

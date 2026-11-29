@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 src, dst = sys.argv[1], sys.argv[2]
 os.makedirs(dst, exist_ok=True)
-GRAD = {  # components/Art.tsx layerGrad와 같은 값 (위 = 밝은 색, 아래 = 어두운 색)
+GRAD = {  # app/globals.css .panel[data-layer] 그러데이션과 같은 값 (위 = 밝은 색, 아래 = 어두운 색)
     "paths": ("#1a8a70", "#0b4f40"),
     "support": ("#2a63c4", "#0a2d6b"),
     "evaluation": ("#c24a72", "#6e1b38"),

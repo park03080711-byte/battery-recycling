@@ -218,7 +218,7 @@ export default function CertificationPage() {
               </div>
             </section>
 
-            <RefsSection papers={papers} other={other} note={<>보강 — 81~85번 문헌은 2026년 11월 이 페이지를 개편하며 추가했습니다. 85번은 국내 연구입니다.</>} />
+            <RefsSection slug="certification" papers={papers} other={other} note={<>보강 — 81~85번 문헌은 2026년 11월 이 페이지를 개편하며 추가했습니다. 85번은 국내 연구입니다.</>} />
             <NextNav slug="certification" />
           </div>
         </div>

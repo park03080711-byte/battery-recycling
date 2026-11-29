@@ -199,7 +199,7 @@ export default function UpcyclingPage() {
               </aside>
             </section>
 
-            <RefsSection papers={papers} other={other} note={<>보강 — 45~49번 문헌은 2026년 9월 이 페이지를 개편하며 추가했습니다. 45 · 46번은 국내 연구입니다.</>} />
+            <RefsSection slug="upcycling" papers={papers} other={other} note={<>보강 — 45~49번 문헌은 2026년 9월 이 페이지를 개편하며 추가했습니다. 45 · 46번은 국내 연구입니다.</>} />
             <NextNav slug="upcycling" />
           </div>
         </div>

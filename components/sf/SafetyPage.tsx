@@ -200,7 +200,7 @@ export default function SafetyPage() {
               </div>
             </section>
 
-            <RefsSection papers={papers} other={other} note={<>보강 — 55~61번 문헌은 2026년 9월 이 페이지를 개편하며 추가했습니다. 60번은 국내 연구입니다.</>} />
+            <RefsSection slug="safety" papers={papers} other={other} note={<>보강 — 55~61번 문헌은 2026년 9월 이 페이지를 개편하며 추가했습니다. 60번은 국내 연구입니다.</>} />
             <NextNav slug="safety" />
           </div>
         </div>

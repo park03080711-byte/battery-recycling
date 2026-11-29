@@ -315,6 +315,7 @@ export default function RemanPage() {
             </section>
 
             <RefsSection
+              slug="remanufacturing"
               papers={papers}
               other={other}
               note={<>보강 — 36~41번 문헌과 국토교통부 자료는 2026년 9월 이 페이지를 개편하며 추가했습니다.</>}

@@ -21,8 +21,6 @@ export default function TopicsPage() {
     <>
       <main id="main" className="tp">
         <SubVisual
-          layer="neutral"
-          seed={40}
           en="TOPIC MAP"
           big="주제 한눈에"
           art={{ src: "/topics/banner.webp", w: 1635, h: 400 }}

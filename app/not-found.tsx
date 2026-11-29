@@ -19,8 +19,6 @@ export default function NotFound() {
     <>
       <main id="main">
         <SubVisual
-          layer="neutral"
-          seed={404}
           art={{ src: "/sub/404.webp", w: 1126, h: 400 }}
           en="NOT FOUND"
           big="404"

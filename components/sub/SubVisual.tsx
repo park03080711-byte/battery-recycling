@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { SubVisualArt } from "../Art";
 import { Chevron, HomeIcon } from "../Icons";
-import type { LayerId } from "@/data/layers";
 
 export interface Crumb {
   label: string;
@@ -47,32 +45,24 @@ function Drop({ crumb }: { crumb: Crumb }) {
   );
 }
 
+/** 하위 페이지 머리 띠 — 남색 바탕 + 3D 띠 그림(투명 배경, 오른쪽 아래) + 제목 + 경로 탐색 */
 export default function SubVisual({
-  layer,
-  seed,
   en,
   big,
   crumbs,
   art,
 }: {
-  layer: LayerId | "neutral";
-  seed?: number;
   en: string;
   big: string;
   crumbs: Crumb[];
-  /** 별자리 선 그림 대신 쓸 3D 띠 그림 (투명 배경, 오른쪽 아래에 얹힘) */
-  art?: { src: string; w: number; h: number };
+  art: { src: string; w: number; h: number };
 }) {
   return (
-    <div className={`sub-visual${art ? " has-art" : ""}`}>
+    <div className="sub-visual has-art">
       <div className="sub-visual-art">
-        {art ? (
-          // 장식 그림 — 제목 · 경로 탐색이 뜻을 전한다
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="sv-3d" src={art.src} width={art.w} height={art.h} alt="" decoding="async" fetchPriority="high" />
-        ) : (
-          <SubVisualArt layer={layer} seed={seed} />
-        )}
+        {/* 장식 그림 — 제목 · 경로 탐색이 뜻을 전한다 */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="sv-3d" src={art.src} width={art.w} height={art.h} alt="" decoding="async" fetchPriority="high" />
       </div>
       <div className="sub-visual-copy">
         <div className="en">{en}</div>

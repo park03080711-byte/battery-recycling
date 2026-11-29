@@ -242,6 +242,7 @@ export default function SupplyPage() {
             </section>
 
             <RefsSection
+              slug="supply-chain"
               papers={papers}
               other={other}
               note={<>보강 — 96~100번 문헌은 2026년 11월 이 페이지를 개편하며 추가했습니다. 98~100번은 국내 연구이며, 100번은 DOI가 없어 KCI 등재 번호로 확인했습니다.</>}

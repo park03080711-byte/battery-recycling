@@ -22,7 +22,7 @@ python compose.py out ../../public/home ../../public/topics   # 층위색 그러
 - 폰(900px 이하)에서는 그림이 패널 맨 위 띠가 되고 글은 그 아래 층위색 바탕에 놓입니다(`app/globals.css`). 폰 그림은 투명 배경이라 바탕과 이음매가 없습니다.
 - 처리 경로 장면의 떠 있는 섬은 바닥 그림자를 끕니다(어두운 구멍처럼 보여서). 세로로 긴 장면이라 카메라 `sensor_fit`을 가로 기준으로 둡니다.
 - '주제 한눈에'(/topics): 머리 배너에 네 물체를 한 줄로 세운 띠 그림(`public/topics/banner.webp`, 투명), 층위 머리 옆에 폰용 그림(`layer-<층위>-m.webp`)을 다시 씁니다.
-- 층위색은 `components/Art.tsx`의 `layerGrad`, `app/globals.css`의 `.panel[data-layer]`와 같은 값입니다.
+- 층위색은 `app/globals.css`의 `.panel[data-layer]`와 같은 값입니다.
 
 ## 메인 WHY NOW · ARCHIVE 그림
 

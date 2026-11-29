@@ -241,7 +241,7 @@ export default function TraceabilityPage() {
               </div>
             </section>
 
-            <RefsSection papers={papers} other={other} note={<>보강 — 73~80번 문헌은 2026년 11월 이 페이지를 개편하며 추가했습니다. 79 · 80번은 국내 연구입니다.</>} />
+            <RefsSection slug="traceability" papers={papers} other={other} note={<>보강 — 73~80번 문헌은 2026년 11월 이 페이지를 개편하며 추가했습니다. 79 · 80번은 국내 연구입니다.</>} />
             <NextNav slug="traceability" />
           </div>
         </div>

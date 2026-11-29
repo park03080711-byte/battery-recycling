@@ -23,8 +23,6 @@ export default function ReferencesPage() {
     <>
       <main id="main">
       <SubVisual
-        layer="neutral"
-        seed={77}
         art={{ src: "/sub/references.webp", w: 812, h: 400 }}
         en="REFERENCES"
         big="참고문헌"

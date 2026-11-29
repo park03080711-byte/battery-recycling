@@ -26,8 +26,6 @@ export default function AboutPage() {
     <div style={{ ["--layer" as string]: "#0b3f8c", ["--layer-soft" as string]: "#e6eefa" }}>
       <main id="main">
         <SubVisual
-          layer="neutral"
-          seed={12}
           art={{ src: "/sub/about.webp", w: 1911, h: 400 }}
           en="ABOUT"
           big="사이트 소개"

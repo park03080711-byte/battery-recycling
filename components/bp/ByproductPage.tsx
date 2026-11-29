@@ -198,7 +198,7 @@ export default function ByproductPage() {
               </div>
             </section>
 
-            <RefsSection papers={papers} other={other} note={<>보강 — 69~72번 문헌은 2026년 9월 이 페이지를 개편하며 추가했습니다. 72번은 국내 연구입니다.</>} />
+            <RefsSection slug="byproduct-recovery" papers={papers} other={other} note={<>보강 — 69~72번 문헌은 2026년 9월 이 페이지를 개편하며 추가했습니다. 72번은 국내 연구입니다.</>} />
             <NextNav slug="byproduct-recovery" />
           </div>
         </div>

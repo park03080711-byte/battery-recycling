@@ -206,6 +206,7 @@ export default function RecyclingPage() {
             </section>
 
             <RefsSection
+              slug="recycling"
               papers={citedPapers}
               other={citedOther}
               note={<>바뀐 점 — 기존 페이지의 &ldquo;세계 상위 양산 업체 5곳 중 4곳이 습식 채택&rdquo;은 출처 문헌을 확인할 수 없어 이 판에서 뺐습니다.</>}
