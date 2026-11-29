@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { facts, joins, rules, stepSrc, steps, toc } from "./data";
+import { cited, facts, rules, steps, stepSrc, toc } from "./data";
 import { IconAuto, IconCost, IconScrews } from "./Icons";
 import { AutoFig, JoinPicker, PackFig } from "./Parts";
 import plant from "./map.json";
@@ -14,13 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconScrews key="a" />, <IconCost key="b" />, <IconAuto key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(
-  facts.flatMap((f) => f.src),
-  joins.flatMap((j) => j.src),
-  stepSrc,
-  rules.flatMap((r) => r.src),
-  [104, 105, 26, 64, 77, 78, 19, 35, 98, "P7"]
-);
+const { papers, other } = cited;
 
 export default function DesignPage() {
   return (

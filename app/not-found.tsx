@@ -21,6 +21,7 @@ export default function NotFound() {
         <SubVisual
           layer="neutral"
           seed={404}
+          art={{ src: "/sub/404.webp", w: 1126, h: 400 }}
           en="NOT FOUND"
           big="404"
           crumbs={[{ label: "없는 주소", options: links.map((l) => ({ href: l.href, label: l.label })) }]}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { refGroups, refTotal, references } from "@/data/references";
 import SubVisual from "@/components/sub/SubVisual";
-import RefList from "@/components/sub/RefList";
+import RefExplorer, { type RefRow } from "@/components/sub/RefExplorer";
+import { citedCount, topicTags, topicsCiting } from "@/components/sub/refTopics";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = { title: "참고문헌" };
@@ -14,6 +15,9 @@ const policy = [
   ["세계 시장", "2040년 전기차 폐차 4,227만 대, 시장 2,000억 달러 이상", "정부 정책자료 인용 추산치"],
 ];
 
+const rows: RefRow[] = references.map((r) => ({ ...r, topics: topicsCiting(r.id) }));
+const tags = topicTags.map((t) => ({ ...t, count: citedCount(t.slug) }));
+
 export default function ReferencesPage() {
   return (
     <>
@@ -21,6 +25,7 @@ export default function ReferencesPage() {
       <SubVisual
         layer="neutral"
         seed={77}
+        art={{ src: "/sub/references.webp", w: 812, h: 400 }}
         en="REFERENCES"
         big="참고문헌"
         crumbs={[
@@ -41,25 +46,7 @@ export default function ReferencesPage() {
           <p className="tagline">DOI · PMID · PMCID 또는 KCI 등재번호를 개별 조회해 서지사항을 대조했습니다.</p>
         </header>
 
-        <div className="intro-box ref-stats">
-          {refGroups.map((g) => (
-            <a key={g.id} href={`#${g.id}`} style={{ display: "block" }}>
-              <b style={{ display: "block", fontSize: "var(--fs-2xl)", color: "var(--blue)", fontWeight: 800, lineHeight: 1.2 }}>
-                {references.filter((r) => r.group === g.id).length}
-              </b>
-              <span style={{ fontSize: "var(--fs-sm)", fontWeight: 600 }}>{g.title}</span>
-            </a>
-          ))}
-        </div>
-
-        {refGroups.map((g) => (
-          <section key={g.id} id={g.id} className="ref-group" style={{ scrollMarginTop: 120 }}>
-            <h2>
-              {g.title} <span style={{ color: "var(--muted)", fontWeight: 600, fontSize: "var(--fs-sm)" }}>{references.filter((r) => r.group === g.id).length}편</span>
-            </h2>
-            <RefList refs={references.filter((r) => r.group === g.id)} />
-          </section>
-        ))}
+        <RefExplorer groups={refGroups} refs={rows} topics={tags} />
 
         <section className="ref-group">
           <h2>정책 자료</h2>

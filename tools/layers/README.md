@@ -37,3 +37,15 @@ python compose_home.py out ../../public/home
   2023 · 2030 이름표는 HTML 글자로 `why_coords.json` 위치에 얹습니다(`app/page.tsx`). why.webp는 좌표가 맞도록 자르지 않습니다.
 - ARCHIVE: 책 넷은 네 층위 색(초록 · 파랑 · 분홍 · 황토). 카드 아이콘: 주제 한눈에(층위색 칸 넷) · 사이트 소개(안내판) · 참고문헌(책 더미) · 실험실(ESP32 기판).
 
+
+## 하위 페이지 머리 배너 (소개 · 참고문헌 · 404)
+
+```bash
+python render.py which=sv_about w=2800 s=64 out=out     # 보고서 한 권 → 네 층위 판 위 주제 14칸(4 · 6 · 3 · 1)
+python render.py which=sv_refs w=1500 s=64 out=out      # 책꽂이 · 펼친 책 + 돋보기 · 확인 도장
+python render.py which=sv_404 w=1700 s=64 out=out       # 칸 하나가 빈 팩(노란 선 틀) · 점선 끝에 쓰러진 셀 · 길 안내 표지판
+python compose_sub.py out ../../public/sub             # 물체에 맞춰 잘라 높이 400px → about · references · 404.webp
+```
+
+- 남색 머리 띠(`components/sub/SubVisual.tsx`의 `art`) 오른쪽 아래에 얹힙니다. '주제 한눈에' 배너(`public/topics/banner.webp`)와 같은 높이 · 같은 방식.
+- 가로 띠로 읽히도록 물체를 화면 가로 기준(`panels.sx`)으로 늘어놓습니다.

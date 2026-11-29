@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { facts, rules, saltIssues, stepSrc, steps, toc } from "./data";
+import { cited, facts, rules, saltIssues, steps, stepSrc, toc } from "./data";
 import { IconGas, IconRebound, IconCheck3 } from "./Icons";
 import { LoopFig, ReboundFig, RunawayFig, RunawayLegend } from "./Parts";
 import depot from "./depot.json";
@@ -14,7 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconRebound key="a" />, <IconGas key="b" />, <IconCheck3 key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(facts.flatMap((f) => f.src), stepSrc, ["R", "P3", "P4", "P5", "P6", 14, 26, 55, 56, 57, 58, 59, 60, 61]);
+const { papers, other } = cited;
 
 export default function SafetyPage() {
   return (

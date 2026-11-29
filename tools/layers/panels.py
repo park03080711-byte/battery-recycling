@@ -341,8 +341,135 @@ def build_ic_lab(M):
     PL.poly_pipe([(0.55, -0.15, 0.42), (0.55, -0.15, 0.6), (0.2, 0.1, 0.6), (-0.2, 0.0, 0.2)], 0.02, M["amber"])
 
 
+# ───────────────────────── 하위 페이지 머리 배너 (소개 · 참고문헌 · 404) ─────────────────────────
+def cube_tile(M, u, v, z, top, s=0.36, h=0.3):
+    box(s, s, h, u, v, z, M["body"], bevel=0.03)
+    box(s + 0.02, s + 0.02, 0.05, u, v, z + h, M[top], bevel=0.015)
+
+
+def sx(x, y=0.0):
+    """화면 기준 자리 → 도식 좌표. x 화면 오른쪽, y 화면 아래(바닥 위 깊이)"""
+    k = 1 / math.sqrt(2)
+    return ((x + y) * k, (y - x) * k)
+
+
+def build_sv_about(M):
+    """보고서 한 권 → 네 층위 판 위의 주제 14개 (4 · 6 · 3 · 1). 이 사이트가 보고서를 웹으로 다시 짠 것이라는 뜻.
+    화면 가로 한 줄로 늘어놓음 (sx)"""
+    # 보고서 (남색 표지 · 종이 · 노란 책갈피)
+    ru, rv = sx(-4.3)
+    box(1.5, 1.9, 0.34, ru, rv, 0, M["paper"], bevel=0.02)
+    box(1.56, 1.96, 0.06, ru, rv, 0.34, M["navy"], bevel=0.02)
+    box(0.12, 1.96, 0.4, ru - 0.78, rv, 0, M["navy"], bevel=0.02)
+    for k in range(3):
+        box(0.9 - k * 0.22, 0.05, 0.012, ru + 0.15, rv - 0.45 + k * 0.18, 0.4, M["body2"], bevel=0)
+    box(0.5, 0.06, 0.012, ru + 0.05, rv + 0.5, 0.4, M["amber"], bevel=0)
+    box(0.12, 0.05, 0.5, ru + 0.45, rv + 0.98, -0.12, M["gold"], bevel=0.005)
+    # 네 층위 판 (층위색) + 주제 칸 — 칸 배치 (u 칸, v 칸)
+    plan = [("ni", -1.75, [(0, 0), (1, 0), (0, 1), (1, 1)]),
+            ("blue", 0.35, [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1)]),
+            ("rose", 2.55, [(0, 0), (1, 0), (0, 1)]),
+            ("gold", 4.25, [(0, 0)])]
+    prev = (ru + 0.95, rv - 0.2)
+    for k, (col, x, cells) in enumerate(plan):
+        cu, cv = sx(x)
+        nu = max(c[0] for c in cells) + 1
+        nv = max(c[1] for c in cells) + 1
+        wu, wv = nu * 0.48 + 0.26, nv * 0.48 + 0.26
+        h = 0.12 + k * 0.12
+        box(wu, wv, h, cu, cv, 0, M["body2"], bevel=0.03)
+        box(wu + 0.02, wv + 0.02, 0.04, cu, cv, h, M[col], bevel=0.01)
+        for (i, j) in cells:
+            cube_tile(M, cu - (nu - 1) * 0.24 + i * 0.48, cv - (nv - 1) * 0.24 + j * 0.48, h + 0.04, col)
+        # 앞 판에서 이 판으로 점선
+        seg_line((prev[0], prev[1], 0.06), (cu - wu / 2 - 0.08, cv + wv / 2 + 0.08, 0.06), 0.02, M["blue_l"], dash=0.14, gap=0.11)
+        prev = (cu + wu / 2 + 0.08, cv - wv / 2 - 0.08)
+
+
+def book(M, u, v, z, th, dp, ht, m, lean=0.0):
+    """세워 둔 책 (u 두께 · v 깊이 · z 높이), lean은 v축 기울기(라디안)"""
+    rbox(th, dp, ht, u, v, z + ht / 2, M[m], (lean, 0, 0), bevel=0.02)
+    rbox(th - 0.03, 0.02, ht * 0.5, u, v - dp / 2 - 0.005, z + ht * 0.55, M["paper"], (lean, 0, 0), bevel=0)
+
+
+def build_sv_refs(M):
+    """검증한 문헌 — 책꽂이(층위 넷의 색 + 남색 · 흰색) + 한 권을 꺼내 펼쳐 놓고 돋보기 · 확인 도장"""
+    # 책꽂이 판 + 북엔드
+    box(4.2, 1.1, 0.12, 0, 0, 0, M["body2"], bevel=0.03)
+    box(0.1, 0.9, 0.9, -2.0, 0, 0.12, M["steel"], bevel=0.02)
+    box(0.1, 0.9, 0.9, 2.0, 0, 0.12, M["steel"], bevel=0.02)
+    spec = [(0.22, 1.35, "navy"), (0.16, 1.1, "body"), (0.26, 1.5, "blue"), (0.14, 1.2, "ni"), (0.2, 1.25, "body"),
+            (0.3, 1.55, "navy2"), (0.16, 1.05, "rose"), (0.22, 1.4, "body"), (0.18, 1.3, "gold"), (0.24, 1.45, "teal")]
+    u = -1.85
+    for th, ht, m in spec:
+        book(M, u + th / 2, 0, 0.12, th, 0.8, ht, m)
+        u += th + 0.04
+    # 마지막 한 권은 비스듬히 기댐
+    rbox(0.2, 0.8, 1.2, u + 0.32, 0, 0.12 + 0.58, M["blue"], (0, 0.38, 0), bevel=0.02)
+    # 펼친 책 (앞쪽 바닥)
+    ou, ov = sx(3.3, 1.3)
+    for s in (-1, 1):
+        rbox(0.95, 1.25, 0.08, ou + s * 0.5, ov, 0.08, M["paper"], (0, s * 0.1, 0), bevel=0.02)
+        rbox(1.0, 1.3, 0.04, ou + s * 0.51, ov, 0.02, M["navy"], (0, s * 0.1, 0), bevel=0.01)
+        for k in range(4):
+            rbox(0.6 - (k % 2) * 0.2, 0.04, 0.01, ou + s * 0.5, ov - 0.35 + k * 0.22, 0.14 + 0.0, M["body2"], (0, s * 0.1, 0), bevel=0)
+    # 돋보기 (펼친 책 위에 떠 있음)
+    PL.ring(0.42, 0.08, ou + 0.45, ov - 0.1, 0.75, M["navy"], t=0.08)
+    cyl(0.4, 0.02, ou + 0.45, ov - 0.1, 0.78, M["cloud"], seg=48)
+    rod((ou + 0.75, ov + 0.22, 0.79), (ou + 1.25, ov + 0.75, 0.79), 0.07, M["navy"])
+    # 확인 도장 (금색 원판 + 체크)
+    du, dv = sx(-2.5, 0.9)
+    cyl(0.5, 0.12, du, dv, 0, M["gold"], seg=48)
+    cyl(0.4, 0.03, du, dv, 0.12, M["paper"], seg=48)
+    # 체크: 화면에서 ↘ 짧게, ↗ 길게 (바닥 위 깊이는 원근만큼 늘림)
+    def at(x, y):
+        a, b = sx(x, y * 1.7)
+        return (du + a, dv + b, 0.17)
+    rod(at(-0.2, -0.02), at(-0.06, 0.1), 0.045, M["teal"])
+    rod(at(-0.06, 0.1), at(0.22, -0.14), 0.045, M["teal"])
+
+
+def build_sv_404(M):
+    """없는 주소 — 칸 하나가 빈 팩(앞 모서리 칸), 빠진 셀은 점선을 따라 오른쪽으로 나가 쓰러져 있고, 왼쪽엔 길 안내 표지판.
+    화면 가로 한 줄 (sx)"""
+    PL.open_box(2.6, 1.5, 0.4, 0, 0, 0, M["navy"], wall=0.08)
+    slots = [(-0.93 + i * 0.62, -0.36 + j * 0.72) for j in range(2) for i in range(4)]
+    empty = slots[7]  # 화면에서 가장 앞(u + v 최대) — 뒤 셀에 가리지 않음
+    for (u, v) in slots:
+        if (u, v) == empty:
+            # 빈 칸: 빠진 셀 자리를 노란 선 틀로 (모서리 기둥 넷 + 윗면 테두리)
+            for (du, dv) in [(-0.25, -0.3), (0.25, -0.3), (-0.25, 0.3), (0.25, 0.3)]:
+                box(0.035, 0.035, 0.78, u + du, v + dv, 0.08, M["sun"], bevel=0)
+            for (du, dv, a, b) in [(0, -0.3, 0.535, 0.035), (0, 0.3, 0.535, 0.035), (-0.25, 0, 0.035, 0.635), (0.25, 0, 0.035, 0.635)]:
+                box(a, b, 0.035, u + du, v + dv, 0.86, M["sun"], bevel=0)
+            continue
+        box(0.5, 0.6, 0.78, u, v, 0.08, M["body"], bevel=0.04)
+        cyl(0.05, 0.04, u, v - 0.18, 0.86, M["amber"], seg=16)
+        cyl(0.05, 0.04, u, v + 0.18, 0.86, M["navy2"], seg=16)
+    # 빠진 셀 — 옆으로 누움 (긴 쪽이 바닥에), 단자도 보이게
+    lu, lv = sx(3.6, 0.5)
+    box(0.78, 0.6, 0.5, lu, lv, 0, M["body"], bevel=0.04, rotz=0.35)
+    rot = 0.35  # 윗면 한쪽 끝에 단자 둘 (서 있던 셀의 위가 옆으로 감)
+    for d, m in ((-0.17, "amber"), (0.17, "navy2")):
+        cyl(0.05, 0.04, lu + 0.3 * math.cos(rot) - d * math.sin(rot), lv + 0.3 * math.sin(rot) + d * math.cos(rot), 0.5, M[m], seg=16)
+    # 점선: 빈 칸 → 셀
+    p0 = (empty[0] + 0.3, empty[1] + 0.2)
+    m1 = sx(2.2, 0.9)
+    p2 = (lu - 0.45, lv + 0.1)
+    seg_line((p0[0], p0[1], 0.03), (m1[0], m1[1], 0.03), 0.02, M["amber"], dash=0.14, gap=0.12)
+    seg_line((m1[0], m1[1], 0.03), (p2[0], p2[1], 0.03), 0.02, M["amber"], dash=0.14, gap=0.12)
+    # 길 안내 표지판 (왼쪽)
+    su, sv = sx(-3.0, 0.2)
+    cyl(0.32, 0.06, su, sv, 0, M["body2"], seg=32)
+    cyl(0.05, 1.9, su, sv, 0.06, M["steel"], seg=16)
+    rbox(0.06, 1.0, 0.32, su, sv + 0.3, 1.65, M["blue"], (0, 0, 0), bevel=0.03)
+    rbox(0.07, 0.6, 0.03, su + 0.0, sv + 0.3, 1.65, M["body"], (0, 0, 0), bevel=0)
+    rbox(0.06, 0.9, 0.3, su, sv - 0.25, 1.2, M["body"], (0, 0, 0.35), bevel=0.03)
+
+
 BUILD = {"paths": build_paths, "support": build_support, "evaluation": build_eval, "design": build_design,
          "why": build_why, "archive": build_archive,
+         "sv_about": build_sv_about, "sv_refs": build_sv_refs, "sv_404": build_sv_404,
          "ic_topics": build_ic_topics, "ic_about": build_ic_about, "ic_refs": build_ic_refs, "ic_lab": build_ic_lab}
 
 

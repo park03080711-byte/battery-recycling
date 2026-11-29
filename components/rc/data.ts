@@ -7,6 +7,7 @@
  */
 
 import type { Level, Src } from "./sources";
+import { collectCited } from "./sources";
 export { levelLabel, extraSources, type Level, type Src } from "./sources";
 
 export const facts: { value: string; unit?: string; label: string; detail: string; level: Level; src: Src[] }[] = [
@@ -91,3 +92,12 @@ export const toc = [
   { id: "rc-feas", label: "이론적 대안" },
   { id: "rc-refs", label: "근거 문헌" },
 ];
+
+/** 이 주제 페이지가 인용한 문헌 · 기타 자료 — 페이지 아래 근거 목록과 참고문헌 페이지의 '인용한 주제'가 함께 씀 */
+export const cited = collectCited(
+  [2, 4, 5, 8, 9, 11, 19, 14, 15, "C1", "P1", "R"],
+  facts.flatMap((f) => f.src),
+  temps.flatMap((t) => t.src),
+  processes.flatMap((p) => p.src),
+  feas.flatMap((f) => f.src)
+);

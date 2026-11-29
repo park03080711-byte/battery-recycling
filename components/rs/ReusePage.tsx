@@ -4,9 +4,8 @@ import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { TierStair } from "../rc/Tiers";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
 import { Box, makeIso, ramp } from "../rc/Iso";
-import { facts, lives, stepSrc, steps, toc } from "./data";
+import { cited, facts, lives, steps, toc } from "./data";
 import { IconCarbon, IconGrid16, IconTierMid, LifeESS, LifeEV, LifeRecycle } from "./Icons";
 import { ThresholdGrid } from "./Parts";
 import yard from "./yard.json";
@@ -16,7 +15,7 @@ const icons = [<IconTierMid key="a" />, <IconGrid16 key="b" />, <IconCarbon key=
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 const lifeIcons = [<LifeEV key="a" />, <LifeESS key="b" />, <LifeRecycle key="c" />];
 
-const { papers, other } = collectCited(facts.flatMap((f) => f.src), stepSrc, ["R", 23, 24, 25, 42, 43, 44]);
+const { papers, other } = cited;
 
 /* 차와 ESS — 같은 배터리, 다른 요구 */
 function DemandArt({ kind }: { kind: "car" | "ess" }) {

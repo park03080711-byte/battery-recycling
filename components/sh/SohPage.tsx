@@ -3,8 +3,7 @@ import Footer from "@/components/Footer";
 import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { facts, glossary, law, reasons, stepSrc, steps, toc } from "./data";
+import { cited, facts, glossary, law, reasons, steps, stepSrc, toc } from "./data";
 import { IconLaw, IconPulse, IconTiers } from "./Icons";
 import { KneeFig, SohMap, SpeedCards } from "./Parts";
 import line from "./line.json";
@@ -13,7 +12,7 @@ import motion from "./motion.json";
 const icons = [<IconPulse key="a" />, <IconTiers key="b" />, <IconLaw key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(facts.flatMap((f) => f.src), stepSrc, ["R", "P3", 23, 38, 50, 51, 52, 53, 54]);
+const { papers, other } = cited;
 
 export default function SohPage() {
   return (

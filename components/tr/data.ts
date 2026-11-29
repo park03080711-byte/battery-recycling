@@ -5,6 +5,7 @@
  */
 import type { MapStep } from "../rc/SystemMap";
 import type { Level, Src } from "../rc/sources";
+import { collectCited } from "../rc/sources";
 
 export const facts: { value: string; unit?: string; label: string; detail: string; level: Level; src: Src[] }[] = [
   {
@@ -172,3 +173,13 @@ export const toc = [
   { id: "tr-next", label: "남은 과제" },
   { id: "rc-refs", label: "근거 문헌" },
 ];
+
+/** 이 주제 페이지가 인용한 문헌 · 기타 자료 — 페이지 아래 근거 목록과 참고문헌 페이지의 '인용한 주제'가 함께 씀 */
+export const cited = collectCited(
+  facts.flatMap((f) => f.src),
+  gaps.flatMap((g) => g.src),
+  stepSrc,
+  probes.flatMap((p) => p.src),
+  timeline.flatMap((t) => t.src),
+  [35, 73, 74, 75, 79, "P8"]
+);

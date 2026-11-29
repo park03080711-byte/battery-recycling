@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { allocSrc, facts, phaseSrc, phases, routes, stepSrc, steps, timeline, toc } from "./data";
+import { allocSrc, cited, facts, phases, phaseSrc, routes, steps, stepSrc, timeline, toc } from "./data";
 import { IconCut, IconFive, IconThird } from "./Icons";
 import { AllocPicker, BoundaryPicker, CutTable, GateFig } from "./Parts";
 import plant from "./map.json";
@@ -14,15 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconCut key="a" />, <IconFive key="b" />, <IconThird key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(
-  facts.flatMap((f) => f.src),
-  phaseSrc,
-  stepSrc,
-  routes.flatMap((r) => r.src),
-  allocSrc,
-  timeline.flatMap((t) => t.src),
-  [24, 44, 89, "P7"]
-);
+const { papers, other } = cited;
 
 export default function LcaPage() {
   return (

@@ -5,8 +5,7 @@ import { Cite, LevelTag } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { econ, facts, stepSrc, steps, toc, tiers } from "./data";
+import { cited, econ, facts, steps, tiers, toc } from "./data";
 import { GatesArt, IconCells, IconSteps, IconTier } from "./Icons";
 import { BalanceDemo, DepthExplorer } from "./Parts";
 import { TierStair } from "../rc/Tiers";
@@ -16,7 +15,7 @@ import motion from "./motion.json";
 const icons = [<IconTier key="a" />, <IconCells key="b" />, <IconSteps key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(facts.flatMap((f) => f.src), stepSrc, ["R", "P2", "P3", 23, 26, 36, 37, 38, 39, 40, 41]);
+const { papers, other } = cited;
 
 function Pct({ v }: { v: number }) {
   // 팩 통째 교체를 0으로 둔 차이(%) — 한 축, 0 기준 양옆

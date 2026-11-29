@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { chain, cut2050, facts, recovered, share, stepSrc, steps, targets, toc } from "./data";
+import { cited, cut2050, facts, recovered, share, steps, stepSrc, toc } from "./data";
 import { IconFill, IconTen, IconTop } from "./Icons";
 import { ChainPicker, RangeFig, TargetPicker } from "./Parts";
 import plant from "./map.json";
@@ -14,13 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconTop key="a" />, <IconFill key="b" />, <IconTen key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(
-  facts.flatMap((f) => f.src),
-  chain.flatMap((c) => c.src),
-  stepSrc,
-  targets.flatMap((t) => t.src),
-  [96, 97, 98, 81, 82, "P14", "P17"]
-);
+const { papers, other } = cited;
 
 export default function SupplyPage() {
   return (

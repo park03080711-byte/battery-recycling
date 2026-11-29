@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { facts, lost, stepSrc, steps, toc, uses } from "./data";
+import { cited, facts, lost, steps, stepSrc, toc, uses } from "./data";
 import { IconDrum, IconLayers, IconPile } from "./Icons";
 import { PhaseFig } from "./Parts";
 import line from "./line.json";
@@ -14,13 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconDrum key="a" />, <IconPile key="b" />, <IconLayers key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(
-  facts.flatMap((f) => f.src),
-  stepSrc,
-  lost.flatMap((l) => l.src),
-  uses.flatMap((u) => u.src),
-  [17, 30, 31, 69, 71, 72]
-);
+const { papers, other } = cited;
 
 export default function ByproductPage() {
   return (

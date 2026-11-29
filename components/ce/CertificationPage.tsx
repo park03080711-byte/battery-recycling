@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { facts, modelSrc, stepSrc, steps, studies, timeline, toc, why } from "./data";
+import { cited, facts, modelSrc, steps, stepSrc, studies, timeline, toc, why } from "./data";
 import { IconEight, IconScenarios, IconTwelve } from "./Icons";
 import { LedgerViewer, TargetsFig } from "./Parts";
 import plant from "./map.json";
@@ -14,15 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconEight key="a" />, <IconTwelve key="b" />, <IconScenarios key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(
-  facts.flatMap((f) => f.src),
-  why.flatMap((w) => w.src),
-  stepSrc,
-  modelSrc,
-  studies.flatMap((s) => s.src),
-  timeline.flatMap((t) => t.src),
-  [79, 85, "P7"]
-);
+const { papers, other } = cited;
 
 export default function CertificationPage() {
   return (

@@ -4,8 +4,7 @@ import { Cite, LevelTag } from "./Cite";
 import { ProcessTable, ProductStack, RcToc, TempBars } from "./Interactive";
 import { SystemMap, type MapStep } from "./SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "./kit";
-import { collectCited } from "./sources";
-import { facts, feas, hubSteps, processes, temps, toc } from "./data";
+import { cited, facts, feas, hubSteps, toc } from "./data";
 import plant from "./plant.json";
 import motion from "./motion.json";
 
@@ -14,13 +13,7 @@ const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: kpiIcon[i] }));
 const steps: MapStep[] = hubSteps.map((s) => ({ ...s, g: s.side === "hub" ? 1 : 0 }));
 
 /* 이 페이지에서 인용한 출처 전부 — 본문 인용과 목록이 어긋나지 않게 데이터에서 모은다 */
-const { papers: citedPapers, other: citedOther } = collectCited(
-  [2, 4, 5, 8, 9, 11, 19, 14, 15, "C1", "P1", "R"],
-  facts.flatMap((f) => f.src),
-  temps.flatMap((t) => t.src),
-  processes.flatMap((p) => p.src),
-  feas.flatMap((f) => f.src)
-);
+const { papers: citedPapers, other: citedOther } = cited;
 
 export default function RecyclingPage() {
   return (

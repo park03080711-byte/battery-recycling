@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { facts, stepSrc, steps, studies, termSrc, terms, toc } from "./data";
+import { cited, facts, steps, stepSrc, terms, termSrc, toc } from "./data";
 import { IconBC, IconRange, IconWage } from "./Icons";
 import { BreakEvenFig, DestPicker, StudyTable } from "./Parts";
 import plant from "./map.json";
@@ -14,13 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconRange key="a" />, <IconWage key="b" />, <IconBC key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(
-  facts.flatMap((f) => f.src),
-  termSrc,
-  stepSrc,
-  studies.map((s) => s.id),
-  [35, 14, 9, 25]
-);
+const { papers, other } = cited;
 
 export default function TeaPage() {
   return (

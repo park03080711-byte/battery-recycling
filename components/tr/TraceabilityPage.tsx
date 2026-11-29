@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { cats, facts, gaps, probes, stepSrc, steps, timeline, toc } from "./data";
+import { cats, cited, facts, gaps, probes, steps, stepSrc, timeline, toc } from "./data";
 import { IconInspect, IconPassport, IconThree } from "./Icons";
 import { PassportViewer, SohFig } from "./Parts";
 import plant from "./map.json";
@@ -14,14 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconPassport key="a" />, <IconThree key="b" />, <IconInspect key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(
-  facts.flatMap((f) => f.src),
-  gaps.flatMap((g) => g.src),
-  stepSrc,
-  probes.flatMap((p) => p.src),
-  timeline.flatMap((t) => t.src),
-  [35, 73, 74, 75, 79, "P8"]
-);
+const { papers, other } = cited;
 
 export default function TraceabilityPage() {
   return (

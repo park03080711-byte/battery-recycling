@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { facts, korea, stepSrc, steps, toc } from "./data";
+import { cited, facts, korea, steps, stepSrc, toc } from "./data";
 import { IconCycles, IconMOF, IconValue, PathDevice, PathElements, PathMaterial, PathNewCell, PathPack } from "./Icons";
 import { ReadyStair, ValueBars } from "./Parts";
 import lab from "./lab.json";
@@ -14,7 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconMOF key="a" />, <IconCycles key="b" />, <IconValue key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(facts.flatMap((f) => f.src), stepSrc, ["R", 20, 34, 45, 46, 47, 48, 49]);
+const { papers, other } = cited;
 
 const paths = [
   {

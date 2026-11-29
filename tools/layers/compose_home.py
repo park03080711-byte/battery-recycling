@@ -6,10 +6,6 @@ python compose_home.py <렌더 폴더> <public/home>
 import sys, os, json
 from PIL import Image, ImageDraw, ImageFilter
 
-src, dst = sys.argv[1], sys.argv[2]
-os.makedirs(dst, exist_ok=True)
-
-
 def feather(o, f=0.08):
     fw, fh = round(o.width * f), round(o.height * f)
     m = Image.new("L", o.size, 0)
@@ -28,14 +24,17 @@ def tight(o, pad=0.04):
     return c
 
 
-w = feather(Image.open(f"{src}/why.png").convert("RGBA"))
-w.save(f"{dst}/why.webp", "WEBP", quality=86, method=6)
-print("why", w.size, json.load(open(f"{src}/why_coords.json")), os.path.getsize(f"{dst}/why.webp") // 1024, "KB")
-a = tight(feather(Image.open(f"{src}/archive.png").convert("RGBA")))
-a.save(f"{dst}/archive.webp", "WEBP", quality=86, method=6)
-print("archive", a.size, os.path.getsize(f"{dst}/archive.webp") // 1024, "KB")
-for k in ("topics", "about", "refs", "lab"):
-    i = tight(feather(Image.open(f"{src}/ic_{k}.png").convert("RGBA"), 0.06), 0.06)
-    i.thumbnail((240, 240), Image.LANCZOS)
-    i.save(f"{dst}/ic-{k}.webp", "WEBP", quality=88, method=6)
-    print("ic", k, i.size, os.path.getsize(f"{dst}/ic-{k}.webp") // 1024, "KB")
+if __name__ == "__main__":
+    src, dst = sys.argv[1], sys.argv[2]
+    os.makedirs(dst, exist_ok=True)
+    w = feather(Image.open(f"{src}/why.png").convert("RGBA"))
+    w.save(f"{dst}/why.webp", "WEBP", quality=86, method=6)
+    print("why", w.size, json.load(open(f"{src}/why_coords.json")), os.path.getsize(f"{dst}/why.webp") // 1024, "KB")
+    a = tight(feather(Image.open(f"{src}/archive.png").convert("RGBA")))
+    a.save(f"{dst}/archive.webp", "WEBP", quality=86, method=6)
+    print("archive", a.size, os.path.getsize(f"{dst}/archive.webp") // 1024, "KB")
+    for k in ("topics", "about", "refs", "lab"):
+        i = tight(feather(Image.open(f"{src}/ic_{k}.png").convert("RGBA"), 0.06), 0.06)
+        i.thumbnail((240, 240), Image.LANCZOS)
+        i.save(f"{dst}/ic-{k}.webp", "WEBP", quality=88, method=6)
+        print("ic", k, i.size, os.path.getsize(f"{dst}/ic-{k}.webp") // 1024, "KB")

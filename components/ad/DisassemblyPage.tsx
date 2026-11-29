@@ -4,8 +4,7 @@ import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
 import { SystemMap } from "../rc/SystemMap";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
-import { collectCited } from "../rc/sources";
-import { facts, hard, roles, stepSrc, steps, toc } from "./data";
+import { cited, facts, hard, roles, steps, stepSrc, toc } from "./data";
 import { IconShare, IconSteps, IconTwice } from "./Icons";
 import { AtexFig, CutBars, ShareBar } from "./Parts";
 import cell from "./cell.json";
@@ -14,13 +13,7 @@ import motion from "./motion.json";
 const icons = [<IconShare key="a" />, <IconTwice key="b" />, <IconSteps key="c" />];
 const kpis: Kpi[] = facts.map((f, i) => ({ ...f, icon: icons[i] }));
 
-const { papers, other } = collectCited(
-  facts.flatMap((f) => f.src),
-  stepSrc,
-  hard.flatMap((h) => h.src),
-  roles.flatMap((r) => r.src),
-  ["C2", 26, 36, 40, 62, 68]
-);
+const { papers, other } = cited;
 
 export default function DisassemblyPage() {
   return (

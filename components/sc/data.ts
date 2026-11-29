@@ -6,6 +6,7 @@
  */
 import type { MapStep } from "../rc/SystemMap";
 import type { Level, Src } from "../rc/sources";
+import { collectCited } from "../rc/sources";
 
 export const facts: { value: string; unit?: string; label: string; detail: string; level: Level; src: Src[] }[] = [
   {
@@ -209,3 +210,12 @@ export const toc = [
   { id: "sc-policy", label: "각국의 목표" },
   { id: "sc-next", label: "남은 과제" },
 ];
+
+/** 이 주제 페이지가 인용한 문헌 · 기타 자료 — 페이지 아래 근거 목록과 참고문헌 페이지의 '인용한 주제'가 함께 씀 */
+export const cited = collectCited(
+  facts.flatMap((f) => f.src),
+  chain.flatMap((c) => c.src),
+  stepSrc,
+  targets.flatMap((t) => t.src),
+  [96, 97, 98, 81, 82, "P14", "P17"]
+);

@@ -28,6 +28,7 @@ export default function AboutPage() {
         <SubVisual
           layer="neutral"
           seed={12}
+          art={{ src: "/sub/about.webp", w: 1911, h: 400 }}
           en="ABOUT"
           big="사이트 소개"
           crumbs={[
