@@ -12,12 +12,12 @@ import LayerArt from "@/components/home/LayerArt";
 import HoverLink from "@/components/HoverLink";
 
 const sections = [
-  { id: "s-intro", label: "INTRO" },
-  { id: "s-anatomy", label: "ANATOMY" },
-  { id: "s-layers", label: "LAYERS" },
-  { id: "s-topics", label: "TOPICS" },
-  { id: "s-why", label: "WHY NOW" },
-  { id: "s-report", label: "ARCHIVE" },
+  { id: "s-intro", label: "처음" },
+  { id: "s-anatomy", label: "해부도" },
+  { id: "s-layers", label: "네 층위" },
+  { id: "s-topics", label: "열네 주제" },
+  { id: "s-why", label: "왜 지금" },
+  { id: "s-report", label: "자료실" },
 ];
 
 /* WHY NOW 숫자 넷 — 각 숫자를 다룬 주제 페이지로 잇는다 (출처는 그 페이지에 번호로) */

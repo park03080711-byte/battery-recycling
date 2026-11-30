@@ -349,7 +349,7 @@ img, svg { display: block; max-width: 100%; }
   opacity: 0.5;
   transition: transform 0.3s var(--ease), opacity 0.3s;
 }
-.fp-dots a span { opacity: 0; transform: translateX(6px); transition: opacity 0.3s, transform 0.3s var(--ease); }
+.fp-dots a span { opacity: 0; transform: translateX(6px); transition: opacity 0.3s, transform 0.3s var(--ease); font-size: 0.75rem; letter-spacing: -0.01em; white-space: nowrap; }
 .fp-dots a.active i { opacity: 1; transform: scale(1.4); }
 .fp-dots a.active span, .fp-dots a:hover span { opacity: 1; transform: none; }
 .fp-dots.on-dark a { color: #fff; }
