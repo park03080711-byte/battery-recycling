@@ -5,6 +5,7 @@ import { CARDS, ENVS, PARTS } from "@/components/lab/sim/catalog";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { buildRun, parseCsv, reach } from "@/components/lab/control/engine";
+import Ticker from "@/components/Ticker";
 import "./lab.css";
 
 const run = buildRun(parseCsv(readFileSync(path.join(process.cwd(), "public/lab/comm_run1.csv"), "utf8")));
@@ -73,15 +74,21 @@ export default function LabHub() {
                 <dl className="lab-hub-nums">
                   <div>
                     <dt>첫 경보</dt>
-                    <dd>11초</dd>
+                    <dd>
+                      <Ticker value={`11초`} />
+                    </dd>
                   </div>
                   <div>
                     <dt>자동 차단</dt>
-                    <dd>65초</dd>
+                    <dd>
+                      <Ticker value={`65초`} />
+                    </dd>
                   </div>
                   <div>
                     <dt>패킷 전달</dt>
-                    <dd>616/616</dd>
+                    <dd>
+                      <Ticker value={`616/616`} />
+                    </dd>
                   </div>
                 </dl>
                 <span className="go" aria-hidden="true">
@@ -101,15 +108,21 @@ export default function LabHub() {
                 <dl className="lab-hub-nums">
                   <div>
                     <dt>부품</dt>
-                    <dd>{PARTS.length}종</dd>
+                    <dd>
+                      <Ticker value={`${PARTS.length}종`} />
+                    </dd>
                   </div>
                   <div>
                     <dt>환경</dt>
-                    <dd>{ENVS.length}가지</dd>
+                    <dd>
+                      <Ticker value={`${ENVS.length}가지`} />
+                    </dd>
                   </div>
                   <div>
                     <dt>규칙 카드</dt>
-                    <dd>{CARDS.length}장</dd>
+                    <dd>
+                      <Ticker value={`${CARDS.length}장`} />
+                    </dd>
                   </div>
                 </dl>
                 <span className="go" aria-hidden="true">
@@ -129,15 +142,21 @@ export default function LabHub() {
                 <dl className="lab-hub-nums">
                   <div>
                     <dt>받은 기록</dt>
-                    <dd>{run.total}개</dd>
+                    <dd>
+                      <Ticker value={`${run.total}개`} />
+                    </dd>
                   </div>
                   <div>
                     <dt>위험 · 차단</dt>
-                    <dd>+{trip}초</dd>
+                    <dd>
+                      <Ticker value={`+${trip}초`} />
+                    </dd>
                   </div>
                   <div>
                     <dt>Wi-Fi 끊김</dt>
-                    <dd>{gap}초</dd>
+                    <dd>
+                      <Ticker value={`${gap}초`} />
+                    </dd>
                   </div>
                 </dl>
                 <span className="go" aria-hidden="true">

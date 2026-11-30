@@ -2,7 +2,8 @@
 
 /* 메인 '열네 개의 주제' — 층위별로 묶은 카드. 카드마다 그 주제 지도의 축소 그림(소개 페이지 개편 현황과 같은 public/about/*.webp).
    층위마다 한 줄 머리(A · 처리 경로 01—04 · 질문)를 두고, 칸 수로 강약을 준다: 처리 경로 4칸 · 지원 기술 3칸 × 2줄 · 평가 3칸 · 설계는 넓은 한 장. */
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
+import { morph } from "@/components/motion";
 import { layers, type LayerId } from "@/data/layers";
 import { topicsByLayer } from "@/data/topics";
 import { revamped } from "@/components/about/data";
@@ -48,10 +49,14 @@ export default function TopicGrid() {
                     {THUMB[t.slug] && <img src={`/about/${THUMB[t.slug]}.webp`} alt="" width={560} height={330} loading="lazy" decoding="async" />}
                   </span>
                   <div className="body">
-                    <span className="no">{t.no}</span>
-                    <h4>
-                      <HoverLink href={`/topics/${t.slug}`}>{t.title}</HoverLink>
-                    </h4>
+                    <ViewTransition name={`t-no-${t.slug}`} {...morph}>
+                      <span className="no">{t.no}</span>
+                    </ViewTransition>
+                    <ViewTransition name={`t-title-${t.slug}`} {...morph}>
+                      <h4>
+                        <HoverLink href={`/topics/${t.slug}`}>{t.title}</HoverLink>
+                      </h4>
+                    </ViewTransition>
                     <p>{l.id === "design" ? t.lead : t.tagline}</p>
                   </div>
                   <span className="plus" aria-hidden="true">

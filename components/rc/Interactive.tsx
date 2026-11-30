@@ -8,6 +8,7 @@ import { processes, products, temps, type Stage } from "./data";
 /* ── 옆 목차: 지금 읽는 부분을 표시 (IntersectionObserver + aria-current) ── */
 export function RcToc({ items: toc }: { items: { id: string; label: string }[] }) {
   const [cur, setCur] = useState(toc[0].id);
+  const pct = useReadProgress();
   useEffect(() => {
     const els = toc.map((t) => document.getElementById(t.id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
@@ -20,6 +21,12 @@ export function RcToc({ items: toc }: { items: { id: string; label: string }[] }
   return (
     <nav className="rc-toc" aria-label="이 페이지 목차">
       <p className="rc-toc-h">이 페이지</p>
+      {/* 읽은 정도 (design-isms 효과 47) — 숫자로도 보여 움직임 없이 읽힌다 */}
+      <p className="rc-toc-prog">
+        <span>읽은 정도</span>
+        <b>{pct}%</b>
+        <i aria-hidden="true" style={{ ["--p" as string]: `${pct}%` }} />
+      </p>
       <ol>
         {toc.map((t, i) => (
           <li key={t.id}>
@@ -32,6 +39,31 @@ export function RcToc({ items: toc }: { items: { id: string; label: string }[] }
       </ol>
     </nav>
   );
+}
+
+/* 문서 전체에서 읽은 비율 (0~100) — 스크롤마다 한 프레임에 한 번만 계산 */
+function useReadProgress() {
+  const [pct, setPct] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const calc = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setPct(max > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100))) : 100);
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(calc);
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, []);
+  return pct;
 }
 
 /* ── 산출물 적층: 목록을 고르면 해당 층이 드러난다 (가리키는 영역은 움직이지 않음) ── */

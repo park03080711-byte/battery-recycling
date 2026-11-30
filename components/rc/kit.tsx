@@ -1,7 +1,9 @@
 /* 주제 페이지 공통 틀 (아이소메트릭 체계) — 머리 · 요약 카드 · 근거 수준 범례 · 근거 문헌 · 이어 읽기.
    03 재활용에서 만든 구성을 14개 주제가 같이 쓰도록 떼어 냈다. */
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
+import Ticker from "@/components/Ticker";
+import { morph } from "@/components/motion";
 import { refById } from "@/data/references";
 import { topicBySlug, topics } from "@/data/topics";
 import { layerById } from "@/data/layers";
@@ -28,7 +30,9 @@ export function TopicHead({ slug, sub, lead, papers, kpis, asOf = "2026년 9월"
               <Link href="/">홈</Link>
             </li>
             <li>
-              <Link href="/topics">주제 한눈에</Link>
+              <Link href="/topics" transitionTypes={["nav-back"]}>
+                주제 한눈에
+              </Link>
             </li>
             <li>
               <Link href={`/topics#${layer.id}`}>{layer.title}</Link>
@@ -38,10 +42,10 @@ export function TopicHead({ slug, sub, lead, papers, kpis, asOf = "2026년 9월"
             </li>
           </ol>
           <div className="rc-crumb-pn">
-            <Link href={`/topics/${prev.slug}`} aria-label={`이전 주제: ${prev.no} ${prev.title}`}>
+            <Link href={`/topics/${prev.slug}`} transitionTypes={["nav-back"]} aria-label={`이전 주제: ${prev.no} ${prev.title}`}>
               ← {prev.no}
             </Link>
-            <Link href={`/topics/${next.slug}`} aria-label={`다음 주제: ${next.no} ${next.title}`}>
+            <Link href={`/topics/${next.slug}`} transitionTypes={["nav-forward"]} aria-label={`다음 주제: ${next.no} ${next.title}`}>
               {next.no} →
             </Link>
           </div>
@@ -50,12 +54,16 @@ export function TopicHead({ slug, sub, lead, papers, kpis, asOf = "2026년 9월"
         <div className="rc-hero">
           <div className="rc-title">
             <p className="rc-meta">
-              <span className="rc-chip">
-                <b>{t.no}</b> {layer.title}
-              </span>
+              <ViewTransition name={`t-no-${slug}`} {...morph}>
+                <span className="rc-chip">
+                  <b>{t.no}</b> {layer.title}
+                </span>
+              </ViewTransition>
               <span className="rc-meta-sub">{sub}</span>
             </p>
-            <h1>{t.title}</h1>
+            <ViewTransition name={`t-title-${slug}`} {...morph}>
+              <h1>{t.title}</h1>
+            </ViewTransition>
             <p className="rc-tag">{t.tagline}</p>
           </div>
           <div className="rc-hero-side">
@@ -87,7 +95,7 @@ export function TopicHead({ slug, sub, lead, papers, kpis, asOf = "2026년 9월"
                 <div className="rc-kpi-in">
                   {f.icon}
                   <p className="v">
-                    {f.value}
+                    <Ticker value={f.value} />
                     {f.unit && <small>{f.unit}</small>}
                   </p>
                   <h3>{f.label}</h3>
@@ -207,13 +215,13 @@ export function NextNav({ slug }: { slug: string }) {
         })}
       </ul>
       <div className="rc-pager">
-        <Link href={`/topics/${prev.slug}`}>
+        <Link href={`/topics/${prev.slug}`} transitionTypes={["nav-back"]}>
           <small>이전 주제</small>
           <b>
             {prev.no} {prev.title}
           </b>
         </Link>
-        <Link href={`/topics/${next.slug}`}>
+        <Link href={`/topics/${next.slug}`} transitionTypes={["nav-forward"]}>
           <small>다음 주제</small>
           <b>
             {next.no} {next.title}
