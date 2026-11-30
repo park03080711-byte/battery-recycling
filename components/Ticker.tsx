@@ -1,8 +1,9 @@
 "use client";
 
 /* 숫자 굴러 올라가기 (design-isms 효과 52 Number Ticker)
-   - 처음 그릴 때부터 최종값이 들어 있다. 이미 화면에 보이는 숫자는 움직이지 않는다(깜빡임 없음).
-   - 화면 밖에 있던 숫자만, 처음 들어올 때 한 번 0 → 최종값 (0.7초).
+   - 처음 그릴 때부터 최종값이 들어 있고, 굴리기 전까지 최종값을 그대로 둔다
+     (전체 화면 캡처 · 인쇄처럼 스크롤 없이 찍어도 0이 찍히지 않게).
+   - 처음부터 화면에 보이는 숫자는 움직이지 않는다. 화면 밖에 있던 숫자만, 가장자리가 들어오는 순간 0 → 최종값 (0.7초).
    - "60~80", "−21~+22", "616/616"처럼 숫자 부분만 굴리고 단위 · 기호는 그대로.
    - 화면 낭독기는 처음부터 최종값만 읽는다. '동작 줄이기'면 움직이지 않는다. */
 import { useEffect, useRef } from "react";
@@ -44,33 +45,36 @@ export default function Ticker({ value, ms = 700 }: { value: string; ms?: number
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let first = true;
     let raf = 0;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (first) {
-          first = false;
-          // 처음부터 보이는 숫자는 그대로 둔다. 화면 밖이면 0으로 바꿔 두고 들어올 때를 기다린다
-          if (e.isIntersecting) io.disconnect();
-          else el.textContent = render(parts, 0);
-          return;
-        }
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        const t0 = performance.now();
-        const step = (now: number) => {
-          const p = Math.min(1, (now - t0) / ms);
-          el.textContent = render(parts, 1 - Math.pow(1 - p, 3));
-          if (p < 1) raf = requestAnimationFrame(step);
-          else el.textContent = value;
-        };
-        raf = requestAnimationFrame(step);
-      },
-      { threshold: 0.5 },
-    );
+    const io = new IntersectionObserver(([e]) => {
+      if (first) {
+        first = false;
+        // 처음부터 보이는 숫자는 그대로 둔다
+        if (e.isIntersecting) io.disconnect();
+        return;
+      }
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      el.textContent = render(parts, 0);
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / ms);
+        el.textContent = render(parts, 1 - Math.pow(1 - p, 3));
+        if (p < 1) raf = requestAnimationFrame(step);
+        else el.textContent = value;
+      };
+      raf = requestAnimationFrame(step);
+    });
+    // 인쇄할 때는 언제나 최종값
+    const done = () => {
+      cancelAnimationFrame(raf);
+      el.textContent = value;
+    };
+    window.addEventListener("beforeprint", done);
     io.observe(el);
     return () => {
       io.disconnect();
-      cancelAnimationFrame(raf);
-      el.textContent = value;
+      window.removeEventListener("beforeprint", done);
+      done();
     };
   }, [value, ms]);
   return (

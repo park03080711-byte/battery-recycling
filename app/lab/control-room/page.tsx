@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import { ControlRoom } from "@/components/lab/control/ControlRoom";
 import { buildRun, parseCsv, reach, RULE } from "@/components/lab/control/engine";
 import { PRESETS } from "@/components/lab/control/presets";
+import Term from "@/components/Term";
 import "../lab.css";
 import "./control.css";
 
@@ -90,7 +91,7 @@ export default function ControlRoomPage() {
               <li>
                 <b>설비 계통도 · 신호 경로</b>
                 <span>
-                  계통도는 함체 안 부품(셀 · 센서 · 션트 · 릴레이)과 ESP32 → PC → 관제실을 한 장에 그려요. 평소에는 잉크색이고, 이상이 생긴 부품만 단계 색으로 바뀌어요. 키트 센서는 모의 실험에서 꽂았을 때만 나타나요. ESP32는 1초마다 기록 한 개를 UDP로 보내고, PC가 받은 순번마다 확인(ACK)을 돌려줘요. 1초 안에 확인이 없으면 다시 보내요. 이번 기록에서 재전송으로 도착한 것이 {resent}개, 두 번 와서 버린 것이 {dups}개예요.
+                  계통도는 함체 안 부품(셀 · 센서 · <Term id="shunt">션트</Term> · <Term id="relay">릴레이</Term>)과 ESP32 → PC → 관제실을 한 장에 그려요. 평소에는 잉크색이고, 이상이 생긴 부품만 단계 색으로 바뀌어요. 키트 센서는 모의 실험에서 꽂았을 때만 나타나요. ESP32는 1초마다 기록 한 개를 <Term id="udp">UDP</Term>로 보내고, PC가 받은 순번마다 확인(<Term id="ack">ACK</Term>)을 돌려줘요. 1초 안에 확인이 없으면 다시 보내요. 이번 기록에서 <Term id="retx">재전송</Term>으로 도착한 것이 {resent}개, 두 번 와서 버린 것이 {dups}개예요.
                 </span>
               </li>
               <li>
@@ -127,7 +128,9 @@ export default function ControlRoomPage() {
                 </thead>
                 <tbody>
                   <tr>
-                    <th scope="row">온도차 ΔT</th>
+                    <th scope="row">
+                      온도차 <Term id="delta-t">ΔT</Term>
+                    </th>
                     <td>≥ {RULE.dt[0].toFixed(1)} °C</td>
                     <td>≥ {RULE.dt[1].toFixed(1)} °C</td>
                     <td>≥ {RULE.dt[2].toFixed(1)} °C · 히터 차단</td>
@@ -160,8 +163,8 @@ export default function ControlRoomPage() {
               </table>
             </div>
             <p className="lab-small">
-              올릴 때는 1초 연속, 내릴 때는 5초 연속 확인하고 한 단계씩만 내려요. 내려갈 때는 기준보다 {RULE.hyst} °C 더 내려가야 해요. 위험지수는 온도차 {Math.round(RULE.weights.T * 100)} · 상승 속도 {Math.round(RULE.weights.S * 100)} · 전류{" "}
-              {Math.round(RULE.weights.I * 100)} · 전압 {Math.round(RULE.weights.V * 100)}의 가중합(AHP)이에요.
+              올릴 때는 1초 연속, 내릴 때는 5초 연속 확인하고 한 단계씩만 내려요. 내려갈 때는 기준보다 {RULE.hyst} °C 더 내려가야 해요(<Term id="hysteresis">히스테리시스</Term>). 위험지수는 온도차 {Math.round(RULE.weights.T * 100)} · 상승 속도 {Math.round(RULE.weights.S * 100)} · 전류{" "}
+              {Math.round(RULE.weights.I * 100)} · 전압 {Math.round(RULE.weights.V * 100)}의 가중합(<Term id="ahp">AHP</Term>)이에요.
             </p>
           </section>
 
@@ -184,7 +187,7 @@ export default function ControlRoomPage() {
               </li>
               <li>
                 <b>버퍼 개수는 추정</b>
-                <span>끊긴 동안 ESP32 버퍼에 쌓인 수는 기록이 없어서, 1초에 1개씩 쌓인다고 보고 끊긴 시간으로 셈해요.</span>
+                <span>끊긴 동안 ESP32 <Term id="buffer">버퍼</Term>에 쌓인 수는 기록이 없어서, 1초에 1개씩 쌓인다고 보고 끊긴 시간으로 셈해요.</span>
               </li>
               <li>
                 <b>알림은 이 탭이 열려 있을 때만</b>
