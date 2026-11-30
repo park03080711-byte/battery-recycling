@@ -58,7 +58,7 @@ export default function Header({ refTotal }: { refTotal: number }) {
     setOnHero(pathname === "/");
   }, [pathname]);
 
-  // 서브페이지: 상단 비주얼 위에 있을 때만 투명
+  // 서브페이지: 짙은 머리 위에 있을 때만 투명
   useEffect(() => {
     if (isHome) return;
     const onScroll = () => setAtTop(window.scrollY < 200);
@@ -67,9 +67,9 @@ export default function Header({ refTotal }: { refTotal: number }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, [isHome]);
 
-  // 밝은 머리를 쓰는 개편 페이지에서는 투명(흰 글씨) 헤더를 쓰지 않는다
-  const lightTop = ["/topics/recycling", "/topics/remanufacturing", "/topics/reuse", "/topics/upcycling", "/topics/soh-diagnosis", "/topics/safety", "/topics/automated-disassembly", "/topics/byproduct-recovery", "/topics/traceability", "/topics/certification", "/topics/lca", "/topics/techno-economic", "/topics/supply-chain", "/topics/design-for-disassembly"].includes(pathname) || pathname.startsWith("/lab");
-  const overlay = atTop && !megaOpen && !mobileOpen && !lightTop;
+  // 투명(흰 글씨) 헤더는 머리가 짙은 페이지(해부도)에서만. 나머지는 모두 밝은 머리라 처음부터 흰 헤더
+  const darkTop = pathname === "/anatomy";
+  const overlay = atTop && !megaOpen && !mobileOpen && darkTop;
   const hidden = isHome && onHero && !mobileOpen;
   const cls = ["header", overlay ? "is-overlay" : "", megaOpen || mobileOpen ? "is-open" : "", hidden ? "is-hidden" : ""].join(" ");
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Mark, { EVIDENCE_KIND } from "@/components/Mark";
 import { Fragment, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { LV_NAME } from "../useWidth";
 import { ADC1, ADC2, CARDS, ENVS, EXPECT_LABEL, FLASH, GPIOS, INPUT_ONLY, PARTS, LATER, autoPins, cardUsable, defaultCards, defaultFlags, defaultParams, defaultPins, type CardId, type EnvId, type Flags, type PartId, type PinIssue } from "./catalog";
@@ -517,7 +518,9 @@ function PartsPane({
                     {p.role} · 키트: {p.kit}
                   </small>
                 </span>
-                <span className={`sim-ev ev-${p.evidence}`}>{p.evidence}</span>
+                <Mark kind={EVIDENCE_KIND[p.evidence]} chip>
+                  {p.evidence}
+                </Mark>
               </div>
               {on && (
                 <div className="sim-pins">

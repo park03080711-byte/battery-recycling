@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Mark from "@/components/Mark";
 import { CrChart } from "./CrChart";
 import { CrPlant, alarms } from "./CrPlant";
 import Link from "next/link";
@@ -773,19 +774,19 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
         {isSim ? (
           <>
             <li>
-              <span className="cr-ev ev-s">모의</span>모든 값은 LAB 02 가상 장치가 계산 (LAB 01 실측으로 맞춘 모형)
+              <Mark kind="sim" chip />모든 값은 LAB 02 가상 장치가 계산 (LAB 01 실측으로 맞춘 모형)
             </li>
             <li>
-              <span className="cr-ev ev-r">재계산</span>위험지수는 가상 장치가 기록하지 않아 펌웨어 식으로 계산
+              <Mark kind="recalc" chip />위험지수는 가상 장치가 기록하지 않아 펌웨어 식으로 계산
             </li>
           </>
         ) : (
           <>
             <li>
-              <span className="cr-ev ev-m">실측</span>단계 · ΔT · 예측 · 위험지수 · 지연은 comm_run1.csv 그대로
+              <Mark kind="measured" chip />단계 · ΔT · 예측 · 위험지수 · 지연은 comm_run1.csv 그대로
             </li>
             <li>
-              <span className="cr-ev ev-r">재계산</span>위험지수 막대 · 버퍼 개수 · 판정 사유 문장은 펌웨어 식으로 다시 계산
+              <Mark kind="recalc" chip />위험지수 막대 · 버퍼 개수 · 판정 사유 문장은 펌웨어 식으로 다시 계산
             </li>
           </>
         )}

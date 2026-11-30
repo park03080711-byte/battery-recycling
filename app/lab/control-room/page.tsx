@@ -7,6 +7,8 @@ import { ControlRoom } from "@/components/lab/control/ControlRoom";
 import { buildRun, parseCsv, reach, RULE } from "@/components/lab/control/engine";
 import { PRESETS } from "@/components/lab/control/presets";
 import Term from "@/components/Term";
+import Mark from "@/components/Mark";
+import TitleBlock from "@/components/TitleBlock";
 import "../lab.css";
 import "./control.css";
 
@@ -60,9 +62,6 @@ export default function ControlRoomPage() {
                   <span className="rc-chip">
                     <b>LAB 03</b> 실측 기록 재생
                   </span>
-                  <span className="rc-meta-sub">
-                    실측 기록 {run.total}개 · 끊김 {gapS}초 · 모의 시나리오 {PRESETS.length}가지
-                  </span>
                 </p>
                 <h1>관제실</h1>
                 <p className="rc-tag">장치가 보낸 기록을 관제 화면에서 받아 본다</p>
@@ -72,6 +71,15 @@ export default function ControlRoomPage() {
                 <Link href="/lab/ess-monitoring">LAB 01</Link> 통신 실험 기록을 PC가 받은 순서 그대로 다시 틉니다. 히터가 켜지고 주의 → 경고 → 위험 · 차단으로 가는 과정과, Wi-Fi가 끊겼다가 밀린 기록이 한꺼번에 들어오는 장면을
                 볼 수 있어요. <Link href="/lab/virtual-esp32">LAB 02</Link> 가상 실험 결과도 같은 화면에서 틀어 실측으로 못 해 본 경우를 확인할 수 있어요.
               </p>
+              <TitleBlock
+                no="LAB 03"
+                rows={[
+                  { k: "성격", v: <Mark kind="measured">실측 재생 · 2026-11-14</Mark> },
+                  { k: "실측 기록", v: `${run.total}개` },
+                  { k: "Wi-Fi 끊김", v: `${gapS}초` },
+                  { k: "모의 시나리오", v: `${PRESETS.length}가지` },
+                ]}
+              />
               </div>
             </div>
           </div>

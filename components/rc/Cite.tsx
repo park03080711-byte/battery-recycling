@@ -1,3 +1,4 @@
+import Mark from "@/components/Mark";
 import { refById } from "@/data/references";
 import { extraSources, levelLabel, type Level, type Src } from "./sources";
 
@@ -17,12 +18,7 @@ export function Cite({ src }: { src: Src[] }) {
   );
 }
 
-/** 근거 수준 표시 — 색만이 아니라 모양(●■▲◆)과 글자로 구분 */
+/** 근거 수준 표시 — 사이트 공통 근거 표식(components/Mark)의 자료 출처 묶음 */
 export function LevelTag({ level }: { level: Level }) {
-  return (
-    <span className={`rc-level lv-${level}`}>
-      <i aria-hidden="true" />
-      {levelLabel[level]}
-    </span>
-  );
+  return <Mark kind={level}>{levelLabel[level]}</Mark>;
 }

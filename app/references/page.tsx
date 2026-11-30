@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { refGroups, refTotal, references } from "@/data/references";
-import SubVisual from "@/components/sub/SubVisual";
+import PageHead from "@/components/PageHead";
+import Mark from "@/components/Mark";
 import RefExplorer, { type RefRow } from "@/components/sub/RefExplorer";
 import { citedCount, topicTags, topicsCiting } from "@/components/sub/refTopics";
 import Footer from "@/components/Footer";
@@ -23,28 +24,23 @@ export default function ReferencesPage() {
   return (
     <>
       <main id="main">
-      <SubVisual
-        art={{ src: "/sub/references.webp", w: 812, h: 400 }}
+      <PageHead
+        crumbs={[{ href: "/", label: "홈" }, { label: "참고문헌" }]}
         en="REFERENCES"
-        big="참고문헌"
-        crumbs={[
-          {
-            label: "참고문헌",
-            options: [
-              { href: "/about", label: "사이트 소개" },
-              { href: "/topics", label: "주제 한눈에" },
-              { href: "/references", label: "참고문헌", current: true },
-            ],
-          },
-          { label: "분류 선택", options: refGroups.map((g) => ({ href: `/references#${g.id}`, label: g.title })) },
+        name="참고문헌"
+        title={`검증된 문헌 ${refTotal}편`}
+        tag="DOI · PMID · PMCID 또는 KCI 등재번호를 개별 조회해 서지사항을 대조했습니다."
+        art={{ src: "/sub/references.webp", w: 812, h: 400 }}
+        lead="주제 페이지 본문의 번호는 모두 이 목록을 가리킵니다. 제목 · 저자 · 학술지로 찾고, 어느 주제가 인용했는지로 거를 수 있어요. 맨 아래에는 정책 자료와 용어 풀이를 모았습니다."
+        no="REF"
+        rows={[
+          { k: "학술 문헌", v: <Mark kind="paper">{refTotal}편</Mark> },
+          { k: "정책 자료", v: <Mark kind="policy">{policy.length}건</Mark> },
+          { k: "서지 오류", v: "0건" },
+          { k: "용어", v: `${TERMS.length}개` },
         ]}
       />
       <div className="container">
-        <header className="page-title">
-          <h1>검증된 문헌 {refTotal}편</h1>
-          <p className="tagline">DOI · PMID · PMCID 또는 KCI 등재번호를 개별 조회해 서지사항을 대조했습니다.</p>
-        </header>
-
         <RefExplorer groups={refGroups} refs={rows} topics={tags} />
 
         <section className="ref-group">
