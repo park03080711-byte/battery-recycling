@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import type { ComponentType } from "react";
+import { ViewTransition, type ComponentType } from "react";
+import { slide } from "@/components/motion";
 import { notFound } from "next/navigation";
 import { topics, topicBySlug } from "@/data/topics";
 import RemanPage from "@/components/rm/RemanPage";
@@ -54,5 +55,10 @@ export default async function TopicPage({ params }: { params: Promise<Params> })
   const { slug } = await params;
   const Page = PAGES[slug];
   if (!topicBySlug(slug) || !Page) notFound();
-  return <Page />;
+  // 이전 · 다음 주제 링크(nav-forward / nav-back)일 때만 좌우로 밀린다. 그 밖의 이동은 그대로 바뀐다
+  return (
+    <ViewTransition {...slide}>
+      <Page />
+    </ViewTransition>
+  );
 }

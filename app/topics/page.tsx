@@ -1,3 +1,6 @@
+import { ViewTransition } from "react";
+import Ticker from "@/components/Ticker";
+import { morph } from "@/components/motion";
 import type { Metadata } from "next";
 import { layers } from "@/data/layers";
 import { topics, topicsByLayer } from "@/data/topics";
@@ -77,16 +80,22 @@ export default function TopicsPage() {
                       </span>
                       <div className="body">
                         <p className="top">
-                          <span className="no">{t.no}</span>
+                          <ViewTransition name={`t-no-${t.slug}`} {...morph}>
+                            <span className="no">{t.no}</span>
+                          </ViewTransition>
                           <span className="en">{t.en}</span>
                         </p>
-                        <h3>
-                          <HoverLink href={`/topics/${t.slug}`}>{t.title}</HoverLink>
-                        </h3>
+                        <ViewTransition name={`t-title-${t.slug}`} {...morph}>
+                          <h3>
+                            <HoverLink href={`/topics/${t.slug}`}>{t.title}</HoverLink>
+                          </h3>
+                        </ViewTransition>
                         <p className="tl">{t.tagline}</p>
                         {f && (
                           <p className="fact">
-                            <b>{f.value}</b>
+                            <b>
+                              <Ticker value={f.value} />
+                            </b>
                             <span>
                               {f.label}
                               {f.note && <small> · {f.note}</small>}

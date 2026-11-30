@@ -90,6 +90,7 @@ export default function Header({ refTotal }: { refTotal: number }) {
       </a>
       <header
         className={cls}
+        style={{ viewTransitionName: "site-header" }}
         onMouseLeave={() => setMegaOpen(false)}
         onBlur={(e) => {
           // 키보드 포커스가 헤더 밖으로 나가면 메가메뉴를 닫는다

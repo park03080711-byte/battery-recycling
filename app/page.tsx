@@ -10,6 +10,7 @@ import TopicGrid from "@/components/home/TopicGrid";
 import Footer from "@/components/Footer";
 import LayerArt from "@/components/home/LayerArt";
 import HoverLink from "@/components/HoverLink";
+import Ticker from "@/components/Ticker";
 
 const sections = [
   { id: "s-intro", label: "처음" },
@@ -140,7 +141,9 @@ export default function Home() {
             {whyStats.map((w) => (
               <li key={w.v}>
                 <HoverLink href={w.href}>
-                  <b>{w.v}</b>
+                  <b>
+                    <Ticker value={w.v} />
+                  </b>
                   <span>{w.label}</span>
                   <small>{w.note}</small>
                   <em>

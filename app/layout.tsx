@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" suppressHydrationWarning>
+    <html lang="ko" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* 메인 첫 화면 등장 애니메이션의 준비 상태를 첫 페인트 전에 건다.
             JS·WAAPI가 없거나 움직임 줄이기 설정이면 붙지 않아 완성 상태로 바로 보인다. */}
