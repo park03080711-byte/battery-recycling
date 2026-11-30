@@ -7,6 +7,7 @@ import { VizDeliver, VizFirstAlert, VizTrip } from "@/components/lab/Art";
 import { RigFigure } from "@/components/lab/RigFigure";
 import { CommChart, HeatChart, RttBars } from "@/components/lab/Charts";
 import { HeroVideo, RunVideo, TripReplay } from "@/components/lab/Replay";
+import Term from "@/components/Term";
 import "../lab.css";
 
 export const metadata: Metadata = {
@@ -80,7 +81,11 @@ const steps = [
     title: "부품 전체 연결 점검 (9개 항목)",
     did: "3.5인치 화면, 조이스틱(셀 전압 흉내), 불꽃 센서, 버저까지 모두 연결하고 항목별로 OK / 확인 필요를 표시하는 점검 코드를 올렸습니다.",
     issue: "화면이 켜지지 않고 디지털 온도 센서 값이 nan",
-    fix: "화면 라이브러리 기본 설정이 온도 센서 핀(GPIO13)을 화면 데이터선으로 쓰고 있었음 → 설정 파일을 실제 핀 배치에 맞게 교체",
+    fix: (
+      <>
+        화면 라이브러리 기본 설정이 온도 센서 핀(<Term id="gpio">GPIO</Term>13)을 화면 데이터선으로 쓰고 있었음 → 설정 파일을 실제 핀 배치에 맞게 교체
+      </>
+    ),
     result: "핀 충돌 해결",
   },
   {
@@ -96,7 +101,11 @@ const steps = [
     title: "핵심 부품 점검",
     did: "남은 부품을 자동으로 확인하고, 릴레이를 3초 켜서 흐른 전류로 히터 저항을 거꾸로 계산하는 점검 코드를 만들었습니다.",
     issue: "전류가 예상(약 20 mA)의 6배인 121 mA로 나옴",
-    fix: "션트를 10 Ω으로 계산하던 값을 실제 22 Ω으로 고치고, 아날로그 입력 설정(감쇠 0 dB → 11 dB)과 바닥값 처리를 바로잡음",
+    fix: (
+      <>
+        <Term id="shunt">션트</Term>를 10 Ω으로 계산하던 값을 실제 22 Ω으로 고치고, 아날로그 입력 설정(감쇠 0 dB → 11 dB)과 바닥값 처리를 바로잡음
+      </>
+    ),
     result: "19.6 mA · 히터 약 210 Ω",
   },
   {
@@ -112,7 +121,11 @@ const steps = [
     title: "판정 · 차단 펌웨어",
     did: "걸러내기, 4단계 판정, 4 °C 도달 예측, 위험 시 자동 차단을 넣은 펌웨어를 올리고 히터를 켠 채 두었습니다.",
     issue: "발열 기록에 미리 적용해 보니 예측 경고가 19.5초에 너무 일찍 나옴 · 첫 실험은 센서를 늦게 붙임",
-    fix: "ΔT가 2 °C 이상일 때만 예측을 쓰도록 고침 · 센서를 붙인 채 다시 실험",
+    fix: (
+      <>
+        <Term id="delta-t">ΔT</Term>가 2 °C 이상일 때만 예측을 쓰도록 고침 · 센서를 붙인 채 다시 실험
+      </>
+    ),
     result: "11 s 주의 → 65 s 차단",
   },
   {
@@ -326,7 +339,9 @@ export default function EssMonitoringPage() {
                 </div>
                 <div>
                   <img src="/lab/breadboard.webp" width={1200} height={1600} alt="브레드보드 확대. 베이지색 220옴 저항에 검은 반원형 DS18B20 센서 머리가 기대어 있고, 옆에 파란 22옴 저항, 오른쪽에 10킬로옴 저항 두 개가 꽂혀 있다." loading="lazy" decoding="async" />
-                  <p>브레드보드 — 220 Ω 저항(베이지)에 DS18B20 머리를 기대 놓았습니다</p>
+                  <p>
+                    브레드보드 — 220 Ω 저항(베이지)에 <Term id="ds18b20">DS18B20</Term> 머리를 기대 놓았습니다
+                  </p>
                 </div>
                 <figcaption id="lab-photo-cap">그림 2. 실제 장치 사진. 센서를 테이프 없이 기대만 놓아서 회차마다 닿는 정도가 조금씩 달랐습니다(4절).</figcaption>
               </figure>
@@ -386,7 +401,7 @@ export default function EssMonitoringPage() {
                   ))}
                 </ol>
                 <figcaption id="lab-ladder-cap">
-                  그림 3. 네 단계와 올라가는 조건. 왼쪽 막대는 ΔT 눈금이고, 오른쪽 조건 가운데 하나라도 맞으면 그 단계로 올립니다. 속도 · 예측 조건 덕분에 온도가 기준선에 닿기 전에
+                  그림 3. 네 단계와 올라가는 조건. 왼쪽 막대는 <Term id="delta-t">ΔT</Term> 눈금이고, 오른쪽 조건 가운데 하나라도 맞으면 그 단계로 올립니다. 속도 · 예측 조건 덕분에 온도가 기준선에 닿기 전에
                   경보가 나갑니다.
                 </figcaption>
               </figure>
@@ -472,7 +487,7 @@ export default function EssMonitoringPage() {
               </p>
               <p>
                 그래서 정해진 온도만 기다리지 않고 오르는 속도와 도달 예측을 함께 쓰기로 했습니다. 접촉이 약해 느리게 오른 2회에서도 속도와 예측은 위험을 미리 가리킬 수 있습니다. 세
-                회차를 1차 지연 모델로 맞추면 최종 상승은 약 6 °C, 시간상수는 평균 87초입니다.
+                회차를 1차 지연 모델로 맞추면 최종 상승은 약 6 °C, <Term id="tau">시간상수</Term>는 평균 87초입니다.
               </p>
             </section>
 
@@ -505,8 +520,8 @@ export default function EssMonitoringPage() {
                 <em className="lab-h2sub">끊겨도 잃지 않는다</em>
               </h2>
               <p>
-                다음으로 ESP32가 측정값을 Wi-Fi(휴대폰 핫스팟)로 PC에 보내게 했습니다. PC는 받을 때마다 &lsquo;받았다&rsquo;고 답하고, 1초 안에 답이 없으면 ESP32가 다시 보냅니다.
-                연결이 끊기면 최대 600개(10분 분량)를 쌓아 두었다가 다시 이어지면 0.1초에 5개씩 몰아 보냅니다.
+                다음으로 ESP32가 측정값을 Wi-Fi(휴대폰 핫스팟)로 PC에 보내게 했습니다. PC는 받을 때마다 &lsquo;받았다&rsquo;는 답(<Term id="ack">ACK</Term>)을 돌려주고, 1초 안에 답이 없으면 ESP32가 다시 보냅니다(<Term id="retx">재전송</Term>).
+                연결이 끊기면 <Term id="buffer">버퍼</Term>에 최대 600개(10분 분량)를 쌓아 두었다가 다시 이어지면 0.1초에 5개씩 몰아 보냅니다.
               </p>
               <dl className="lab-stats">
                 <div>
@@ -576,7 +591,7 @@ export default function EssMonitoringPage() {
                 <li>
                   <b>규모가 아주 작다</b>
                   <span>
-                    전류 20 mA, 온도 상승 몇 °C의 모형입니다. 실제 셀은 수십 A가 흐르고 열폭주는 수백 °C로 번집니다. 2 · 3 · 4 °C 기준도 이 모형에 맞춘 값이라 실제 ESS에 그대로 쓸 수
+                    전류 20 mA, 온도 상승 몇 °C의 모형입니다. 실제 셀은 수십 A가 흐르고 <Term id="thermal-runaway">열폭주</Term>는 수백 °C로 번집니다. 2 · 3 · 4 °C 기준도 이 모형에 맞춘 값이라 실제 ESS에 그대로 쓸 수
                     없습니다.
                   </span>
                 </li>
@@ -591,7 +606,7 @@ export default function EssMonitoringPage() {
                 <li>
                   <b>차단 직후 주변 온도가 튀었다</b>
                   <span>
-                    2회차에서 히터를 끊은 뒤 3초 사이에 NTC 값이 1.7 °C 올랐습니다. 아직 원인을 밝히지 못했습니다. 다음에는 주변 온도가 초당 0.1 °C 넘게 바뀌면 그 값을 믿지 않고 직전
+                    2회차에서 히터를 끊은 뒤 3초 사이에 <Term id="ntc">NTC</Term> 값이 1.7 °C 올랐습니다. 아직 원인을 밝히지 못했습니다. 다음에는 주변 온도가 초당 0.1 °C 넘게 바뀌면 그 값을 믿지 않고 직전
                     값을 쓰는 검사를 넣어 볼 계획입니다.
                   </span>
                 </li>

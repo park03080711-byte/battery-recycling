@@ -1148,3 +1148,29 @@ figure { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
+
+/* 용어 풀이 말풍선 (components/Term) */
+.term-btn { display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; cursor: help; text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; border-radius: 3px; }
+.term-btn:hover, .term-btn[aria-expanded="true"] { text-decoration-color: #3b5bdb; background: rgba(59, 91, 219, 0.08); }
+.term-btn:focus-visible { outline: 2px solid #3b5bdb; outline-offset: 2px; }
+.term-tip { position: fixed; z-index: 70; display: grid; gap: 4px; width: min(300px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 10px; background: #172033; color: #e7ecf7; box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.45); font-size: 13px; font-weight: 500; line-height: 1.6; letter-spacing: 0; text-align: left; white-space: normal; animation: term-in 0.14s ease-out; }
+.term-tip[hidden] { display: none; }
+.term-tip .term-name { font-size: 13px; font-weight: 800; color: #fff; }
+.term-tip .term-d { color: #c9d2e6; }
+.term-tip .term-all { justify-self: start; margin-top: 2px; font-size: 12px; font-weight: 800; color: #9db2ff; text-decoration: none; }
+.term-tip .term-all:hover { text-decoration: underline; }
+@keyframes term-in { from { opacity: 0; transform: translateY(-3px); } }
+.term-tip.above { animation-name: term-in-up; }
+@keyframes term-in-up { from { opacity: 0; transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .term-tip { animation: none; } }
+@media print { .term-tip { display: none !important; } .term-btn { text-decoration: none; } }
+
+/* 참고문헌 · 용어 절 */
+.ref-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 40px; margin-top: 20px; }
+.ref-terms-g h3 { margin: 12px 0 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); }
+.ref-terms dl { margin: 0; }
+.ref-terms dl > div { padding: 12px 10px; border-bottom: 1px solid var(--line); border-radius: 6px; scroll-margin-top: calc(var(--header-h) + 24px); transition: background 0.6s; }
+.ref-terms dt { font-size: var(--fs-sm); font-weight: 800; color: var(--ink); }
+.ref-terms dd { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.7; color: var(--muted); }
+.ref-terms dl > div:target { background: #eef2ff; box-shadow: inset 3px 0 0 #3b5bdb; }
+@media (max-width: 720px) { .ref-terms { grid-template-columns: minmax(0, 1fr); } }

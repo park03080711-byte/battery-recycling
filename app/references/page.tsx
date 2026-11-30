@@ -4,6 +4,7 @@ import SubVisual from "@/components/sub/SubVisual";
 import RefExplorer, { type RefRow } from "@/components/sub/RefExplorer";
 import { citedCount, topicTags, topicsCiting } from "@/components/sub/refTopics";
 import Footer from "@/components/Footer";
+import { TERMS, TERM_GROUPS, termLabel } from "@/data/glossary";
 
 export const metadata: Metadata = { title: "참고문헌" };
 
@@ -84,6 +85,26 @@ export default function ReferencesPage() {
             <li>기업 공정 설명은 기업이 공개한 정보이며, 회수율 95%와 CO₂ 70% 절감은 기업 자체 발표 기준입니다.</li>
             <li>[15]의 공저자 표기가 출처마다 &quot;김중&quot;과 &quot;김범중&quot;으로 엇갈리며, KCI BibTeX 원본 기준으로 김범중이 맞습니다.</li>
           </ul>
+        </section>
+        <section id="terms" className="ref-group" aria-labelledby="h-terms">
+          <h2 id="h-terms">
+            용어 <span className="rx-n">{TERMS.length}개 · 본문의 점선 밑줄을 누르면 같은 풀이가 떠요</span>
+          </h2>
+          <div className="ref-terms">
+            {TERM_GROUPS.map((g) => (
+              <div key={g} className="ref-terms-g">
+                <h3>{g}</h3>
+                <dl>
+                  {TERMS.filter((t) => t.group === g).map((t) => (
+                    <div key={t.id} id={`term-${t.id}`}>
+                      <dt>{termLabel(t)}</dt>
+                      <dd>{t.d}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
         </section>
         <div style={{ height: 96 }} />
       </div>

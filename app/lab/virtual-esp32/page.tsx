@@ -5,6 +5,7 @@ import { SimLab } from "@/components/lab/sim/SimLab";
 import { SimValidation } from "@/components/lab/sim/SimValidation";
 import { MODEL } from "@/components/lab/sim/engine";
 import { CARDS, ENVS, PARTS } from "@/components/lab/sim/catalog";
+import Term from "@/components/Term";
 import "../lab.css";
 import "../sim.css";
 
@@ -83,25 +84,25 @@ export default function VirtualEspPage() {
               <li>
                 <b>환경 모델</b>
                 <span>
-                  방 온도, 셀 온도, 전류, 전압의 실제 값. 셀은 히터를 켜면 최종 +{MODEL.K} °C까지 시간상수 {MODEL.tauHeat}초로 오르고, 끄면 {MODEL.tauCool}초로 식어요. 모두 LAB 01 기록에서
+                  방 온도, 셀 온도, 전류, 전압의 실제 값. 셀은 히터를 켜면 최종 +{MODEL.K} °C까지 <Term id="tau">시간상수</Term> {MODEL.tauHeat}초로 오르고, 끄면 {MODEL.tauCool}초로 식어요. 모두 LAB 01 기록에서
                   맞춘 값이에요.
                 </span>
               </li>
               <li>
                 <b>센서 모델</b>
                 <span>
-                  같은 실제 값을 센서마다 다르게 읽어요. DS18B20은 0.125 °C 단위, NTC는 아날로그 잡음, 션트는 0점 근처를 0으로. 접촉 불량이면 셀 온도를 {Math.round(MODEL.contactGain * 100)}
+                  같은 실제 값을 센서마다 다르게 읽어요. <Term id="ds18b20">DS18B20</Term>은 0.125 °C 단위, <Term id="ntc">NTC</Term>는 아날로그 잡음, <Term id="shunt">션트</Term>는 0점 근처를 0으로. 접촉 불량이면 셀 온도를 {Math.round(MODEL.contactGain * 100)}
                   %만, {MODEL.contactTau}초 늦게 느껴요(LAB 01 발열 2회와 비슷). 키트 부품은 데이터시트대로: DHT11은 1초에 한 번 1 °C · 1 % 단위로 약 {MODEL.tauDht}초 늦게, 온도 스위치는 {MODEL.tauMod}초 늦게, 인체감지는 켠 직후 헛신호, 초음파는 소리 속도가 공기 온도를 따라 바뀌고 가끔 엉뚱한 메아리를 받아요.
                 </span>
               </li>
               <li>
                 <b>가상 펌웨어</b>
-                <span>LAB 01 펌웨어의 판정 부분을 그대로 옮겼어요. 0.5초마다 측정 → 평활 → ΔT · 기울기 · 예측 → 4단계 판정 → LED · 릴레이. 시리얼 모니터의 글도 같은 형식이에요.</span>
+                <span>LAB 01 펌웨어의 판정 부분을 그대로 옮겼어요. 0.5초마다 측정 → 평활 → <Term id="delta-t">ΔT</Term> · 기울기 · 예측 → 4단계 판정 → LED · <Term id="relay">릴레이</Term>. 시리얼 모니터의 글도 같은 형식이에요.</span>
               </li>
               <li>
                 <b>관제 통신</b>
                 <span>
-                  1초마다 PC로 기록을 보내고, 끊기면 버퍼에 쌓았다가 0.1초마다 5개씩 다시 보내요(LAB 01 펌웨어). 지연은 LAB 01 통신 실험에서 연결이 이어져 있던 동안 잰 왕복 지연 435개(99 %가 87 ms 이내, 가장 늦은 것 336 ms)에서 뽑아요. 실측에서 밀린 기록 131개가 2.6초 만에 모두 도착했는데, 같은
+                  1초마다 PC로 기록을 보내고, 끊기면 <Term id="buffer">버퍼</Term>에 쌓았다가 0.1초마다 5개씩 다시 보내요(LAB 01 펌웨어). 지연은 LAB 01 통신 실험에서 연결이 이어져 있던 동안 잰 왕복 지연 435개(99 %가 87 ms 이내, 가장 늦은 것 336 ms)에서 뽑아요. 실측에서 밀린 기록 131개가 2.6초 만에 모두 도착했는데, 같은
                   속도(초당 50개)예요.
                 </span>
               </li>
@@ -134,7 +135,7 @@ export default function VirtualEspPage() {
             <ul className="lab-limits">
               <li>
                 <b>축소 모형의 열</b>
-                <span>실제 리튬이온 셀이 아니라 5 V로 220 Ω 저항이 6 °C쯤 데워지는 모형이에요. 여기서 ‘충전’은 이 히터를 켜는 것을 뜻해요. 열폭주처럼 급격한 변화는 담지 않았어요.</span>
+                <span>실제 리튬이온 셀이 아니라 5 V로 220 Ω 저항이 6 °C쯤 데워지는 모형이에요. 여기서 ‘충전’은 이 히터를 켜는 것을 뜻해요. <Term id="thermal-runaway">열폭주</Term>처럼 급격한 변화는 담지 않았어요.</span>
               </li>
               <li>
                 <b>실습키트 부품만</b>

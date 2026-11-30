@@ -2,6 +2,8 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import { Cite } from "../rc/Cite";
 import { RcToc } from "../rc/Interactive";
+import { termLabel } from "@/data/glossary";
+import Term from "@/components/Term";
 import { NextNav, RefsSection, TopicHead, type Kpi } from "../rc/kit";
 import { cited, facts, glossary, law, reasons, steps, stepSrc, toc } from "./data";
 import { IconLaw, IconPulse, IconTiers } from "./Icons";
@@ -111,7 +113,7 @@ export default function SohPage() {
                 <span>3</span>빠름 vs 정확함
               </h2>
               <p>
-                완전 충방전 시험은 가장 정확하지만 오래 걸립니다. 그래서 짧은 펄스나 임피던스 측정으로 얻은 신호를 기계학습 모델에 넣어 잔존용량을 추정하고, 부족한 데이터는
+                완전 충방전 시험은 가장 정확하지만 오래 걸립니다. 그래서 짧은 <Term id="pulse">펄스</Term>나 <Term id="eis">임피던스 측정</Term>으로 얻은 신호를 기계학습 모델에 넣어 잔존용량을 추정하고, 부족한 데이터는
                 생성 모델로 채우는 연구가 이어지고 있습니다. <Cite src={[23, 50, 51, 52]} />
               </p>
               <SpeedCards />
@@ -169,8 +171,8 @@ export default function SohPage() {
               </h2>
               <dl className="rc-panel sh-terms">
                 {glossary.map((g) => (
-                  <div key={g.t}>
-                    <dt>{g.t}</dt>
+                  <div key={g.id}>
+                    <dt>{termLabel(g)}</dt>
                     <dd>{g.d}</dd>
                   </div>
                 ))}
