@@ -182,8 +182,10 @@
   left: 50%;
   transform: translateX(calc(-50% - 3 * var(--u)));
   top: calc((31 + 15) * var(--u));
-  width: calc(332 * var(--u));
   height: calc(67 * var(--u));
+  display: flex;
+  align-items: center;
+  padding: 0 calc(30 * var(--u));
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.78);
   border: calc(1 * var(--u)) solid rgba(255, 255, 255, 0.85);
@@ -192,8 +194,10 @@
   box-shadow: 0 0 0 calc(1.3 * var(--u)) rgba(120, 145, 180, 0.2), 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(28, 52, 92, 0.05);
   z-index: 2;
 }
-.hx-nav > * { position: absolute; }
 .hx-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
   font-size: calc(16 * var(--u));
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -201,17 +205,19 @@
   color: #202940;
   white-space: nowrap;
   text-decoration: none;
-  padding: calc(8 * var(--u)) 0;
-  margin-top: calc(-8 * var(--u));
+  padding: calc(8 * var(--u)) calc(16 * var(--u));
 }
+/* 목적지 사이 가는 세로줄 (원래 알약의 구분선) */
+.hx-nav a + a { border-left: calc(1.5 * var(--u)) solid #ced5e0; }
 .hx-nav a:hover { color: #0b3f8c; }
-.hx-nav i { display: block; }
+.hx-nav i { display: block; flex: none; width: calc(20.5 * var(--u)); height: calc(21 * var(--u)); }
 .hx-nav i svg { width: 100%; height: 100%; display: block; }
-.hx-n-home { left: calc(34 * var(--u)); top: calc(22 * var(--u)); width: calc(21.3 * var(--u)); height: calc(22.4 * var(--u)); }
-.hx-n-about { left: calc(66 * var(--u)); top: calc(25 * var(--u)); }
-.hx-n-div { left: calc(166 * var(--u)); top: calc(18 * var(--u)); width: calc(1.5 * var(--u)); height: calc(31 * var(--u)); background: #ced5e0; border: 0; margin: 0; }
-.hx-n-grid { left: calc(190 * var(--u)); top: calc(24 * var(--u)); width: calc(20.2 * var(--u)); height: calc(20.2 * var(--u)); }
-.hx-n-refs { left: calc(222 * var(--u)); top: calc(25 * var(--u)); }
+
+/* 떠도는 원소 타일 */
+.hx-el-tile { fill: rgba(255, 255, 255, 0.82); stroke: #9fb2cc; stroke-width: 1.5; }
+.hx-el-no { font-size: 12px; font-weight: 600; fill: #6a7891; }
+.hx-el-sym { font-size: 27px; font-weight: 760; letter-spacing: -0.02em; fill: #15233d; }
+.hx-el-name { font-size: 11px; font-weight: 500; fill: #5b6984; }
 
 /* ── 둥근 화살표 단추 ── */
 .hx-knob { position: absolute; border-radius: 50%; background: var(--cta-knob); display: flex; align-items: center; justify-content: center; }
@@ -301,6 +307,22 @@
   transform-origin: left center;
 }
 .hx-track i { display: block; height: 100%; }
+.hx-paths {
+  left: calc(46 * var(--u));
+  top: calc(238 * var(--u));
+  width: calc(190 * var(--u));
+  display: flex;
+  font-size: calc(12.5 * var(--u));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #4f5c78;
+}
+.hx-paths span { text-align: center; white-space: nowrap; }
+.hx-paths span:nth-child(1) { flex: 0 0 60%; }
+.hx-paths span:nth-child(2) { flex: 0 0 20%; color: #1a8a70; }
+.hx-paths span:nth-child(3) { flex: 1; color: #0b4f40; }
+html.pre .hx-paths { opacity: 0; }
 .hx-track .seg-a { flex: 0 0 60%; background: #8a95a8; border-radius: 999px 0 0 999px; }
 .hx-track .seg-b { flex: 0 0 20%; background: #1a8a70; }
 .hx-track .seg-c { flex: 1; background: #0b4f40; border-radius: 0 999px 999px 0; }
@@ -453,14 +475,14 @@ html.pre .hx-dot { scale: 0; }
     .hx-tag { font-size: calc(18 * var(--t)); line-height: calc(25 * var(--t)); white-space: normal; }
     .hx-play { width: calc(48 * var(--t)); height: calc(48 * var(--t)); }
     .hx-play svg { width: calc(13 * var(--t)); height: calc(13 * var(--t)); }
-    .hx-panel { width: 100%; align-self: stretch; height: calc(212 * var(--t)); margin-top: calc(24 * var(--u)); }
-    .hx-p-title { left: calc(30 * var(--t)); top: calc(30 * var(--t)); font-size: calc(24 * var(--t)); }
-    .hx-dot { left: calc(137 * var(--t)); top: calc(40 * var(--t)); width: calc(10 * var(--t)); height: calc(10 * var(--t)); }
-    .hx-shield { left: auto; right: calc(26 * var(--t)); top: calc(22 * var(--t)); width: calc(64 * var(--t)); height: calc(64 * var(--t)); }
-    .hx-shield svg { width: calc(26 * var(--t)); height: calc(34 * var(--t)); }
-    .hx-p-sub { left: calc(31 * var(--t)); top: calc(72 * var(--t)); font-size: calc(16 * var(--t)); line-height: calc(21 * var(--t)); }
-    .hx-scale { left: calc(31 * var(--t)); top: calc(150 * var(--t)); width: calc(100% - 62 * var(--t)); font-size: calc(14 * var(--t)); }
-    .hx-track { left: calc(31 * var(--t)); top: calc(178 * var(--t)); width: calc(100% - 62 * var(--t)); height: calc(8 * var(--t)); }
+    /* 폰: 패널은 한 줄 제목 + 눈금 + 경로 이름만 — 남는 높이는 셀 영상에 */
+    .hx-panel { width: 100%; align-self: stretch; height: calc(132 * var(--t)); margin-top: calc(20 * var(--u)); border-radius: calc(24 * var(--t)); }
+    .hx-p-title { left: calc(24 * var(--t)); top: calc(22 * var(--t)); font-size: calc(19 * var(--t)); }
+    .hx-dot { left: calc(108 * var(--t)); top: calc(29 * var(--t)); width: calc(8 * var(--t)); height: calc(8 * var(--t)); }
+    .hx-shield, .hx-p-sub { display: none; }
+    .hx-scale { left: calc(24 * var(--t)); top: calc(60 * var(--t)); width: calc(100% - 48 * var(--t)); font-size: calc(13 * var(--t)); }
+    .hx-track { left: calc(24 * var(--t)); top: calc(82 * var(--t)); width: calc(100% - 48 * var(--t)); height: calc(8 * var(--t)); }
+    .hx-paths { left: calc(24 * var(--t)); top: calc(100 * var(--t)); width: calc(100% - 48 * var(--t)); font-size: calc(13 * var(--t)); }
     .hx-stats { gap: calc(18 * var(--u)); align-items: center; flex-wrap: nowrap; }
     .hx-stat { flex-direction: column; align-items: flex-start; gap: calc(6 * var(--t)); }
     .hx-num { font-size: calc(72 * var(--u)); }
@@ -529,11 +551,10 @@ html.pre .hx-dot { scale: 0; }
     transform: none;
     width: 100%;
     height: auto;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    column-gap: calc(16 * var(--u));
-    row-gap: calc(16 * var(--u));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    row-gap: calc(6 * var(--u));
     padding: calc(8 * var(--u)) calc(10 * var(--u));
     border: 0;
     background: none;
@@ -541,11 +562,9 @@ html.pre .hx-dot { scale: 0; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .hx-menu .hx-nav > * { position: relative; left: auto; top: auto; }
-  .hx-menu .hx-nav a { font-size: calc(19 * var(--u)); margin: 0; }
-  .hx-menu .hx-n-home { width: calc(21 * var(--u)); height: calc(22 * var(--u)); }
-  .hx-menu .hx-n-grid { width: calc(21 * var(--u)); height: calc(21 * var(--u)); }
-  .hx-menu .hx-n-div { grid-column: 1 / -1; width: 100%; height: calc(1.2 * var(--u)); margin: calc(2 * var(--u)) 0; }
+  .hx-menu .hx-nav a { font-size: calc(19 * var(--u)); gap: calc(16 * var(--u)); padding: calc(10 * var(--u)) calc(4 * var(--u)); }
+  .hx-menu .hx-nav a + a { border-left: 0; border-top: calc(1.2 * var(--u)) solid #dde3ec; }
+  .hx-menu .hx-nav i { width: calc(21 * var(--u)); height: calc(22 * var(--u)); }
 
   @media (max-width: 640px) {
     .hx-burger { width: calc(56 * var(--t)); height: calc(56 * var(--t)); gap: calc(6 * var(--t)); }
@@ -553,10 +572,9 @@ html.pre .hx-dot { scale: 0; }
     .hx-burger[aria-expanded="true"] i:first-child { transform: translateY(calc(3.9 * var(--t))) rotate(45deg); }
     .hx-burger[aria-expanded="true"] i:last-child { transform: translateY(calc(-3.9 * var(--t))) rotate(-45deg); }
     .hx-menu { width: auto; left: calc(var(--pad) * var(--u)); right: calc(var(--pad) * var(--u)); top: calc(var(--pad) * var(--u) + 68 * var(--t)); padding: calc(14 * var(--t)); border-radius: calc(28 * var(--t)); }
-    .hx-menu .hx-nav { column-gap: calc(15 * var(--t)); row-gap: calc(15 * var(--t)); padding: calc(6 * var(--t)) calc(8 * var(--t)); }
-    .hx-menu .hx-nav a { font-size: calc(18 * var(--t)); }
-    .hx-menu .hx-n-home { width: calc(21 * var(--t)); height: calc(22 * var(--t)); }
-    .hx-menu .hx-n-grid { width: calc(21 * var(--t)); height: calc(21 * var(--t)); }
+    .hx-menu .hx-nav { row-gap: 0; padding: calc(4 * var(--t)) calc(8 * var(--t)); }
+    .hx-menu .hx-nav a { font-size: calc(18 * var(--t)); gap: calc(15 * var(--t)); padding: calc(13 * var(--t)) calc(4 * var(--t)); }
+    .hx-menu .hx-nav i { width: calc(21 * var(--t)); height: calc(22 * var(--t)); }
   }
 }
 

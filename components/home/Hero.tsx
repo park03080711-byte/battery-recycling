@@ -166,24 +166,41 @@ export default function Hero({ refTotal, life }: { refTotal: number; life: LifeS
             </button>
             <div className="hx-menu" id="hx-menu" ref={menuRef} data-open={open ? "" : undefined} onClick={closeOnLink}>
               <nav className="hx-nav" aria-label="빠른 이동">
-                <i className="hx-n-home" aria-hidden="true">
-                  <svg viewBox="0 0 20 21" fill="none">
-                    <path d="M2 8.4 10 2l8 6.4V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" stroke="#202940" strokeWidth="1.7" strokeLinejoin="round" />
-                  </svg>
-                </i>
-                <Link className="hx-n-about" href="/about">
+                <Link href="/about">
+                  <i aria-hidden="true">
+                    <svg viewBox="0 0 20 21" fill="none">
+                      <path d="M2 8.4 10 2l8 6.4V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" stroke="#202940" strokeWidth="1.7" strokeLinejoin="round" />
+                    </svg>
+                  </i>
                   사이트 소개
                 </Link>
-                <hr className="hx-n-div" />
-                <i className="hx-n-grid" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="#202940" strokeWidth="1.7">
-                    <rect x="1" y="1" width="7.4" height="7.4" rx="1.7" />
-                    <rect x="11.6" y="1" width="7.4" height="7.4" rx="1.7" />
-                    <rect x="1" y="11.6" width="7.4" height="7.4" rx="1.7" />
-                    <rect x="11.6" y="11.6" width="7.4" height="7.4" rx="1.7" />
-                  </svg>
-                </i>
-                <Link className="hx-n-refs" href="/references">
+                <Link href="/topics">
+                  <i aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="#202940" strokeWidth="1.7">
+                      <rect x="1" y="1" width="7.4" height="7.4" rx="1.7" />
+                      <rect x="11.6" y="1" width="7.4" height="7.4" rx="1.7" />
+                      <rect x="1" y="11.6" width="7.4" height="7.4" rx="1.7" />
+                      <rect x="11.6" y="11.6" width="7.4" height="7.4" rx="1.7" />
+                    </svg>
+                  </i>
+                  주제 한눈에
+                </Link>
+                <Link href="/lab">
+                  <i aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="#202940" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+                      <path d="M7.4 1.5h5.2M8.4 1.5v5.6L3 16.4a1.4 1.4 0 0 0 1.2 2.1h11.6a1.4 1.4 0 0 0 1.2-2.1L11.6 7.1V1.5" />
+                      <path d="M5.2 12.6h9.6" />
+                    </svg>
+                  </i>
+                  실험실
+                </Link>
+                <Link href="/references">
+                  <i aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="#202940" strokeWidth="1.7" strokeLinejoin="round">
+                      <path d="M3 3.2A1.7 1.7 0 0 1 4.7 1.5H17v14.6H4.7A1.7 1.7 0 0 0 3 17.8z" />
+                      <path d="M3 17.8a1.7 1.7 0 0 0 1.7 1.7H17v-3.4M7 6h6" />
+                    </svg>
+                  </i>
                   참고문헌
                 </Link>
               </nav>
@@ -210,7 +227,7 @@ export default function Hero({ refTotal, life }: { refTotal: number; life: LifeS
                 재제조부터 분해를 고려한 설계까지, 열네 갈래의 길.
               </span>
             </div>
-            <HoverLink className="hx-panel hx-l hx-c hx-r" style={at(58, -165)} href="/topics/soh-diagnosis" aria-label="잔존용량에 따른 경로 분기 — 05 잔존수명 진단으로 이동">
+            <HoverLink className="hx-panel hx-l hx-c hx-r" style={at(58, -165)} href="/topics/soh-diagnosis" aria-label="잔존용량에 따른 경로 분기: 60% 미만 재활용, 60~80% 재사용, 80% 이상 재제조 — 05 잔존수명 진단으로 이동">
               <span className="hx-p-title">잔존용량</span>
               <span className="hx-dot" />
               <span className="hx-shield">
@@ -237,6 +254,12 @@ export default function Hero({ refTotal, life }: { refTotal: number; life: LifeS
                 <i className="seg-a" />
                 <i className="seg-b" />
                 <i className="seg-c" />
+              </span>
+              {/* 경로가 갈리는 잔존용량 — 주제 01 · 02 · 03과 같은 일반 기준 (80 · 60%) */}
+              <span className="hx-paths">
+                <span>재활용</span>
+                <span>재사용</span>
+                <span>재제조</span>
               </span>
             </HoverLink>
           </div>

@@ -1,21 +1,20 @@
-/* 첫 화면 배경판 — 밝은 청백색 스튜디오, 궤도 고리, 떠도는 금속 입자 (코드로 직접 그림)
+/* 첫 화면 배경판 — 밝은 청백색 스튜디오, 궤도 고리, 떠도는 원소 타일 (코드로 직접 그림)
    셀 본체는 Blender로 직접 렌더한 21700 절개 셀 이미지(.hx-cell, public/hero)이고,
    고리의 앞쪽 반은 셀 위에 겹치는 HeroRingFront가 그린다.
    움직임은 거의 느껴지지 않을 정도로: 느린 줌인 · 흐르는 반사광 · 입자 부유
    (화면 밖이거나 탭이 숨겨지면 Hero가 [data-off]를 붙여 모두 멈춘다) */
 
-const particles = [
-  { x: 1015, y: 300, r: 9, c: "#2BB594" },
-  { x: 1330, y: 250, r: 7, c: "#E0527E" },
-  { x: 1390, y: 420, r: 11, c: "#2BB594" },
-  { x: 1020, y: 700, r: 10, c: "#E0527E" },
-  { x: 1300, y: 760, r: 8, c: "#F2B8C6" },
-  { x: 1420, y: 640, r: 7, c: "#2BB594" },
-  { x: 990, y: 520, r: 6, c: "#F2B8C6" },
+/* 떠도는 원소 타일 — 재활용이 되찾는 유가금속(주제 03: 리튬 · 니켈 · 코발트).
+   장식이지만 "다시 자원으로"라는 제목과 같은 말을 한다 */
+const elements = [
+  { x: 1000, y: 286, sym: "Li", no: 3, name: "리튬", c: "#2BB594" },
+  { x: 1296, y: 432, sym: "Ni", no: 28, name: "니켈", c: "#6f8bb3" },
+  { x: 1012, y: 676, sym: "Co", no: 27, name: "코발트", c: "#E0527E" },
 ];
-const lithium = [
-  { x: 1360, y: 540, s: 13 },
-  { x: 1040, y: 420, s: 11 },
+const dust = [
+  { x: 1330, y: 250, r: 5, c: "#F2B8C6" },
+  { x: 1300, y: 760, r: 6, c: "#9fd9c9" },
+  { x: 1420, y: 640, r: 5, c: "#c6d3e6" },
 ];
 
 /* 궤도 고리 — 뒤쪽 반은 배경판에, 앞쪽 반은 셀 위 덮개판(HeroRingFront)에 그린다 */
@@ -74,9 +73,9 @@ export default function HeroPlate() {
           </svg>
         </div>
 
-        {/* 움직이는 층: 떠도는 금속 입자 (Ni · Co/Mn · Li)와 고리의 반사광 — 필터가 없어 다시 그리기가 가볍다 */}
+        {/* 움직이는 층: 떠도는 원소 타일(Li · Ni · Co)과 고리의 반사광 — 필터가 없어 다시 그리기가 가볍다 */}
         <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
-          {particles.map((p, i) => (
+          {dust.map((p, i) => (
             <circle
               key={i}
               className="hx-float"
@@ -85,23 +84,23 @@ export default function HeroPlate() {
               r={p.r}
               fill={p.c}
               opacity=".7"
-              style={{ animationDuration: `${9 + (i % 4) * 2.5}s`, animationDelay: `${-i * 1.3}s` }}
+              style={{ animationDuration: `${10 + i * 2.5}s`, animationDelay: `${-i * 1.7}s` }}
             />
           ))}
-          {lithium.map((l, i) => (
-            <rect
-              key={i}
-              className="hx-float"
-              x={l.x}
-              y={l.y}
-              width={l.s}
-              height={l.s}
-              rx="2"
-              fill="#fff"
-              stroke="#9fb2cc"
-              strokeWidth="1.5"
-              style={{ animationDuration: `${11 + i * 3}s`, animationDelay: `${-i * 2}s` }}
-            />
+          {elements.map((e, i) => (
+            <g key={e.sym} className="hx-float hx-el" style={{ animationDuration: `${11 + i * 2}s`, animationDelay: `${-i * 2.2}s` }}>
+              <rect x={e.x} y={e.y} width="62" height="70" rx="11" className="hx-el-tile" />
+              <rect x={e.x + 9} y={e.y + 10} width="6" height="6" rx="3" fill={e.c} />
+              <text x={e.x + 52} y={e.y + 18} textAnchor="end" className="hx-el-no">
+                {e.no}
+              </text>
+              <text x={e.x + 31} y={e.y + 47} textAnchor="middle" className="hx-el-sym">
+                {e.sym}
+              </text>
+              <text x={e.x + 31} y={e.y + 62} textAnchor="middle" className="hx-el-name">
+                {e.name}
+              </text>
+            </g>
           ))}
           <ellipse
             className="hx-ring-shine"
