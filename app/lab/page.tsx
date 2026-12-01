@@ -99,7 +99,7 @@ const LABS = [
     when: "12월 1일",
     kind: "공개",
     solo: true,
-    steps: ["셀 비교", "노화 원리", "용량 추이", "빠른 진단", "수명 예측"],
+    steps: ["셀 비교", "노화 원리", "용량 추이", "빠른 진단", "수명 예측", "분류소"],
     takes: [
       { from: "NASA", what: `방전 ${sohDis}회 · 임피던스 ${sohImp}회` },
       { from: "05", what: "등급 기준 80 · 60 %" },
