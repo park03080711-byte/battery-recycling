@@ -462,3 +462,77 @@
   .cr-cur::after, .cr-log li.new::before { animation: none; }
   .cr-contrib b i { transition: none; }
 }
+
+/* ── 출처 탭 4개: 좁으면 2 × 2 ── */
+.cr-srctabs { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .cr-srctabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .cr-srctabs button { padding: 6px 12px; }
+}
+.cr-report-open { min-height: 40px; margin-left: auto; padding: 0 14px; border: 1px solid var(--rc-ctl); border-radius: var(--r-btn); background: var(--rc-panel); font: inherit; font-size: 13.5px; font-weight: 800; color: var(--ism-color-foreground); cursor: pointer; }
+.cr-report-open[aria-pressed="true"] { background: var(--ism-color-foreground); border-color: var(--ism-color-foreground); color: #fff; }
+.cr-report-open:focus-visible, .cr-drill-opts button:focus-visible, .cr-drop:focus-within { outline: 2px solid var(--rc-link); outline-offset: 2px; }
+
+/* ── ① 내 기록 올리기 ── */
+.cr-upload { display: grid; gap: 8px; margin: -2px 0 12px; }
+.cr-upload-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 13px; line-height: 1.6; color: var(--rc-sub); }
+.cr-upload-sum b { color: var(--ism-color-foreground); word-break: break-all; }
+.cr-drop { position: relative; display: grid; gap: 2px; padding: 14px 18px; border: 1.5px dashed var(--cr-line); border-radius: 10px; background: var(--rc-panel); cursor: pointer; }
+.cr-upload.over .cr-drop { border-color: var(--rc-link); background: #eef2ff; }
+.cr-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cr-drop b { font-size: 14px; font-weight: 800; color: var(--rc-link); }
+.cr-drop span { font-size: 12.5px; line-height: 1.6; color: var(--rc-sub); }
+.cr-upload-err, .cr-upload-warn { margin: 0; padding: 8px 12px; border-radius: 8px; font-size: 13px; line-height: 1.6; }
+.cr-upload-err { background: var(--cr-l3-bg); color: var(--cr-l3-ink); }
+.cr-upload-warn { background: var(--cr-l1-bg); color: var(--cr-l1-ink); }
+
+/* ── ④ 관제 훈련 ── */
+.cr-drill { display: grid; gap: 10px; margin: -2px 0 12px; padding: 14px 16px; border-radius: 10px; background: var(--rc-panel); box-shadow: var(--rc-sh-1); }
+.cr-drill-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.cr-drill-h p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--rc-sub); }
+.cr-drill-h p b { color: var(--ism-color-foreground); }
+.cr-drill-tally { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cr-drill-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cr-drill-opts button { min-height: 44px; padding: 6px 10px; border: 1px solid var(--rc-ctl); border-radius: var(--r-btn); background: #fff; font: inherit; font-size: 13.5px; font-weight: 800; color: var(--ism-color-foreground); cursor: pointer; }
+.cr-drill-opts button:hover:not(:disabled) { border-color: var(--rc-link); color: var(--rc-link); }
+.cr-drill-opts button:disabled { cursor: default; opacity: 0.55; }
+.cr-drill-opts button.right { opacity: 1; background: #e3f6ec; border-color: #1f8a57; color: #13603c; }
+.cr-drill-opts button.wrong { opacity: 1; background: var(--cr-l3-bg); border-color: var(--cr-l3); color: var(--cr-l3-ink); }
+.cr-drill-hint { margin: 0; font-size: 12.5px; color: var(--rc-sub); }
+.cr-drill-res { display: grid; gap: 4px; padding: 10px 14px; border-radius: 8px; font-size: 13.5px; line-height: 1.6; }
+.cr-drill-res p { margin: 0; }
+.cr-drill-res.ok { background: #e3f6ec; color: #13603c; }
+.cr-drill-res.no { background: var(--cr-l3-bg); color: var(--cr-l3-ink); }
+.cr-drill-res .lab-btn { justify-self: start; margin-top: 4px; }
+@media (max-width: 760px) { .cr-drill-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── ③ 사건 보고서 ── */
+.cr-report { display: grid; gap: 14px; margin-top: 14px; padding: 20px 22px; border: 1.5px solid var(--cr-ink); border-radius: 6px; background: #fff; }
+.cr-report-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 20px; }
+.cr-report-k { margin: 0; font-family: var(--cr-mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--cr-dim); }
+.cr-report h3 { margin: 2px 0 6px; font-size: 20px; font-weight: 800; color: var(--cr-ink); }
+.cr-report-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; font-size: 12.5px; color: var(--cr-sub); }
+.cr-report-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+.lab-btn.ghost { border-color: transparent; background: transparent; }
+.cr-report-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin: 0; border-top: 1px solid var(--cr-line); border-left: 1px solid var(--cr-line); }
+.cr-report-sum > div { padding: 8px 12px; border-right: 1px solid var(--cr-line); border-bottom: 1px solid var(--cr-line); }
+.cr-report-sum dt { font-size: 11.5px; font-weight: 600; color: var(--cr-dim); }
+.cr-report-sum dd { margin: 2px 0 0; font-size: 15px; font-weight: 800; color: var(--cr-ink); font-variant-numeric: tabular-nums; }
+.cr-report-sum dd.l1 { color: var(--cr-l1-ink); }
+.cr-report-sum dd.l2 { color: var(--cr-l2-ink); }
+.cr-report-sum dd.l3, .cr-report-sum dd.bad { color: var(--cr-l3-ink); }
+.cr-report-table td, .cr-report-table th { font-size: 13px; vertical-align: top; }
+.cr-report-table td:first-child, .cr-report-table td:nth-child(2), .cr-report-table td:last-child { font-family: var(--cr-mono); white-space: nowrap; }
+.cr-report-table small { display: block; font-family: inherit; font-size: 12px; color: var(--cr-sub); }
+.cr-report-table small.bad { color: var(--cr-l3-ink); }
+.cr-report-foot { margin: 0; font-size: 12px; line-height: 1.6; color: var(--cr-dim); }
+
+/* 보고서를 연 채로 인쇄하면 보고서만: 보고서와 그 조상이 아닌 것은 모두 감춘다 (빈 쪽이 생기지 않게) */
+@media print {
+  body:has(.cr-report) *:not(:has(.cr-report)):not(.cr-report):not(.cr-report *) { display: none !important; }
+  body:has(.cr-report) :has(.cr-report) { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; }
+  body:has(.cr-report) .cr-report { margin: 0; border: 0; padding: 0; }
+  .cr-report-btns { display: none !important; }
+  .cr-report .rc-table-wrap { overflow: visible; }
+  .cr-report-table tr { break-inside: avoid; }
+}

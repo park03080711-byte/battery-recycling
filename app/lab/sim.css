@@ -340,3 +340,29 @@ a.lab-btn { display: inline-flex; align-items: center; justify-content: center; 
   .sim-preset > span { grid-column: 1 / -1; }
   .sim-flag { padding-left: 0; }
 }
+
+/* 실측 기록에 대어 보기 (SimOnRecord) */
+.sim-onrec .sim-tests-h h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sim-onrec-pick { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--rc-sub); }
+.sim-onrec-pick select { min-height: 40px; padding: 0 10px; border: 1px solid var(--rc-line, #d6dbe6); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: var(--ism-color-foreground); }
+.sim-onrec-note, .sim-onrec-limit { margin: 0; font-size: 13px; line-height: 1.7; color: var(--rc-sub); }
+.sim-onrec-limit b { color: var(--ism-color-foreground); }
+.sim-onrec-table th[scope="row"] { white-space: nowrap; }
+.sim-onrec-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; vertical-align: -1px; }
+.sim-onrec-table td.fast { color: #13603c; font-weight: 700; }
+.sim-onrec-table td.slow { color: #8a4f08; font-weight: 700; }
+.sim-onrec-table td.same { color: var(--rc-sub); }
+.sim-onrec-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 1.6; color: var(--rc-text, #33394a); }
+.sim-onrec-facts b { display: inline-block; min-width: 76px; margin-right: 6px; color: var(--ism-color-foreground); }
+.sim-onrec-facts li.bad b { color: var(--lv3); }
+.sim-onrec-fig { margin: 0; min-width: 0; }
+.sim-onrec-fig svg { display: block; max-width: 100%; }
+.sim-onrec-fig figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 12px; color: var(--rc-sub); }
+.sim-onrec-fig .sw { display: inline-block; width: 16px; height: 3px; margin-right: 6px; vertical-align: 3px; border-radius: 2px; }
+.sim-onrec-fig .sw.rec { height: 4px; background: #8b93a7; }
+.sim-onrec-fig .sw.mine { background: #2e6a99; }
+.sim-onrec-fig .sw.on { width: 2px; height: 12px; vertical-align: -1px; background: #c98a1c; }
+.sim-onrec-fig .sw.off { width: 2px; height: 12px; vertical-align: -1px; background: #5e6678; }
+@media (max-width: 720px) {
+  .sim-onrec-pick { grid-column: 1; grid-row: auto; }
+}

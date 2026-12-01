@@ -8,6 +8,7 @@ import { ADC1, ADC2, CARDS, ENVS, EXPECT_LABEL, FLASH, GPIOS, INPUT_ONLY, PARTS,
 import { SEED, Sim, defaultPresent, allParts, type Config, type Score } from "./engine";
 import { PcPanel } from "./PcPanel";
 import { SimTests } from "./SimTests";
+import { SimOnRecord } from "./SimOnRecord";
 import { genCode } from "./codegen";
 import { SimStage } from "./SimStage";
 import { SimChart } from "./SimChart";
@@ -372,6 +373,7 @@ export function SimLab() {
       </section>
 
       <SimTests cfg={cfg} />
+      <SimOnRecord cfg={cfg} />
     </div>
   );
 }
