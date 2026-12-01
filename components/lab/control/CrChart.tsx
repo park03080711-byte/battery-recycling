@@ -15,7 +15,7 @@ function xScale(esMax: number, narrow: boolean) {
 
 /* 온도차 그래프 — 가로축은 ESP32가 잰 시각, 받은 기록만 그린다.
    도면처럼: 20 s · 0.5 °C 격자, 기준선, 치수선, 늦게 받은 구간 표시 */
-export function CrChart({ run, view }: { run: Run; view: View }) {
+export function CrChart({ run, view, hideScene = false }: { run: Run; view: View; hideScene?: boolean }) {
   const [ref, w] = useWidth<HTMLDivElement>(760);
   const narrow = w < 560;
   const W = w, H = narrow ? 300 : w > 700 ? 410 : 340;
@@ -188,7 +188,7 @@ export function CrChart({ run, view }: { run: Run; view: View }) {
   }
 
   // 모의 실험의 사건 (가상 장치만 아는 실제 시각)
-  const scene = run.ext.scene && run.ext.scene.es <= esNow ? (
+  const scene = !hideScene && run.ext.scene && run.ext.scene.es <= esNow ? (
     <g className="cr-scene">
       <path d={`M${x(run.ext.scene.es)} ${Tp + 8}V${H - B}`} />
       <text x={x(run.ext.scene.es) - 5} y={Tp + 20} textAnchor="end">

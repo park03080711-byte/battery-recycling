@@ -5,7 +5,7 @@
    셀 발열은 LAB 01 판정 실험 2회차 기록에 맞춘 1차 모델: 최종 상승 K = 6.5 °C, 가열 시간상수 66 s.
    (펌웨어의 지수 평활까지 거친 값이 기록과 맞도록 맞춤. 잡음 40가지로 돌린 평균이 주의 13.8 · 경고 26.4 · 위험 64.7초, 실측은 11 · 27 · 65초)
    냉각 시간상수 220 s는 발열 실험 1 · 3회 평균. 키트 부품 값은 데이터시트 기반. */
-import { AP_DOWN, CARDS, ENVS, PARTS, cardUsable, checkPins, defaultFlags, type CardId, type EnvId, type Flags, type PartId, type PinIssue } from "./catalog";
+import { AP_DOWN, CARDS, ENVS, PARTS, cardUsable, checkPins, defaultFlags, type CardId, type Env, type EnvId, type Flags, type PartId, type PinIssue } from "./catalog";
 import { comm as commRows } from "../../../data/lab/essData";
 
 /** LAB 01 통신 실험에서 잰 왕복 지연 (ms) — 여기서 하나씩 뽑아 쓴다 */
@@ -67,6 +67,18 @@ export type Config = {
   params: Record<string, number>;
   flags?: Flags;
   seed?: number;
+  /** 실측 기록 대기: 세계 · 센서 대신 LAB 01에서 잰 센서 값을 펌웨어에 그대로 넣는다 (onRecord.ts) */
+  trace?: Trace;
+};
+
+/** 실측 센서 기록 한 줄 (기록 시작 기준 초). 기록하지 않은 값은 NaN */
+export type TracePt = { t: number; ds: number; ntc: number; mA: number; V: number; heat: boolean };
+export type Trace = {
+  pts: TracePt[];
+  /** 기록 당시 장치의 기준 차이 (DS − NTC) */
+  offset: number;
+  /** 기록된 온도가 이미 장치에서 평활(EMA)된 값이면 다시 평활하지 않는다 */
+  filtered: boolean;
 };
 
 export type Sample = {
@@ -153,7 +165,10 @@ function rng(seed: number) {
 
 export class Sim {
   readonly cfg: Config;
-  readonly env = ENVS[0];
+  readonly env: Env = ENVS[0];
+  /** 실측 기록 대기 — 있으면 센서 값은 이 기록에서 */
+  private readonly trace: Trace | null;
+  private traceI = 0;
   readonly issues: PinIssue[];
   readonly has: (p: PartId) => boolean;
   readonly ok: (p: PartId) => boolean;
@@ -273,7 +288,14 @@ export class Sim {
 
   constructor(cfg: Config) {
     this.cfg = cfg;
-    this.env = ENVS.find((e) => e.id === cfg.env)!;
+    this.trace = cfg.trace ?? null;
+    const base = ENVS.find((e) => e.id === cfg.env)!;
+    // 실측 기록 대기: 히터 명령 · 사건은 기록을 따르고, 길이는 기록 길이. 기준 차이는 기록 당시 장치 값
+    this.env = this.trace ? { ...base, duration: Math.floor(this.trace.pts[this.trace.pts.length - 1].t * 2) / 2, heaterAt: null, event: undefined } : base;
+    if (this.trace) {
+      this.calibrated = true;
+      this.offset = this.trace.offset;
+    }
     const present = new Set(cfg.present);
     this.has = (p) => present.has(p);
     this.issues = checkPins(present, cfg.pins, cfg.flags ?? defaultFlags());
@@ -303,7 +325,8 @@ export class Sim {
     if (this.has("shunt")) this.say(this.ok("shunt") ? "# 전류 0점 142 mV" : "# 전류 0점 0 mV (션트 핀에서 값을 못 읽음)");
     const kit = PARTS.filter((p) => p.group === "kit" && this.has(p.id));
     if (kit.length) this.say(`# 키트 부품 ${kit.length}종: ${kit.map((p) => (this.ok(p.id) ? p.name : `${p.name}(핀 오류)`)).join(", ")}`);
-    if (this.has("ds")) this.say(`# 온도 기준 잡는 중 (8초, 히터 OFF 상태여야 함)...`);
+    if (this.has("ds") && this.trace) this.say(`# 실측 기록 대기 — 기준 차이는 기록 당시 값 ${this.offset >= 0 ? "+" : ""}${this.offset.toFixed(2)} °C`);
+    else if (this.has("ds")) this.say(`# 온도 기준 잡는 중 (8초, 히터 OFF 상태여야 함)...`);
     else this.say("# 셀 온도 센서 없음 — 온도 판정을 하지 않습니다");
   }
 
@@ -386,23 +409,41 @@ export class Sim {
   }
 
   /* ── 센서 ── */
+  /** 실측 기록에서 지금 시각의 값 (1초 간격 기록 사이는 직선으로 잇는다) */
+  private tr(k: "ds" | "ntc" | "mA" | "V") {
+    const P = this.trace!.pts;
+    while (this.traceI < P.length - 2 && P[this.traceI + 1].t <= this.t) this.traceI++;
+    const a = P[this.traceI],
+      b = P[Math.min(P.length - 1, this.traceI + 1)];
+    if (b.t <= a.t || this.t <= a.t) return a[k];
+    if (this.t >= b.t) return b[k];
+    return a[k] + ((b[k] - a[k]) * (this.t - a.t)) / (b.t - a.t);
+  }
+  private trHeat() {
+    const P = this.trace!.pts;
+    return P[Math.min(this.traceI, P.length - 1)].heat;
+  }
   private readDs() {
     if (!this.ok("ds")) return NaN;
+    if (this.trace) return this.tr("ds");
     if (this.env.id === "sensor" && this.cfg.variant === "cut" && this.t >= 45) return NaN;
     return Math.round((this.Ts + 0.03 * this.gauss()) / 0.125) * 0.125;
   }
   private readNtc() {
     if (!this.ok("ntc")) return NaN;
+    if (this.trace) return this.tr("ntc");
     return this.Tn + MODEL.ntcBias + 0.08 * this.gauss();
   }
   private readCur() {
     if (!this.ok("shunt")) return 0;
+    if (this.trace) return this.tr("mA");
     if (!this.power) return 0;
     const i = this.Iheat + 0.3 * this.gauss();
     return i * 22 <= 157 ? 0 : i; // 0점 근처(약 7 mA 아래)는 0으로 (펌웨어와 같음)
   }
   private readBus() {
     if (!this.ok("div")) return 0;
+    if (this.trace) return this.tr("V");
     return 4.6 - 0.0021 * this.Iheat + 0.01 * this.gauss();
   }
   /** 주변 온도: NTC가 있으면 NTC, 없으면 DHT11, 둘 다 없으면 null */
@@ -466,8 +507,9 @@ export class Sim {
     this.readKit(src);
     const amb = src === "ntc" ? this.readNtc() : src === "dht" ? this.dhtRaw : NaN;
     this.dsRaw = this.readDs();
-    if (!isNaN(amb)) this.emaAmb = isNaN(this.emaAmb) ? amb : 0.3 * amb + 0.7 * this.emaAmb;
-    if (!isNaN(this.dsRaw)) this.emaDs = isNaN(this.emaDs) ? this.dsRaw : 0.3 * this.dsRaw + 0.7 * this.emaDs;
+    const flt = this.trace?.filtered;
+    if (!isNaN(amb)) this.emaAmb = isNaN(this.emaAmb) || flt ? amb : 0.3 * amb + 0.7 * this.emaAmb;
+    if (!isNaN(this.dsRaw)) this.emaDs = isNaN(this.emaDs) || flt ? this.dsRaw : 0.3 * this.dsRaw + 0.7 * this.emaDs;
     const wasFault = this.fault;
     this.fault = this.has("ds") && (isNaN(this.dsRaw) || (src !== null && isNaN(this.emaAmb)));
     if (this.fault && !wasFault) this.ev("fault", isNaN(this.dsRaw) ? "셀 온도 센서 값 없음 (nan)" : "주변 온도 센서 값 없음 (nan)");
@@ -786,6 +828,13 @@ export class Sim {
       this.t = Math.round((this.t + SUB) * 10) / 10;
     }
     if (this.env.heaterAt !== null && Math.abs(this.t - this.env.heaterAt) < 1e-6) this.command("h");
+    // 실측 기록 대기: 기록된 히터 상태를 사람이 켜고 끈 것으로 본다 (차단은 펌웨어가 따로 한다)
+    if (this.trace) {
+      this.tr("ds");
+      const h = this.trHeat();
+      if (h && !this.loadOn) this.command("h");
+      else if (!h && this.loadOn) this.command("o");
+    }
     if (this.env.event !== undefined && Math.abs(this.t - this.env.event) < 1e-6) this.ev("heater", `사건: ${this.env.eventLabel}`);
     if (!this.bootFail) {
       this.tick();

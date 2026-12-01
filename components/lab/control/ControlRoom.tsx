@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Mark from "@/components/Mark";
+import { CrReport } from "./CrReport";
+import { CAUSES, causeOf, maskTitle, nextPreset, truthEs, type CauseId } from "./drill";
 import { CrChart } from "./CrChart";
 import { CrPlant, alarms } from "./CrPlant";
 import Link from "next/link";
-import { buildRun, explain, fin, LV, mmss, mmssd, reach, riskParts, RULE, viewAt, type Ext, type Lv, type Row, type Source } from "./engine";
+import { buildRun, explain, fin, LV, mmss, mmssd, reach, riskParts, RULE, viewAt, type Ext, type Lv, type Row, type Source, checkCsv, UPLOAD_MAX_BYTES } from "./engine";
 import { PRESETS } from "./presets";
 
 const SPEEDS = [1, 10, 30] as const;
@@ -131,11 +133,26 @@ type SimData = { rows: Row[]; source: Source; ext: Ext; preset: string | null; h
 
 export function ControlRoom({ rows }: { rows: Row[] }) {
   const realRun = useMemo(() => buildRun(rows), [rows]);
-  const [mode, setMode] = useState<"real" | "sim">("real");
+  const [mode, setMode] = useState<"real" | "sim" | "file" | "drill">("real");
   const [sim, setSim] = useState<SimData | null>(null);
   const [busy, setBusy] = useState(false);
   const simRun = useMemo(() => (sim ? buildRun(sim.rows, sim.source, sim.ext) : null), [sim]);
-  const run = mode === "sim" && simRun ? simRun : realRun;
+  // ① 내 실험 기록: 이 브라우저 안에서만 읽는다
+  const [file, setFile] = useState<{ rows: Row[]; name: string; warn: string[] } | null>(null);
+  const [fileErr, setFileErr] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const fileRun = useMemo(
+    () => (file ? buildRun(file.rows, { kind: "file", src: file.name, title: `${file.name} · 올린 기록`, ring: RULE.ring, sensors: [] }) : null),
+    [file],
+  );
+  // ④ 관제 훈련: 시나리오를 가리고 원인 맞히기
+  const [drill, setDrill] = useState<{ preset: string; answer: { cause: CauseId; ok: boolean; es: number; resp: number } | null } | null>(null);
+  const [tally, setTally] = useState({ n: 0, ok: 0, resp: 0 });
+  // ③ 사건 보고서
+  const [report, setReport] = useState(false);
+  const run = (mode === "sim" || mode === "drill") && simRun ? simRun : mode === "file" && fileRun ? fileRun : realRun;
+  const noFile = mode === "file" && !fileRun;
+  const masked = mode === "drill" && !!drill && !drill.answer;
   const isSim = run.source.kind === "sim";
   const span = run.span;
   const [T, setT] = useState(0);
@@ -144,7 +161,8 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
   const [speed, setSpeed] = useState<Speed>(10);
   const [notifOn, setNotifOn] = useState(false);
   const [say, setSay] = useState("");
-  const [acked, setAcked] = useState<Set<string>>(() => new Set());
+  // 경보 확인: 키 → 확인을 누른 재생 시각 (PC 수신 기준, 사건 보고서에 씀)
+  const [acked, setAcked] = useState<Map<string, number>>(() => new Map());
   const tRef = useRef(0);
   const speedRef = useRef<Speed>(10);
 
@@ -196,7 +214,7 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
     setStarted(play);
     setPlaying(play);
   };
-  const loadSim = useCallback(async (pick: { preset: string } | { hash: string }, play: boolean) => {
+  const loadSim = useCallback(async (pick: { preset: string } | { hash: string }, play: boolean, asDrill = false) => {
     try {
       const m = await import("./fromSim");
       const cfg = "preset" in pick ? m.presetCfg(pick.preset) : m.cfgFromHash(pick.hash);
@@ -204,8 +222,16 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
       const { rows: simRowsOut, source, ext } = m.simRows(cfg);
       const hash = m.hashOf(cfg);
       setSim({ rows: simRowsOut, source, ext, preset: m.presetOf(cfg), hash });
-      setMode("sim");
-      setHash(hash);
+      setAcked(new Map());
+      setReport(false);
+      if (asDrill && "preset" in pick) {
+        setMode("drill");
+        setDrill({ preset: pick.preset, answer: null });
+        setHash("");
+      } else {
+        setMode("sim");
+        setHash(hash);
+      }
       tRef.current = 0;
       setT(0);
       setStarted(play);
@@ -217,7 +243,44 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
   const useReal = () => {
     setMode("real");
     setHash("");
+    setReport(false);
     restart(true);
+  };
+  const useFile = () => {
+    setMode("file");
+    setHash("");
+    setReport(false);
+    restart(false);
+  };
+  const newDrill = () => {
+    setBusy(true);
+    void loadSim({ preset: nextPreset(drill?.preset) }, false, true);
+  };
+  const answer = (c: CauseId) => {
+    if (!drill || drill.answer) return;
+    const ok = causeOf(drill.preset).id === c;
+    const es = view.esNow;
+    const resp = Math.max(0, es - truthEs(run));
+    setDrill({ ...drill, answer: { cause: c, ok, es, resp } });
+    setTally((t) => ({ n: t.n + 1, ok: t.ok + (ok ? 1 : 0), resp: t.resp + resp }));
+  };
+  const readFile = async (f: File | undefined) => {
+    if (!f) return;
+    if (f.size > UPLOAD_MAX_BYTES) return setFileErr(`파일이 너무 커요 (${(f.size / 1048576).toFixed(1)} MB). ${UPLOAD_MAX_BYTES / 1048576} MB까지 읽어요.`);
+    let text = "";
+    try {
+      text = await f.text();
+    } catch {
+      return setFileErr("파일을 읽지 못했어요. 다른 파일로 해 보세요.");
+    }
+    const r = checkCsv(text);
+    if (!r.ok) return setFileErr(r.error);
+    setFileErr(null);
+    setFile({ rows: r.rows, name: f.name.replace(/\.csv$/i, ""), warn: r.warn });
+    setAcked(new Map());
+    setReport(false);
+    setMode("file");
+    restart(false);
   };
   // LAB 02에서 넘어온 주소(#c=… · #sim)면 그 설정으로 — 재생은 버튼을 눌러야 시작
   useEffect(() => {
@@ -248,7 +311,7 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
     if (!playing || (!lvUp && !cutChg)) return;
     let msg = "";
     if (cutChg) msg = cut ? "통신 끊김. 마지막으로 받은 상태를 보여 줍니다." : "다시 연결됨. 밀린 기록이 들어옵니다.";
-    if (lvUp && last) msg = `${LV[lv]} 단계. ${explain(run, last).title}.` + (msg ? ` ${msg}` : "");
+    if (lvUp && last) msg = `${LV[lv]} 단계. ${masked ? "" : `${explain(run, last).title}.`}` + (msg ? ` ${msg}` : "");
     setSay(msg);
     const notify = (title: string, body: string) => {
       if (!notifOn || document.visibilityState === "visible") return;
@@ -260,7 +323,7 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
     };
     if (lvUp && lv === 3 && wasLv < 3 && last) notify("관제실 · 위험 단계", `ΔT ${last.dT.toFixed(2)} °C · 히터 자동 차단`);
     if (cutChg && cut) notify("관제실 · 통신 끊김", "ESP32는 판정과 차단을 계속합니다. 기록은 다시 연결되면 들어옵니다.");
-  }, [lv, cut, playing, last, notifOn, run]);
+  }, [lv, cut, playing, last, notifOn, run, masked]);
 
   const jumps = [
     run.marks.heatOn && { k: "heat", t: "히터 켜짐", long: "히터 켜는 순간", at: run.marks.heatOn.pc - 4, tick: run.marks.heatOn.pc },
@@ -271,7 +334,11 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
 
   // ── 값 ──
   const r = last;
-  const why = r ? explain(run, r) : { title: "수신 대기", detail: "아직 받은 기록이 없습니다" };
+  const why = r
+    ? masked
+      ? { title: `${LV[lv]} 단계`, detail: "원인 문장은 답을 고른 뒤에 보여요. 값 · 계통도 · 현장 센서로 판단해 보세요." }
+      : explain(run, r)
+    : { title: "수신 대기", detail: "아직 받은 기록이 없습니다" };
   const parts = r ? riskParts(r) : [];
   const rtt = !cut && r ? view.arrivals[view.arrivals.length - 1]?.rtt ?? r.rtt : null;
   const gapS = Math.round(view.gap);
@@ -353,7 +420,14 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
   const alarmKinds = ["up", "trip", "fault", "cut"];
   const evKey = (e: { kind: string; es: number }) => `${run.source.src}|${e.kind}|${e.es.toFixed(1)}`;
   const unacked = view.events.filter((e) => alarmKinds.includes(e.kind) && !acked.has(evKey(e)));
-  const ack = (keys: string[]) => setAcked((a) => new Set([...a, ...keys]));
+  const ack = (keys: string[]) => {
+    const now = T;
+    setAcked((a) => {
+      const m = new Map(a);
+      for (const k of keys) if (!m.has(k)) m.set(k, now);
+      return m;
+    });
+  };
   const etaOk = !!r && r.eta > 0 && !r.fault; // 센서 고장이면 예측도 멈춘 값
   const etaWarn = etaOk && r!.eta < RULE.etaS;
 
@@ -406,7 +480,18 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
             }}>
             모의 실험<small>LAB 02 가상 장치</small>
           </button>
+          <button type="button" aria-pressed={mode === "file"} onClick={useFile}>
+            내 기록 올리기<small>pc_receiver.py CSV</small>
+          </button>
+          <button type="button" aria-pressed={mode === "drill"} onClick={() => (mode === "drill" && drill ? undefined : newDrill())}>
+            관제 훈련<small>원인 맞히기</small>
+          </button>
         </div>
+        {started && !masked && !noFile && (
+          <button type="button" className="cr-report-open" aria-pressed={report} onClick={() => setReport((v) => !v)}>
+            사건 보고서
+          </button>
+        )}
         {mode === "sim" && sim && (
           <>
             <label className="cr-preset">
@@ -431,6 +516,95 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
         )}
         {busy && <span className="cr-busy">가상 장치 돌리는 중…</span>}
       </div>
+      {mode === "file" && (
+        <div
+          className={`cr-upload${dragOver ? " over" : ""}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            void readFile(e.dataTransfer.files[0]);
+          }}
+        >
+          {fileRun && file ? (
+            <p className="cr-upload-sum">
+              <Mark kind="measured" chip>
+                올린 기록
+              </Mark>
+              <b>{file.name}.csv</b>
+              <span>
+                기록 {fileRun.total}개 · 받은 시간 {mmss(fileRun.span)}
+                {fileRun.gap ? ` · 가장 긴 끊김 ${Math.round(fileRun.gap.to - fileRun.gap.from)}초` : ""}
+                {fileRun.lost ? ` · 끝내 안 온 기록 ${fileRun.lost}개` : ""}
+                {reach(fileRun).length ? ` · ${reach(fileRun).filter((x) => x.lv > 0).map((x) => `${x.k} +${(x.ev.es - x.from.es).toFixed(1)}s`).join(" · ")}` : fileRun.marks.heatOn ? "" : " · 히터 켠 기록 없음"}
+              </span>
+            </p>
+          ) : null}
+          <label className="cr-drop">
+            <input type="file" accept=".csv,text/csv" onChange={(e) => void readFile(e.target.files?.[0])} />
+            <b>{file ? "다른 CSV 고르기" : "CSV 파일 고르기"}</b>
+            <span>또는 여기에 끌어다 놓기 · 수신 프로그램(pc_receiver.py)이 만든 ess_log_….csv · 파일은 서버로 보내지 않고 이 브라우저 안에서만 읽어요</span>
+          </label>
+          {fileErr && (
+            <p className="cr-upload-err" role="alert">
+              {fileErr}
+            </p>
+          )}
+          {file && !fileErr && file.warn.map((w) => <p key={w} className="cr-upload-warn">{w}</p>)}
+        </div>
+      )}
+      {mode === "drill" && drill && (
+        <div className="cr-drill">
+          <div className="cr-drill-h">
+            <p>
+              <b>관제 훈련</b> 시나리오 이름과 원인 문장을 가렸어요. 재생하면서 값 · 계통도 · 현장 센서만 보고, 무슨 일인지 골라 보세요.
+            </p>
+            <p className="cr-drill-tally">
+              {tally.n ? (
+                <>
+                  {tally.n}문제 중 <b>{tally.ok}</b> 맞힘 · 판단까지 평균 {Math.round(tally.resp / tally.n)}초
+                </>
+              ) : (
+                "첫 문제"
+              )}
+            </p>
+          </div>
+          <div className="cr-drill-opts" role="group" aria-label="원인 고르기">
+            {CAUSES.map((c) => {
+              const a = drill.answer;
+              const right = a && causeOf(drill.preset).id === c.id;
+              const wrong = a && a.cause === c.id && !a.ok;
+              return (
+                <button key={c.id} type="button" disabled={!!a || !started} className={right ? "right" : wrong ? "wrong" : undefined} aria-pressed={a?.cause === c.id} onClick={() => answer(c.id)}>
+                  {c.name}
+                </button>
+              );
+            })}
+          </div>
+          {!started && <p className="cr-drill-hint">재생을 시작하면 고를 수 있어요.</p>}
+          {drill.answer && (
+            <div className={`cr-drill-res${drill.answer.ok ? " ok" : " no"}`} role="status">
+              <p>
+                <b>{drill.answer.ok ? "정답" : "아쉬워요"}</b> 정답은 <b>{causeOf(drill.preset).name}</b>
+                {(() => {
+                  const ps = PRESETS.find((p) => p.id === drill.preset);
+                  return ps ? ` — ${ps.name === causeOf(drill.preset).name ? "" : `${ps.name} · `}${ps.note}.` : ".";
+                })()}
+              </p>
+              <p>
+                장치 시각 {mmss(drill.answer.es)}에 답했어요 · {drill.answer.es < truthEs(run) ? "사건이 일어나기 전" : `사건이 시작되고 ${Math.round(drill.answer.resp)}초 뒤`}. 이제 원인 문장과 사건 표시가 보여요.
+              </p>
+              <button type="button" className="lab-btn" onClick={newDrill} disabled={busy}>
+                다음 문제
+              </button>
+            </div>
+          )}
+        </div>
+      )}
       {mode === "sim" && sim && (
         <p className="cr-srcnote">
           <b>{sim.preset ? PRESETS.find((p) => p.id === sim.preset)?.note : "LAB 02에서 바꾼 설정"}</b>
@@ -441,7 +615,7 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
         <div className="cr-body" inert={!started}>
         <div className="cr-bar">
           <span className="cr-name">관제 화면</span>
-          <span className={`cr-src${isSim ? " sim" : ""}`}>{run.source.src}</span>
+          <span className={`cr-src${isSim ? " sim" : ""}`}>{masked ? `훈련 문제 ${tally.n + 1}` : run.source.src}</span>
           <span className="cr-clock">
             PC 수신 <b>{mmss(T)}</b>
             <i aria-hidden="true">·</i>
@@ -627,7 +801,7 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
             <p className="cr-k">
               온도차 ΔT · 전류<span>가로축 = ESP32가 잰 시각</span>
             </p>
-            <CrChart run={run} view={view} />
+            <CrChart run={run} view={view} hideScene={masked} />
           </div>
 
           <div className="cr-side">
@@ -653,13 +827,13 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
                         <time>{mmss(e.es)}</time>
                         <span className={`cr-t ${cls}`}>{tag}</span>
                         <p>
-                          {e.title}
+                          {masked ? maskTitle(e) : e.title}
                           {lateE && <em className="cr-late-tag">늦게 받음</em>}
                           {!!e.gapBefore && <em className="cr-late-tag bad">앞 기록 {e.gapBefore}개 빠짐</em>}
-                          {e.detail && <small>{e.detail}</small>}
+                          {e.detail && !masked && <small>{e.detail}</small>}
                         </p>
                         {alarmKinds.includes(e.kind) && !acked.has(evKey(e)) && (
-                          <button type="button" className="cr-ack" onClick={() => ack([evKey(e)])} aria-label={`${e.title} 확인`}>
+                          <button type="button" className="cr-ack" onClick={() => ack([evKey(e)])} aria-label={`${masked ? maskTitle(e) : e.title} 확인`}>
                             확인
                           </button>
                         )}
@@ -720,7 +894,7 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
           </div>
           <div className="cr-track">
             <div className="cr-ticks">
-              {jumps.map((j) => (
+              {!masked && jumps.map((j) => (
                 <button key={j.k} type="button" style={{ left: `${(j.tick / span) * 100}%` }} onClick={() => seek(j.at, true)} aria-label={`${j.t} 직전으로 이동`}>
                   {j.t}
                 </button>
@@ -747,29 +921,34 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
         {!started && (
           <div className="cr-start">
             <div className="cr-start-card">
-              <p className="cr-start-k">기록 재생 대기</p>
+              <p className="cr-start-k">{noFile ? "내 기록 올리기" : masked ? "관제 훈련" : "기록 재생 대기"}</p>
               <p className="cr-start-t">
-                {run.source.title} · 받은 시간 {Math.floor(span / 60) ? `${Math.floor(span / 60)}분 ` : ""}{Math.round(span % 60)}초 · 기록 {run.total}개
+                {noFile
+                  ? "위에서 CSV를 고르거나 끌어다 놓으면 여기서 재생돼요."
+                  : masked
+                    ? `훈련 문제 ${tally.n + 1} · 받은 시간 ${Math.floor(span / 60) ? `${Math.floor(span / 60)}분 ` : ""}${Math.round(span % 60)}초 · 무슨 일인지 화면만 보고 맞혀 보세요`
+                    : `${run.source.title} · 받은 시간 ${Math.floor(span / 60) ? `${Math.floor(span / 60)}분 ` : ""}${Math.round(span % 60)}초 · 기록 ${run.total}개`}
               </p>
-              <button type="button" className="cr-start-go" onClick={() => seek(0, true)}>
+              {!noFile && <button type="button" className="cr-start-go" onClick={() => seek(0, true)}>
                 <svg viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M4 2l10 6-10 6z" />
                 </svg>
                 재생 시작
                 <small>×10 · 약 {Math.round(span / 10)}초</small>
-              </button>
-              <div className="cr-start-jumps">
+              </button>}
+              {!noFile && !masked && <div className="cr-start-jumps">
                 <span>바로 보기</span>
                 {jumps.map((j) => (
                   <button key={j.k} type="button" onClick={() => seek(j.at, true)}>
                     {j.long}
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
           </div>
         )}
       </div>
+      {report && started && !masked && !noFile && <CrReport run={run} T={T} acked={acked} evKey={evKey} onClose={() => setReport(false)} />}
       <ul className="cr-legend" aria-label="값의 출처">
         {isSim ? (
           <>
@@ -778,6 +957,18 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
             </li>
             <li>
               <Mark kind="recalc" chip />위험지수는 가상 장치가 기록하지 않아 펌웨어 식으로 계산
+            </li>
+          </>
+        ) : run.source.kind === "file" ? (
+          <>
+            <li>
+              <Mark kind="measured" chip>
+                올린 기록
+              </Mark>
+              단계 · ΔT · 예측 · 위험지수 · 지연은 올린 CSV 그대로 (이 브라우저 안에서만 읽음)
+            </li>
+            <li>
+              <Mark kind="recalc" chip />위험지수 막대 · 버퍼 개수 · 판정 사유 문장은 펌웨어 식으로 다시 계산
             </li>
           </>
         ) : (

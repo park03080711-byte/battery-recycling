@@ -51,7 +51,7 @@ export interface Pkt {
 
 /* 기록의 출처 — 화면 이름표 · 범례 · 문구가 이것을 따른다 */
 export interface Source {
-  kind: "real" | "sim";
+  kind: "real" | "sim" | "file";
   src: string; // 상단 막대의 짧은 이름
   title: string; // 재생 대기 카드의 설명
   note?: string; // 설정 요약 (모의)
@@ -101,6 +101,57 @@ export function parseCsv(text: string): Row[] {
     r3((r[K.pc] - pc0) / 1000), r3((r[K.es] - es0) / 1000), r[K.seq], r[K.mV], r[K.mA], r[K.dT], r[K.slope],
     r[K.eta], r[K.risk], r[K.lv], r[K.heat], r[K.trip], r[K.tx], r[K.rtt], r[K.dup],
   ]);
+}
+
+/* ── 내 실험 기록 올리기 ──
+   pc_receiver.py가 만든 CSV를 브라우저 안에서만 읽는다(서버로 보내지 않음).
+   필요한 열이 없거나 숫자가 아닌 줄은 걸러 내고, 무엇을 걸렀는지 알려 준다. */
+export const UPLOAD_COLS = ["pc_ms", "seq", "esp_ms", "bus_mV", "current_mA", "dT_C", "slope_Cps", "eta_s", "risk", "level", "heater", "tripped", "tx", "rtt_ms", "duplicate"] as const;
+export const UPLOAD_MAX_BYTES = 8 * 1024 * 1024;
+export const UPLOAD_MAX_ROWS = 20000;
+
+export function checkCsv(text: string): { ok: true; rows: Row[]; warn: string[] } | { ok: false; error: string } {
+  const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/).filter((l) => l.trim() !== "");
+  if (lines.length < 2) return { ok: false, error: "기록 줄이 없어요. 머리글과 기록이 함께 든 CSV인지 확인해 주세요." };
+  const head = lines[0].split(",").map((h) => h.trim());
+  const miss = UPLOAD_COLS.filter((c) => !head.includes(c));
+  if (miss.length) {
+    const stage2 = head.includes("time_s") && head.includes("level");
+    return {
+      ok: false,
+      error: `필요한 열이 없어요: ${miss.join(", ")}. ${stage2 ? "이 파일은 시리얼로 받은 판정 실험 기록 같아요. 관제실은 수신 프로그램(pc_receiver.py)이 만든 CSV를 틀어요." : "수신 프로그램(pc_receiver.py)이 만든 CSV인지 확인해 주세요."}`,
+    };
+  }
+  if (lines.length - 1 > UPLOAD_MAX_ROWS) return { ok: false, error: `기록이 너무 많아요 (${(lines.length - 1).toLocaleString("ko-KR")}줄). ${UPLOAD_MAX_ROWS.toLocaleString("ko-KR")}줄까지 틀 수 있어요.` };
+  const need = ["pc_ms", "seq", "esp_ms", "level"].map((c) => head.indexOf(c));
+  let badCols = 0,
+    badNum = 0;
+  const keep = [lines[0]];
+  for (const l of lines.slice(1)) {
+    const f = l.split(",");
+    if (f.length !== head.length) {
+      badCols++;
+      continue;
+    }
+    if (need.some((k) => f[k].trim() === "" || !Number.isFinite(Number(f[k])))) {
+      badNum++;
+      continue;
+    }
+    keep.push(l);
+  }
+  if (keep.length - 1 < 10) return { ok: false, error: `읽을 수 있는 기록이 ${keep.length - 1}줄뿐이에요. 10줄 이상이어야 틀 수 있어요.` };
+  const warn: string[] = [];
+  if (badCols) warn.push(`칸 수가 머리글과 다른 줄 ${badCols}개를 뺐어요 (기록 중간에 끊긴 줄일 수 있어요).`);
+  if (badNum) warn.push(`시각 · 순번 · 단계가 숫자가 아닌 줄 ${badNum}개를 뺐어요.`);
+  let rows: Row[];
+  try {
+    rows = parseCsv(keep.join("\n"));
+  } catch (e) {
+    return { ok: false, error: `읽지 못했어요: ${(e as Error).message}` };
+  }
+  const lvBad = rows.filter((r) => r[9] < 0 || r[9] > 3).length;
+  if (lvBad) warn.push(`단계 값이 0~3 밖인 기록 ${lvBad}개는 가까운 단계로 맞췄어요.`);
+  return { ok: true, rows, warn };
 }
 
 const toPkt = (r: Row, i: number): Pkt => ({
