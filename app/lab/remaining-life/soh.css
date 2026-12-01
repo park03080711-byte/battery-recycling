@@ -52,6 +52,7 @@
 .soh-x-fig figcaption { margin-top: 8px; font-size: var(--fs-xs); line-height: 1.7; color: var(--rc-sub); }
 .soh-x-lb { font-size: 15px; font-weight: 800; fill: var(--soh-ink); }
 .soh-x-dim { font-family: var(--font-annot); font-size: 13px; font-weight: 700; fill: var(--soh-sub); }
+.soh-x-pol { font-size: 18px; font-weight: 800; fill: var(--soh-ink); }
 .soh-x-note { font-size: 13px; font-weight: 700; fill: var(--soh-sub); }
 .soh-x-tag line { stroke: var(--soh-sub); stroke-width: 0.9; }
 .soh-x-tag text { font-size: 14px; font-weight: 700; fill: var(--soh-ink); }
