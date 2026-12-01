@@ -12,6 +12,8 @@ import { DischargeCurves } from "@/components/lab/soh/DischargeCurves";
 import { SohPath } from "@/components/lab/soh/SohPath";
 import { ImpedanceFit } from "@/components/lab/soh/ImpedanceFit";
 import { RulForecast } from "@/components/lab/soh/RulForecast";
+import { Triage } from "@/components/lab/soh/Triage";
+import { ALL_FULL_H, ALL_QUICK, EST_ERR, QUICK_MIN, strategy } from "@/components/lab/soh/triage";
 import { CELLS, NASA } from "@/components/lab/soh/data";
 import "../lab.css";
 import "./soh.css";
@@ -31,6 +33,8 @@ export const metadata: Metadata = {
 
 const total = CELLS.reduce((a, c) => a + c.cap.length, 0);
 const impN = CELLS.reduce((a, c) => a + c.imp.length, 0);
+const two = strategy(6);
+
 
 export default function RemainingLifePage() {
   return (
@@ -138,9 +142,25 @@ export default function RemainingLifePage() {
             </figure>
           </section>
 
+          <section className="rc-sec" aria-labelledby="h-tri">
+            <h2 id="h-tri" className="rc-h2">
+              <span>6</span>분류소
+              <em className="lab-h2sub">빠르게 볼까, 오래 잴까</em>
+            </h2>
+            <p className="soh-p">
+              이력을 모르는 셀이 12개 들어왔어요. 셀마다 빠른 진단(약 {QUICK_MIN}분)은 기본으로 하고, 추정이 애매하면 완전 용량 시험(약 3시간)까지 한 뒤 재제조 · 재사용 · 재활용 중 한 칸으로 보내세요. 빠른 진단 추정은 4에서처럼 <b>그 셀을 빼고 맞춘 직선</b>으로 내서, 처음 보는 셀과 같은 조건이에요(평균 오차 ± {EST_ERR.toFixed(1)} %p).
+            </p>
+            <figure className="rc-panel soh-panel">
+              <Triage />
+            </figure>
+            <p className="soh-cap">
+              측정 {ALL_QUICK.n}개 전부로 계산하면, 전부 빠른 진단은 {Math.round(ALL_QUICK.hours)}시간에 {ALL_QUICK.wrongPct.toFixed(1)} %를 잘못 매기고, 경계 ± 6 %p 안만 다시 재면 {Math.round(two.hours)}시간에 {two.wrongPct.toFixed(1)} %, 전부 용량 시험은 {ALL_FULL_H.toLocaleString()}시간이에요.
+            </p>
+          </section>
+
           <section className="rc-sec" aria-labelledby="h-limit">
             <h2 id="h-limit" className="rc-h2">
-              <span>6</span>한계
+              <span>7</span>한계
             </h2>
             <ul className="lab-limits">
               <li>
@@ -153,11 +173,11 @@ export default function RemainingLifePage() {
               </li>
               <li>
                 <b>등급 기준을 덧댄 것</b>
-                <span>80 · 60 % 등급은 이 사이트 05 페이지의 기준이고, NASA 시험의 목적은 아니에요. 같은 데이터에 우리 기준을 대어 본 것이에요.</span>
+                <span>80 · 60 % 등급은 이 사이트 05 페이지의 기준이고, NASA 시험의 목적은 아니에요. 같은 데이터에 우리 기준을 대어 본 것이에요. 분류소의 ‘셀’은 네 셀의 서로 다른 회차를 다른 셀처럼 꺼낸 것이라, 같은 셀이 여러 번 나올 수 있어요.</span>
               </li>
               <li>
                 <b>가장 단순한 계산</b>
-                <span>저항 → SOH는 직선 하나, 수명 예측도 직선 하나예요. 흩어짐 범위는 맞춤선 ± 잔차 2배로, 통계적 신뢰구간이 아니에요. 측정 시간(약 5분 · 약 3시간)은 가정이에요.</span>
+                <span>저항 → SOH는 직선 하나, 수명 예측도 직선 하나예요. 흩어짐 범위는 맞춤선 ± 잔차 2배로, 통계적 신뢰구간이 아니에요. 측정 시간(빠른 진단 약 5분 · 용량 시험 약 3시간)은 가정이고, 실제로는 충전 상태 맞추기 · 쉬는 시간 · 장비 대수에 따라 달라져요.</span>
               </li>
             </ul>
           </section>

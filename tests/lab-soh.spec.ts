@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { CELLS, cellById, forecast, holdOut, medianRestH, regenEvents, sohOf } from "../components/lab/soh/data";
+import { ALL_FULL_H, EST_ERR, ITEMS, makeBatch, myPoint, strategy } from "../components/lab/soh/triage";
+import { gradeOf } from "../components/lab/soh/data";
 import { TERM } from "../data/glossary";
 import { refById } from "../data/references";
 
@@ -59,6 +61,30 @@ test.describe("데이터 · 계산 (브라우저 없이)", () => {
     expect(f.hi!).toBeGreaterThanOrEqual(f.pred!);
   });
 
+  test("분류소: 묶음 구성 · 두 단계 전략의 시간과 오판", () => {
+    expect(ITEMS.length).toBe(474);
+    expect(EST_ERR).toBeGreaterThan(5);
+    expect(EST_ERR).toBeLessThan(12);
+    const b = makeBatch(1);
+    expect(b).toHaveLength(12);
+    expect(makeBatch(1).map((p) => `${p.id}${p.k}`)).toEqual(b.map((p) => `${p.id}${p.k}`));
+    const mix = { reman: 0, reuse: 0, recycle: 0 };
+    for (const p of b) mix[gradeOf(p.soh)]++;
+    expect(mix).toEqual({ reman: 5, reuse: 5, recycle: 2 });
+    const q = strategy(0),
+      two = strategy(6),
+      wide = strategy(12);
+    expect(q.full).toBe(0);
+    expect(q.wrongPct).toBeGreaterThan(20);
+    expect(two.wrongPct).toBeLessThan(q.wrongPct);
+    expect(two.hours).toBeLessThan(ALL_FULL_H);
+    expect(wide.wrong).toBe(0);
+    expect(wide.hours).toBeGreaterThan(ALL_FULL_H); // 거의 다 다시 재면 빠른 진단 시간만 더해진다
+    const m = myPoint(b, b.map((p) => ({ full: false, grade: gradeOf(p.soh) })))!;
+    expect(m.wrong).toBe(0);
+    expect(m.hours).toBeCloseTo((474 * 5) / 60, 5);
+  });
+
   test("새 문헌 · 용어", () => {
     expect(refById(106).doi).toBe("10.1016/j.jpowsour.2005.01.006");
     expect(refById(107).doi).toBe("10.1016/j.jpowsour.2016.12.011");
@@ -110,6 +136,28 @@ test.describe("화면", () => {
     await expect(rul.locator(".soh-kpis .hot dd")).toContainText(`${forecast(cellById("B0005"), 30).pred}회`);
     await rul.getByRole("radio", { name: /B0007/ }).click();
     await expect(rul.locator(".soh-kpis")).toContainText("안 닿음");
+  });
+
+  test("분류소: 판정하면 칸으로 가고, 용량 시험은 실제 값을 보이고, 다 하면 성적서", async ({ page }) => {
+    await page.goto("/lab/remaining-life", { waitUntil: "load" });
+    const t = page.locator(".tri");
+    await t.scrollIntoViewIfNeeded();
+    const b = makeBatch(1);
+    await expect(t.locator(".tri-read b").nth(1)).toContainText(b[0].est.toFixed(1));
+    await t.locator(".tri-acts .grade").first().click();
+    await expect(t.locator(".tri-bin").first().locator(".tri-card")).toHaveCount(1);
+    await expect(t.locator(".tri-toast")).toContainText(`${b[0].id}의 ${b[0].k}회째`);
+    await expect(t.locator(".tri-tb")).toContainText("1 / 12");
+    await t.locator(".tri-acts .deep").click();
+    await expect(t.locator(".tri-read .real b")).toContainText(b[1].soh.toFixed(1));
+    await expect(t.locator(".tri-tb")).toContainText("3시간");
+    for (let i = 1; i < 12; i++) await t.locator(".tri-acts .grade").nth(1).click();
+    await expect(t.locator(".tri-fin")).toContainText("검사 성적서");
+    await expect(t.locator(".tri-table tbody tr")).toHaveCount(12);
+    await t.getByRole("button", { name: /내 위치/ }).click();
+    await expect(t.locator(".tri-mine")).toContainText("12개");
+    await t.locator(".tri-slider input").fill("0");
+    await expect(t.locator(".tri-plan .soh-kpis .hot dd")).toContainText(`${strategy(0).wrong}개`);
   });
 
   test("실험실 첫 화면에 LAB 04", async ({ page }) => {
