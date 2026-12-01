@@ -8,6 +8,8 @@ import { RigFigure } from "@/components/lab/RigFigure";
 import { CommChart, HeatChart, RttBars } from "@/components/lab/Charts";
 import { HeroVideo, RunVideo, TripReplay } from "@/components/lab/Replay";
 import Term from "@/components/Term";
+import Mark from "@/components/Mark";
+import TitleBlock from "@/components/TitleBlock";
 import "../lab.css";
 
 export const metadata: Metadata = {
@@ -184,7 +186,7 @@ function LabHead() {
               <span className="rc-chip">
                 <b>LAB 01</b> 실측 기록
               </span>
-              <span className="rc-meta-sub">축소 모형 · 2026년 11월</span>
+              <span className="rc-meta-sub">축소 모형</span>
             </p>
             <h1>ESS 상태진단 실험</h1>
             <p className="rc-tag">데워지는 셀을 먼저 알아채고, 스스로 끊는다</p>
@@ -192,20 +194,15 @@ function LabHead() {
               재사용 배터리로 만든 ESS는 셀 하나의 과열이 화재로 번지기 전에 잡아내야 합니다. 실제 배터리 대신 저항을 데워 셀이 뜨거워지는 상황을 만들고, ESP32가 이를 감지 ·
               예측해 경보를 내고 전원을 끊는지 직접 재 봤습니다.
             </p>
-            <dl className="rc-facts-inline">
-              <div>
-                <dt>장치</dt>
-                <dd>ESP32 + 부품 6종</dd>
-              </div>
-              <div>
-                <dt>실험 횟수</dt>
-                <dd>발열 3 · 판정 2 · 통신 1</dd>
-              </div>
-              <div>
-                <dt>환경</dt>
-                <dd>실내 22~24 °C · USB 5 V</dd>
-              </div>
-            </dl>
+            <TitleBlock
+              no="LAB 01"
+              rows={[
+                { k: "성격", v: <Mark kind="measured">실측 · 2026-11-14</Mark> },
+                { k: "장치", v: "ESP32 + 부품 6종" },
+                { k: "실험 횟수", v: "발열 3 · 판정 2 · 통신 1" },
+                { k: "환경", v: "실내 22~24 °C · USB 5 V" },
+              ]}
+            />
           </div>
           <HeroVideo />
         </div>
@@ -226,10 +223,9 @@ function LabHead() {
                   <h3>{k.label}</h3>
                   <p className="d">{k.detail}</p>
                   <span className="lab-kpi-foot">
-                    <span className="lab-tag">
-                      <i aria-hidden="true" />
+                    <Mark kind="measured" chip>
                       실측 · {k.run}
-                    </span>
+                    </Mark>
                     <span className="go" aria-hidden="true">
                       기록 보기 →
                     </span>

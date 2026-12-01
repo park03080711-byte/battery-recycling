@@ -9,6 +9,7 @@ import { topicBySlug, topics } from "@/data/topics";
 import { layerById } from "@/data/layers";
 import { DepthPillars } from "./Iso";
 import { Cite, LevelTag } from "./Cite";
+import TitleBlock from "@/components/TitleBlock";
 import { depthLegend, extraSources, type Extra, type Level, type Src } from "./sources";
 
 export type Kpi = { value: string; unit?: string; label: string; detail: string; level: Level; src: Src[]; icon: ReactNode };
@@ -68,20 +69,14 @@ export function TopicHead({ slug, sub, lead, papers, kpis, asOf = "2026년 9월"
           </div>
           <div className="rc-hero-side">
             <p className="rc-lead">{lead}</p>
-            <dl className="rc-facts-inline">
-              <div>
-                <dt>바탕 보고서 비중</dt>
-                <dd>{t.coverage}</dd>
-              </div>
-              <div>
-                <dt>인용 문헌</dt>
-                <dd>{papers}편 + 정책 · 기타 자료</dd>
-              </div>
-              <div>
-                <dt>기준 시점</dt>
-                <dd>{asOf}</dd>
-              </div>
-            </dl>
+            <TitleBlock
+              no={`주제 ${t.no}`}
+              rows={[
+                { k: "바탕 보고서 비중", v: t.coverage },
+                { k: "인용 문헌", v: `${papers}편 + 정책 · 기타 자료` },
+                { k: "기준 시점", v: asOf },
+              ]}
+            />
           </div>
         </div>
 

@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { buildRun, parseCsv, reach } from "@/components/lab/control/engine";
 import Ticker from "@/components/Ticker";
+import Mark from "@/components/Mark";
+import TitleBlock from "@/components/TitleBlock";
 import { PRESETS } from "@/components/lab/control/presets";
 import { comm } from "@/data/lab/essData";
 import "./lab.css";
@@ -31,6 +33,7 @@ const LABS = [
     ],
     href: "/lab/ess-monitoring",
     img: { src: "/lab/ess-run-poster.webp", w: 720, h: 1280, pos: "center 38%" },
+    mark: "measured" as const,
     tag: "실측 · 2026년 11월 14일",
     title: "ESS 상태진단 실험",
     desc: "저항을 데워 셀 과열을 흉내 내고, ESP32가 이를 감지 · 예측해 경보하고 스스로 전원을 끊는지 재 봤습니다.",
@@ -52,7 +55,8 @@ const LABS = [
     ],
     href: "/lab/virtual-esp32",
     img: { src: "/lab/sim-still.webp", w: 1600, h: 1000, pos: "center 45%" },
-    tag: "모의실험 · 실측으로 맞춤",
+    mark: "sim" as const,
+    tag: "모의 · LAB 01 실측으로 맞춤",
     title: "가상 ESP32 실험대",
     desc: "LAB 01 실측으로 맞춘 가상 장치예요. 부품을 빼고, 핀을 바꾸고, 방을 데우고, 센서를 고장 내 보며 판정을 직접 돌려 볼 수 있어요.",
     nums: [
@@ -73,7 +77,8 @@ const LABS = [
     ],
     href: "/lab/control-room",
     img: { src: "/lab/control-still.webp", w: 1160, h: 510, pos: "left top" },
-    tag: "실측 기록 재생",
+    mark: "measured" as const,
+    tag: "실측 기록 재생 · 모의도 가능",
     title: "관제실",
     desc: "LAB 01 통신 실험 기록을 PC가 받은 순서 그대로 다시 틀어요. 장치가 판정 · 차단하는 모습과 Wi-Fi가 끊겼다 밀린 기록이 한꺼번에 들어오는 장면을 관제 화면으로 봐요.",
     nums: [
@@ -126,6 +131,14 @@ export default function LabHub() {
                 <p className="rc-lead">
                   문헌으로 조사한 기술 가운데 작은 장치로 확인할 수 있는 것을 골라 직접 실험했습니다. 실측 기록은 원자료와 함께 올리고, 조건이 어긋난 회차와 한계도 그대로 적습니다.
                 </p>
+                <TitleBlock
+                  no="LAB"
+                  rows={[
+                    { k: "실험", v: `${LABS.length}개` },
+                    { k: "실측일", v: <Mark kind="measured">2026-11-14</Mark> },
+                    { k: "원자료", v: "CSV 7개" },
+                  ]}
+                />
               </div>
             </div>
           </div>
@@ -135,7 +148,7 @@ export default function LabHub() {
           <h2 className="sr-only">실험 흐름</h2>
           <p className="lf-legend" aria-hidden="true">
             <span>
-              <span className="lf-kind real">실측</span> 장치로 직접 잰 날
+              <Mark kind="measured" chip /> 장치로 직접 잰 날
             </span>
             <span>
               <span className="lf-kind pub">공개</span> 이 사이트에 올린 날
@@ -151,7 +164,7 @@ export default function LabHub() {
                   <p className="lf-when">
                     <b>{l.no}</b>
                     <span>{l.when}</span>
-                    <span className={`lf-kind ${l.kind === "실측" ? "real" : "pub"}`}>{l.kind}</span>
+                    {l.kind === "실측" ? <Mark kind="measured" chip /> : <span className="lf-kind pub">{l.kind}</span>}
                   </p>
                   <ol className="lf-steps" aria-label={`${l.no} 진행 단계`}>
                     {l.steps.map((st) => (
@@ -172,10 +185,9 @@ export default function LabHub() {
                 <Link href={l.href} className="lab-hub-card">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img className="lab-hub-thumb" src={l.img.src} width={l.img.w} height={l.img.h} alt="" decoding="async" style={{ objectPosition: l.img.pos }} />
-                  <span className="lab-tag">
-                    <i aria-hidden="true" />
+                  <Mark kind={l.mark} chip>
                     {l.tag}
-                  </span>
+                  </Mark>
                   <b>{l.title}</b>
                   <span>{l.desc}</span>
                   <dl className="lab-hub-nums">

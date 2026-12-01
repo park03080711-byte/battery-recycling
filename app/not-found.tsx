@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SubVisual from "@/components/sub/SubVisual";
+import PageHead from "@/components/PageHead";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
@@ -18,17 +18,17 @@ export default function NotFound() {
   return (
     <>
       <main id="main">
-        <SubVisual
+        <PageHead
+          crumbs={[{ href: "/", label: "홈" }, { label: "없는 주소" }]}
+          en="404"
+          name="없는 주소"
+          title="페이지를 찾을 수 없습니다"
+          tag="주소가 바뀌었거나 잘못 입력된 것 같아요. 아래에서 가려던 곳을 골라 주세요."
           art={{ src: "/sub/404.webp", w: 1126, h: 400 }}
-          en="NOT FOUND"
-          big="404"
-          crumbs={[{ label: "없는 주소", options: links.map((l) => ({ href: l.href, label: l.label })) }]}
+          no="404"
+          rows={[{ k: "상태", v: "없는 주소" }]}
         />
         <div className="container">
-          <header className="page-title">
-            <h1>페이지를 찾을 수 없습니다</h1>
-            <p className="tagline">주소가 바뀌었거나 잘못 입력된 것 같아요. 아래에서 가려던 곳을 골라 주세요.</p>
-          </header>
           <ul className="nf-links">
             {links.map((l) => (
               <li key={l.href}>

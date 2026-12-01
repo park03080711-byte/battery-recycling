@@ -120,12 +120,6 @@
 .rc-cite a { position: relative; }
 .rc-cite a::after { content: ""; position: absolute; inset: -4px -1px; }
 .rc-cite a:hover { background: var(--rc-tint); border-color: var(--rc-link); }
-.rc-level { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ism-color-foreground); white-space: nowrap; }
-.rc-level i { width: 9px; height: 9px; flex: none; }
-.lv-paper i { border-radius: 50%; background: var(--ism-color-blue); }
-.lv-policy i { background: var(--ism-color-foreground); }
-.lv-company i { background: #d99a2b; clip-path: polygon(50% 0, 100% 100%, 0 100%); width: 10px; height: 9px; }
-.lv-judgement i { background: var(--rc-sub); transform: rotate(45deg) scale(0.8); }
 
 /* 패널 · 그림 공통 */
 .rc-panel { margin: 32px 0; padding: 24px; background: var(--rc-panel); border-radius: var(--r-panel); box-shadow: var(--rc-sh-2); }
@@ -1412,3 +1406,10 @@ a.rm-tier-row:hover { background: var(--ism-color-background); }
 .nf-links a:hover, .nf-links a:focus-visible { border-color: var(--blue); box-shadow: 0 6px 20px rgba(11, 63, 140, .08); }
 .nf-links b { font-size: 1.05rem; color: var(--blue); }
 .nf-links span { font-size: .9rem; color: var(--muted); }
+.ab-values dl { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1080px) { .ab-values dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .ab-values dl { grid-template-columns: minmax(0, 1fr); } }
+
+/* 밝은 페이지 머리 (components/PageHead) — 소개 · 주제 한눈에 · 참고문헌 · 404 */
+.ph-art { display: block; width: 100%; max-width: 560px; height: auto; max-height: 150px; margin: 0 0 8px auto; object-fit: contain; object-position: right bottom; }
+@media (max-width: 720px) { .ph-art { max-height: 96px; margin: 0 auto 4px 0; object-position: left bottom; } }

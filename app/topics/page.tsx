@@ -4,7 +4,8 @@ import { morph } from "@/components/motion";
 import type { Metadata } from "next";
 import { layers } from "@/data/layers";
 import { topics, topicsByLayer } from "@/data/topics";
-import SubVisual from "@/components/sub/SubVisual";
+import PageHead from "@/components/PageHead";
+import { refTotal } from "@/data/references";
 import Footer from "@/components/Footer";
 import LayerNav from "@/components/topics/LayerNav";
 import { revamped } from "@/components/about/data";
@@ -23,29 +24,23 @@ export default function TopicsPage() {
   return (
     <>
       <main id="main" className="tp">
-        <SubVisual
+        <PageHead
+          crumbs={[{ href: "/", label: "홈" }, { label: "주제 한눈에" }]}
           en="TOPIC MAP"
-          big="주제 한눈에"
+          name="주제 한눈에"
+          title="네 개의 질문, 열네 개의 주제"
+          tag="폐배터리 활용방안은 리사이클링 공정만으로 이루어지지 않습니다."
           art={{ src: "/topics/banner.webp", w: 1635, h: 400 }}
-          crumbs={[
-            {
-              label: "주제 한눈에",
-              options: [
-                { href: "/about", label: "사이트 소개" },
-                { href: "/topics", label: "주제 한눈에", current: true },
-                { href: "/references", label: "참고문헌" },
-              ],
-            },
-            { label: "층위 선택", options: layers.map((l) => ({ href: `/topics#${l.id}`, label: `${l.no}. ${l.title} (${l.range})` })) },
+          lead="어떤 길로 보낼지(처리 경로), 무엇이 받쳐 주는지(지원 기술), 할 만한지(평가), 처음부터 어떻게 만들지(설계) — 네 질문 아래 주제 14개를 모았습니다. 카드를 누르면 주제 페이지로 이어집니다."
+          no="TOPICS"
+          rows={[
+            { k: "주제", v: `${topics.length}개` },
+            { k: "층위", v: `${layers.length}개` },
+            { k: "학술 문헌", v: `${refTotal}편` },
           ]}
         />
         <LayerNav items={[...layers.map((l) => ({ id: l.id, no: l.no, label: l.title, range: l.range, color: l.color })), { id: "coverage", no: "+", label: "조사의 깊이", range: "", color: "#0b3f8c" }]} />
         <div className="container">
-          <header className="page-title">
-            <h1>네 개의 질문, 열네 개의 주제</h1>
-            <p className="tagline">폐배터리 활용방안은 리사이클링 공정만으로 이루어지지 않습니다.</p>
-          </header>
-
           {layers.map((l) => (
             <section
               key={l.id}

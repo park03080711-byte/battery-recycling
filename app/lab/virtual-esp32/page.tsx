@@ -6,6 +6,8 @@ import { SimValidation } from "@/components/lab/sim/SimValidation";
 import { MODEL } from "@/components/lab/sim/engine";
 import { CARDS, ENVS, PARTS } from "@/components/lab/sim/catalog";
 import Term from "@/components/Term";
+import Mark from "@/components/Mark";
+import TitleBlock from "@/components/TitleBlock";
 import "../lab.css";
 import "../sim.css";
 
@@ -44,7 +46,6 @@ export default function VirtualEspPage() {
                 <span className="rc-chip">
                   <b>LAB 02</b> 모의실험
                 </span>
-                <span className="rc-meta-sub">부품 {PARTS.length}종 · 환경 {ENVS.length}가지 · 규칙 카드 {CARDS.length}장 · 시험 도구</span>
               </p>
               <h1>가상 ESP32 실험대</h1>
               <p className="rc-tag">부품을 바꿔 꽂고, 환경을 바꾸고, 판정을 직접 돌려 본다</p>
@@ -52,6 +53,15 @@ export default function VirtualEspPage() {
                 <Link href="/lab/ess-monitoring">LAB 01</Link>에서 잰 값으로 맞춘 가상 장치예요. 센서를 빼거나 핀을 잘못 꽂거나 방을 데워 보면서, 어떤 조합이 셀을 제때 지키고 어떤 조합이 놓치거나 잘못 울리는지 성적표로
                 확인해 보세요.
               </p>
+              <TitleBlock
+                no="LAB 02"
+                rows={[
+                  { k: "성격", v: <Mark kind="sim">모의 · LAB 01 실측으로 맞춤</Mark> },
+                  { k: "부품", v: `${PARTS.length}종` },
+                  { k: "환경", v: `${ENVS.length}가지` },
+                  { k: "규칙 카드", v: `${CARDS.length}장` },
+                ]}
+              />
               <ol className="sim-steps" aria-label="하는 순서">
                 <li>
                   <b>1</b> 환경 고르기
@@ -108,11 +118,11 @@ export default function VirtualEspPage() {
               </li>
             </ol>
             <div className="sim-evkey">
-              <span className="sim-ev ev-실측">실측</span>
+              <Mark kind="measured" chip />
               <span>LAB 01에서 직접 잰 값으로 맞춘 부품</span>
-              <span className="sim-ev ev-데이터시트">데이터시트</span>
+              <Mark kind="datasheet" chip />
               <span>제조사 자료 기반 (1-2에서 키트 부품과 함께)</span>
-              <span className="sim-ev ev-가정">가정</span>
+              <Mark kind="assumed" chip />
               <span>근거가 약해 가정한 값 (쓰면 그렇다고 표시)</span>
             </div>
           </section>

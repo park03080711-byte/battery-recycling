@@ -3,9 +3,19 @@ import Link from "next/link";
 import { layers } from "@/data/layers";
 import { topicBySlug, topics, topicsByLayer } from "@/data/topics";
 import { refBreakdown, refTotal } from "@/data/references";
-import SubVisual from "@/components/sub/SubVisual";
+import PageHead from "@/components/PageHead";
 import Footer from "@/components/Footer";
 import { LevelTag } from "@/components/rc/Cite";
+import Mark, { type ValueKind } from "@/components/Mark";
+
+/* 실험실 값의 성격 — 자료 출처(근거 수준)와 같은 표식 체계의 두 번째 묶음 */
+const valueLegend: { kind: ValueKind; what: string }[] = [
+  { kind: "measured", what: "LAB 01 장치로 2026년 11월 14일 직접 잰 값. 원자료 CSV를 함께 올립니다." },
+  { kind: "datasheet", what: "부품 제조사 자료의 값. 직접 재지 않았습니다." },
+  { kind: "sim", what: "LAB 02 가상 장치가 계산한 값. 실측으로 맞춘 모형이지만 실제 기록은 아닙니다." },
+  { kind: "recalc", what: "기록된 값에 펌웨어 식을 다시 적용해 얻은 값." },
+  { kind: "assumed", what: "근거가 약해 정한 값. 쓰는 곳마다 가정이라고 밝힙니다." },
+];
 import { DepthPillars } from "@/components/rc/Iso";
 import { depthLegend } from "@/components/rc/sources";
 import { HowIcon, IconBooks, IconGrid, IconLayers4, LayerStack } from "@/components/about/Art";
@@ -25,34 +35,28 @@ export default function AboutPage() {
   return (
     <div style={{ ["--layer" as string]: "#0b3f8c", ["--layer-soft" as string]: "#e6eefa" }}>
       <main id="main">
-        <SubVisual
-          art={{ src: "/sub/about.webp", w: 1911, h: 400 }}
+        <PageHead
+          crumbs={[{ href: "/", label: "홈" }, { label: "사이트 소개" }]}
           en="ABOUT"
-          big="사이트 소개"
-          crumbs={[
-            {
-              label: "사이트 소개",
-              options: [
-                { href: "/about", label: "사이트 소개", current: true },
-                { href: "/topics", label: "주제 한눈에" },
-                { href: "/references", label: "참고문헌" },
-              ],
-            },
+          name="사이트 소개"
+          title="왜 14개의 주제인가"
+          tag="리사이클링 공정 하나만 보면 놓치는 것들"
+          art={{ src: "/sub/about.webp", w: 1911, h: 400 }}
+          lead={
+            <>
+              전기차가 늘면서 수명을 다한 배터리를 어떻게 처리할지가 급한 문제가 됐습니다. 이 사이트는 폐배터리 리사이클링 기술 조사 보고서를 웹으로 다시 짠 것입니다. 국내
+              습식제련 공정을 기준으로 상용 기술과 연구 단계 대안을 비교하고, 활용방안 전체를 14개 주제로 정리했습니다.
+            </>
+          }
+          no="ABOUT"
+          rows={[
+            { k: "학술 문헌", v: `${refTotal}편` },
+            { k: "주제", v: `${topics.length}개 · 네 층위` },
+            { k: "실험실", v: "LAB 01 ~ 03" },
           ]}
         />
         <div className="rc ab">
           <div className="rc-wrap">
-            <div className="rc-hero ab-hero">
-              <div className="rc-title">
-                <h1>왜 14개의 주제인가</h1>
-                <p className="rc-tag">리사이클링 공정 하나만 보면 놓치는 것들</p>
-              </div>
-              <p className="rc-lead">
-                전기차가 늘면서 수명을 다한 배터리를 어떻게 처리할지가 급한 문제가 됐습니다. 이 사이트는 폐배터리 리사이클링 기술 조사 보고서를 웹으로 다시 짠 것입니다. 국내
-                습식제련 공정을 기준으로 상용 기술과 연구 단계 대안을 비교하고, 활용방안 전체를 14개 주제로 정리했습니다.
-              </p>
-            </div>
-
             <h2 className="sr-only">요약 — 숫자로 본 이 사이트</h2>
             <ul className="rc-kpis ab-kpis">
               {kpis.map((k) => (
@@ -153,6 +157,23 @@ export default function AboutPage() {
                       <div key={d.level}>
                         <dt>
                           <LevelTag level={d.level} />
+                        </dt>
+                        <dd>{d.what}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+              <div className="rc-depth ab-values">
+                <div>
+                  <p className="rc-depth-h">
+                    값의 성격 <span>실험실 숫자 옆의 표식 — 어떻게 얻은 값인가</span>
+                  </p>
+                  <dl>
+                    {valueLegend.map((d) => (
+                      <div key={d.kind}>
+                        <dt>
+                          <Mark kind={d.kind} />
                         </dt>
                         <dd>{d.what}</dd>
                       </div>
