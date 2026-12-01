@@ -1,0 +1,140 @@
+/* ─────────────────────────────────────────────
+   LAB 04 잔존수명 진단실 — 도면 문법(치수선 · 지시선 · 고정폭 값 · 분해도) 위에
+   셀 색 4개(등급 초록 · 회색과 겹치지 않게)와 등급 띠만 더한다.
+   ───────────────────────────────────────────── */
+.soh { --soh-ink: #172033; --soh-sub: #5e6678; --soh-line: #d4dae6; --soh-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+.soh-p { max-width: 72ch; margin: 0 0 20px; font-size: var(--fs-md); line-height: 1.8; }
+.soh-cap { margin: 10px 0 0; font-size: var(--fs-xs); line-height: 1.7; color: var(--rc-sub); }
+.soh-panel { padding: 22px 22px 18px; }
+.soh-chart { width: 100%; min-width: 0; }
+.soh-chart svg { display: block; }
+
+/* 그래프 글자 */
+.soh-ax { font-size: 11px; font-weight: 600; fill: var(--soh-sub); }
+.soh-ax.strong { font-weight: 800; fill: var(--soh-ink); }
+.soh-dimt { font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 700; fill: var(--soh-ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.soh-band-t { font-size: 12px; font-weight: 800; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.soh-band { transition: opacity 300ms var(--ease); }
+.soh-callout line { stroke: var(--soh-ink); stroke-width: 0.9; }
+.soh-callout text { font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 700; fill: var(--soh-ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+
+/* 그림 위 막대: 셀 고르기 + 근거 표식 */
+.soh-fig-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.soh-pick { display: inline-flex; flex-wrap: wrap; gap: 0; padding: 3px; border-radius: 10px; background: #eef1f6; }
+.soh-pick button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-family: var(--font-annot); font-size: 13px; font-weight: 700; color: var(--soh-sub); cursor: pointer; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.soh-pick button i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); opacity: 0.55; }
+.soh-pick button small { font-family: var(--soh-body); font-size: 11px; font-weight: 800; color: var(--c); }
+.soh-pick button:hover { color: var(--soh-ink); }
+.soh-pick button.on { background: #fff; color: var(--soh-ink); box-shadow: 0 1px 3px rgba(23, 32, 51, 0.16), inset 0 -2px 0 var(--c); }
+.soh-pick button.on i { opacity: 1; }
+.soh-pick button:focus-visible { outline: 2px solid var(--c); outline-offset: 1px; }
+
+/* 1. 셀 카드 */
+.soh-cells { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.soh-cells li { position: relative; display: grid; gap: 12px; padding: 16px 16px 14px; background: #fff; border: 1px solid var(--soh-line); border-top: 3px solid var(--c); border-radius: 4px; }
+.soh-cell-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.soh-cell-id { display: block; font-family: var(--font-annot); font-size: 19px; font-weight: 800; letter-spacing: 0.02em; color: var(--c); }
+.soh-cell-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--soh-sub); }
+.soh-glyph { flex: none; }
+.soh-spec { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--soh-line); }
+.soh-spec > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--soh-line); }
+.soh-spec dt { font-size: 12.5px; color: var(--soh-sub); }
+.soh-spec dd { margin: 0; font-size: 13.5px; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--soh-ink); text-align: right; }
+.soh-spec dd small { margin-left: 4px; font-size: 11.5px; font-weight: 600; color: var(--soh-sub); }
+.soh-glyph-key { display: flex; align-items: center; gap: 12px; margin: 14px 0 24px; font-size: var(--fs-xs); line-height: 1.65; color: var(--rc-sub); }
+.soh-glyph-key svg { flex: none; }
+.soh-glyph-key b { color: var(--soh-ink); }
+
+/* 분해도 */
+.soh-x { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.soh-x-fig { margin: 0; }
+.soh-x-fig svg { display: block; width: 100%; height: auto; }
+.soh-x-fig figcaption { margin-top: 8px; font-size: var(--fs-xs); line-height: 1.7; color: var(--rc-sub); }
+.soh-x-lb { font-size: 15px; font-weight: 800; fill: var(--soh-ink); }
+.soh-x-dim { font-family: var(--font-annot); font-size: 13px; font-weight: 700; fill: var(--soh-sub); }
+.soh-x-pol { font-size: 18px; font-weight: 800; fill: var(--soh-ink); }
+.soh-x-note { font-size: 13px; font-weight: 700; fill: var(--soh-sub); }
+.soh-x-tag line { stroke: var(--soh-sub); stroke-width: 0.9; }
+.soh-x-tag text { font-size: 14px; font-weight: 700; fill: var(--soh-ink); }
+.soh-x-list { list-style: none; counter-reset: x; margin: 0; padding: 0; display: grid; gap: 14px; }
+.soh-x-list li { counter-increment: x; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 12px; font-size: var(--fs-sm); line-height: 1.7; }
+.soh-x-list li::before { content: counter(x); grid-row: span 2; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: var(--soh-ink); color: #fff; font-family: var(--font-annot); font-size: 13px; font-weight: 800; }
+.soh-x-list b { font-weight: 800; }
+.soh-x-list em { font-style: normal; font-weight: 800; color: var(--soh-ink); background: linear-gradient(transparent 62%, #fde7b0 0); }
+
+/* 3. 용량이 줄어드는 길: 넓은 화면에서 그림이 붙고 설명을 내려 읽는다 */
+.soh-path { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.soh-path-fig { position: sticky; top: calc(var(--header-h, 64px) + 16px); padding: 20px 20px 16px; background: var(--rc-panel); border-radius: var(--r-panel); box-shadow: var(--rc-sh-1); }
+.soh-steps { list-style: none; margin: 0; padding: 18vh 0 22vh; display: grid; gap: 0; }
+.soh-steps li { min-height: 46vh; padding: 18px 0 0 18px; border-left: 2px solid var(--soh-line); opacity: 0.45; transition: opacity 260ms var(--ease), border-color 260ms var(--ease); }
+.soh-steps li.on { opacity: 1; border-left-color: var(--soh-ink); }
+.soh-steps button { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-lg); font-weight: 800; color: var(--soh-ink); cursor: pointer; text-align: left; }
+.soh-steps button b, .soh-stepper b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--soh-ink); font-family: var(--font-annot); font-size: 13px; }
+.soh-steps li.on button b { background: var(--soh-ink); color: #fff; }
+.soh-steps p { margin: 10px 0 0; font-size: var(--fs-md); line-height: 1.85; }
+.soh-steps .soh-steps-ref { font-size: var(--fs-sm); color: var(--rc-sub); }
+.soh-inl { font-weight: 800; color: var(--rc-link); }
+.soh-stepper, .soh-step-now { display: none; }
+
+.soh-strips { display: grid; gap: 6px; margin-top: 14px; }
+.soh-strips > div { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 12px; opacity: 0.55; }
+.soh-strips > div.on { opacity: 1; }
+.soh-strips b { font-family: var(--font-annot); font-size: 12.5px; }
+.soh-strips svg { display: block; width: 100%; height: 10px; border-radius: 2px; }
+.soh-strips span { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--soh-sub); }
+.soh-strips-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--soh-sub); }
+.soh-strips-key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; }
+
+/* 4. 빠른 진단 */
+.soh-imp { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.soh-imp-side { display: grid; gap: 14px; }
+.soh-kpis { display: grid; gap: 8px; margin: 0; }
+.soh-kpis > div { padding: 12px 14px; border: 1px solid var(--soh-line); border-radius: 4px; background: #fff; }
+.soh-kpis > div.hot { border-color: var(--soh-ink); box-shadow: inset 3px 0 0 #2e6a99; }
+.soh-kpis dt { font-size: 12.5px; font-weight: 700; color: var(--soh-sub); }
+.soh-kpis dd { margin: 2px 0 0; font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.01em; color: var(--soh-ink); }
+.soh-kpis dd small { display: block; margin-top: 2px; font-family: var(--soh-body); font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--soh-sub); }
+.soh-kpis.four { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.soh-imp-read { margin: 0; font-size: var(--fs-sm); line-height: 1.8; }
+.soh-time { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+.soh-time > div { display: grid; gap: 2px; padding: 10px 12px; border: 1px dashed #b0650a; border-radius: 4px; }
+.soh-time b { font-size: 12.5px; color: var(--soh-sub); }
+.soh-time > div span { font-size: 18px; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--soh-ink); }
+.soh-time .mk { grid-column: 1 / -1; }
+
+/* 5. 남은 수명 예측 */
+.soh-rul-svg { touch-action: pan-y; cursor: ew-resize; user-select: none; }
+.soh-handle rect { filter: drop-shadow(0 1px 2px rgba(23, 32, 51, 0.3)); }
+.soh-range { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; margin: 6px 0 16px; font-size: var(--fs-sm); font-weight: 700; color: var(--soh-sub); }
+.soh-range b { font-variant-numeric: tabular-nums; color: #2f5bd3; }
+.soh-range input { width: 100%; accent-color: #2f5bd3; }
+.soh-rul-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.soh-pathfig { margin: 0; padding: 12px 12px 6px; border: 1px solid var(--soh-line); border-radius: 4px; background: #fff; min-width: 0; }
+.soh-pathfig figcaption { margin: 0; padding: 0; border: 0; font-size: 12.5px; font-weight: 800; color: var(--soh-ink); }
+.soh-pathfig svg { display: block; }
+
+@media (max-width: 1100px) {
+  .soh-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 959px) {
+  .soh-path { grid-template-columns: minmax(0, 1fr); }
+  .soh-path-fig { position: static; }
+  .soh-steps { display: none; }
+  .soh-stepper { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .soh-stepper button { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-height: 64px; padding: 6px 4px; border: 1px solid var(--soh-line); border-radius: 6px; background: #fff; font: inherit; font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--soh-sub); cursor: pointer; }
+  .soh-stepper button[aria-current="step"] { border-color: var(--soh-ink); color: var(--soh-ink); }
+  .soh-stepper button[aria-current="step"] b { background: var(--soh-ink); color: #fff; }
+  .soh-step-now { display: block; margin: 12px 0 0; padding: 12px 14px; border-left: 3px solid var(--soh-ink); background: #f6f8fb; font-size: var(--fs-sm); line-height: 1.8; }
+  .soh-x, .soh-imp, .soh-rul-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .soh-cells { grid-template-columns: minmax(0, 1fr); }
+  .soh-panel { padding: 16px 14px 14px; }
+  .soh-path-fig { padding: 14px 12px 12px; }
+  .soh-kpis.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .soh-kpis dd { font-size: 18px; }
+  .soh-range { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soh-steps li, .soh-band, .soh-pick button { transition: none; }
+}

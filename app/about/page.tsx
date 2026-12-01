@@ -13,8 +13,9 @@ const valueLegend: { kind: ValueKind; what: string }[] = [
   { kind: "measured", what: "LAB 01 장치로 2026년 11월 14일 직접 잰 값. 원자료 CSV를 함께 올립니다." },
   { kind: "datasheet", what: "부품 제조사 자료의 값. 직접 재지 않았습니다." },
   { kind: "sim", what: "LAB 02 가상 장치가 계산한 값. 실측으로 맞춘 모형이지만 실제 기록은 아닙니다." },
-  { kind: "recalc", what: "기록된 값에 펌웨어 식을 다시 적용해 얻은 값." },
+  { kind: "recalc", what: "기록된 값(실측 · 공개 데이터)에 식을 다시 적용해 얻은 값." },
   { kind: "assumed", what: "근거가 약해 정한 값. 쓰는 곳마다 가정이라고 밝힙니다." },
+  { kind: "public", what: "다른 기관이 재서 공개한 데이터(LAB 04의 NASA 셀 시험). 우리가 잰 값이 아니며 출처를 함께 적습니다." },
 ];
 import { DepthPillars } from "@/components/rc/Iso";
 import { depthLegend } from "@/components/rc/sources";

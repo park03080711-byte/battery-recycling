@@ -4,7 +4,7 @@
  *  - 문자 출처: 문헌 목록 밖의 정책 · 기업 · 바탕 보고서 자료 (아래 extraSources)
  */
 export type Level = "paper" | "policy" | "company" | "judgement";
-export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "C1" | "C2" | "R";
+export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "C1" | "C2" | "R" | "D1";
 export type Src = number | Extra;
 
 export const levelLabel: Record<Level, string> = {
@@ -41,6 +41,7 @@ export const extraSources: Record<Extra, { title: string; note: string; label: s
   P17: { title: "경향신문 「전기차 등 '사용 후 배터리' 국가 자원 관리…기업 투자 잰걸음」(2026.5.24) — 환경부 등 집계: 국내 사용후 배터리 배출 2023년 2,355개 → 2025년 8,321개, 2030년 10만 7,500개 전망", note: "언론 보도 · 정부 집계 인용", label: "보도" },
   C1: { title: "국내 리사이클링 기업 공개 자료 — 공정 설명, 회수율 · CO₂ 절감 수치", note: "기업 자체 발표 기준", label: "기업" },
   C2: { title: "THOTH(토트) DisMantleBot — CES 2025 혁신상(Innovation Awards) 수상작 소개 페이지 (CES 주관사 CTA)", note: "기업 자체 발표 · 외부 검증 전", label: "기업" },
+  D1: { title: "B. Saha, K. Goebel (2007). Battery Data Set — NASA Prognostics Data Repository, NASA Ames Research Center (셀 B0005 · B0006 · B0007 · B0018). 원본 .mat 그대로 담은 GitHub 사본(XiuzeZhou/RUL)에서 받아 처리", note: "공개 데이터 · 미국 정부 공개 자료", label: "NASA" },
   R: { title: "폐배터리 리사이클링 기술 분석 보고서 (2026.9) — 본 사이트의 바탕 보고서", note: "조사자 정리 · 판단", label: "보고서" },
 };
 

@@ -10,6 +10,7 @@ const heads = [
   { path: "/lab/ess-monitoring", no: "LAB 01" },
   { path: "/lab/virtual-esp32", no: "LAB 02" },
   { path: "/lab/control-room", no: "LAB 03" },
+  { path: "/lab/remaining-life", no: "LAB 04" },
   { path: "/topics/safety", no: "주제 06" },
 ];
 
@@ -43,7 +44,7 @@ test("근거 표식: 실측 · 모의 · 재계산이 사이트 공통 표식으
   await expect(page.locator(".mk-paper, .mk-policy, .mk-company, .mk-judgement").first()).toBeVisible();
   // 소개 페이지에 두 묶음의 읽는 법
   await page.goto("/about", { waitUntil: "load" });
-  for (const k of ["paper", "policy", "company", "judgement", "measured", "datasheet", "sim", "recalc", "assumed"]) {
+  for (const k of ["paper", "policy", "company", "judgement", "measured", "datasheet", "sim", "recalc", "assumed", "public"]) {
     await expect(page.locator(`.mk-${k}`).first()).toBeAttached();
   }
 });

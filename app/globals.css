@@ -1103,6 +1103,8 @@ figure { margin: 0; }
 .mk-assumed i { border-radius: 50%; border: 2px solid var(--mk); }
 .mk-datasheet { --mk: #0f7f74; --mk-ink: #0b5f57; }
 .mk-datasheet i { width: 9px; height: 9px; border: 2px solid var(--mk); border-radius: 1px; }
+.mk-public { --mk: #44506a; --mk-ink: #333d52; }
+.mk-public i { border: 2px solid var(--mk); border-radius: 1px; background: repeating-linear-gradient(135deg, var(--mk) 0 1.5px, transparent 1.5px 3.5px); }
 
 /* ── 표제란 (components/TitleBlock) ── */
 :root { --font-annot: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
