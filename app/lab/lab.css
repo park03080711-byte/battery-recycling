@@ -315,6 +315,21 @@ a.lab-hub-card:hover { box-shadow: var(--rc-sh-3); }
 .lab-hub-nums dt { font-size: 11px; font-weight: 700; color: var(--rc-sub); }
 .lab-hub-nums dd { margin: 0; font-size: var(--fs-md); font-weight: 800; color: var(--ism-color-foreground); }
 .lab-hub-card.soon { background: rgba(255, 255, 255, 0.6); box-shadow: var(--rc-sh-1); }
+/* LAB 04: 앞 실험과 이어지지 않는 다른 갈래 — 한 줄을 다 쓰는 가로 카드, 연표 선도 따로 */
+.lf-col:has(+ .solo) .lf-steps::before { right: 0; }
+.lf-col:has(+ .solo) .lf-steps::after { display: none; }
+.lf-col.solo { grid-column: 1 / -1; margin-top: 12px; padding-top: 24px; border-top: 1px dashed #c9d3ea; }
+.lf-col.solo .lf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 28px; }
+.lf-col.solo .lf-steps { margin: 0; }
+.lf-col.solo .lf-steps::before { right: 0; }
+.lf-col.solo .lf-steps li::before { border-style: solid; border-color: #44506a; }
+.lf-col.solo .lf-from { color: #333d52; }
+.lf-col.solo .lf-from::before { content: none; }
+.lf-col.solo .lf-in { grid-auto-flow: column; gap: 4px 16px; }
+.lf-col.solo .lab-hub-card { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: auto auto 1fr auto auto; column-gap: 32px; row-gap: 10px; align-items: start; }
+.lf-col.solo .lab-hub-thumb { grid-row: 1 / -1; width: calc(100% + 26px); height: 100%; min-height: 260px; margin: -24px 0 -24px -26px; border-radius: var(--r-panel) 0 0 var(--r-panel); background: #fff; object-fit: contain; padding: 16px 0 16px 12px; box-sizing: border-box; }
+.lf-col.solo .lab-hub-card > :not(.lab-hub-thumb) { grid-column: 2; }
+.lf-col.solo .lab-hub-card > .mk { justify-self: start; }
 
 @media (max-width: 1080px) {
   .lab-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -326,9 +341,16 @@ a.lab-hub-card:hover { box-shadow: var(--rc-sh-3); }
 }
 @media (max-width: 900px) {
   .lab-hub-list { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .lf-col.solo { margin-top: 0; padding-top: 0; border-top: 0; }
+  .lf-col.solo .lf { display: block; }
+  .lf-col.solo .lf-steps { margin: 14px 0 12px; }
+  .lf-col.solo .lf-in { grid-auto-flow: row; }
+  .lf-col.solo .lab-hub-card { display: flex; }
+  .lf-col.solo .lab-hub-thumb { width: calc(100% + 52px); height: 150px; min-height: 0; margin: -24px -26px 6px; padding: 0; border-radius: var(--r-panel) var(--r-panel) 0 0; object-fit: cover; }
   .lf-steps::before, .lf-col:last-child .lf-steps::before { right: 0; }
   .lf-col:not(:last-child) .lf-steps::after { display: none; }
   .lf-col:not(:last-child)::after { content: "↓"; align-self: center; margin: 14px 0 -26px; font-weight: 800; color: #c9d3ea; }
+  .lf-col:has(+ .solo)::after { content: none; }
   .rc.lab .rc-kpi-in { grid-template-columns: 180px minmax(0, 1fr); }
   .lab-kpi-viz { grid-row: 1 / span 4; width: 180px; margin: 4px 0 0; }
   .lab-kpi-foot { grid-column: 2; }

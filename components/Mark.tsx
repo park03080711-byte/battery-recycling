@@ -1,11 +1,11 @@
 /* 근거 표식 — 사이트 전체에서 '이 내용 · 숫자는 어디서 왔나'를 같은 모양으로 보인다.
    자료 출처(주제 페이지): 학술 문헌 ● · 정책 · 규정 ■ · 기업 발표 ▲ · 조사자 판단 ◆
-   값의 성격(실험실):     실측 ◉ · 데이터시트 □ · 모의 ◌(점선 고리) · 재계산 ◐ · 가정 ○
+   값의 성격(실험실):     실측 ◉ · 데이터시트 □ · 모의 ◌(점선 고리) · 재계산 ◐ · 가정 ○ · 공개 데이터 ▨(빗금 네모)
    색만이 아니라 모양과 글자로 구분한다. chip은 바탕을 깐 알약 모양. */
 import type { ReactNode } from "react";
 import type { Level } from "@/components/rc/sources";
 
-export type ValueKind = "measured" | "datasheet" | "sim" | "recalc" | "assumed";
+export type ValueKind = "measured" | "datasheet" | "sim" | "recalc" | "assumed" | "public";
 export type MarkKind = Level | ValueKind;
 
 export const MARK_LABEL: Record<MarkKind, string> = {
@@ -18,6 +18,7 @@ export const MARK_LABEL: Record<MarkKind, string> = {
   sim: "모의",
   recalc: "재계산",
   assumed: "가정",
+  public: "공개 데이터",
 };
 
 /** LAB 02 부품 근거(한글 값) → 표식 */

@@ -22,7 +22,9 @@ export type TermId =
   | "pulse"
   | "eis"
   | "knee"
-  | "rul";
+  | "rul"
+  | "regen"
+  | "sei";
 
 export type Term = { id: TermId; t: string; full?: string; d: string; group: "실험 장치" | "판정" | "통신" | "배터리" };
 
@@ -48,6 +50,8 @@ export const TERMS: Term[] = [
   { id: "eis", t: "EIS", full: "전기화학 임피던스 분광법", d: "여러 주파수의 작은 교류를 흘려 배터리 내부 저항 성분을 나눠 보는 측정.", group: "배터리" },
   { id: "knee", t: "무릎점", full: "knee point", d: "천천히 줄던 용량이 급격히 떨어지기 시작하는 지점. 이 지점을 지났는지가 재사용 가치를 가릅니다.", group: "배터리" },
   { id: "rul", t: "RUL", full: "잔여 수명", d: "지금부터 쓸 수 없게 될 때까지 남은 사용 기간이나 충방전 횟수.", group: "배터리" },
+  { id: "regen", t: "용량 회복", d: "충방전을 쉬고 나면 잃었던 용량 일부가 잠깐 돌아오는 현상. 전극 안 리튬 농도가 고르게 퍼지며 생겨요. 다시 쓰면 곧 원래 추세로 내려가므로 진단 때 착시를 줍니다.", group: "배터리" },
+  { id: "sei", t: "SEI", full: "고체 전해질 계면막", d: "음극 표면에 전해액이 분해되며 생기는 얇은 막. 처음엔 음극을 보호하지만 충방전마다 조금씩 두꺼워지며 리튬을 가둬 용량을 줄이고 저항을 키웁니다.", group: "배터리" },
 ];
 
 export const TERM: Record<TermId, Term> = Object.fromEntries(TERMS.map((t) => [t.id, t])) as Record<TermId, Term>;

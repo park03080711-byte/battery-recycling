@@ -10,6 +10,7 @@ import Mark from "@/components/Mark";
 import TitleBlock from "@/components/TitleBlock";
 import { PRESETS } from "@/components/lab/control/presets";
 import { comm } from "@/data/lab/essData";
+import { CELLS, holdOut } from "@/components/lab/soh/data";
 import "./lab.css";
 
 const run = buildRun(parseCsv(readFileSync(path.join(process.cwd(), "public/lab/comm_run1.csv"), "utf8")));
@@ -20,7 +21,12 @@ const gap = run.gap ? Math.round(run.gap.to - run.gap.from) : 0;
 /* LAB 02가 LAB 01 통신 기록에서 뽑아 쓰는 왕복 지연 수 (sim engine.ts의 RTT와 같은 기준) */
 const rttN = comm.filter((r) => r[1] <= 2 && r[4] > 0).length;
 
-/* 실험 흐름: 실측은 2026-11-14 하루, LAB 02 · 03은 사이트에 올린 날 */
+/* LAB 04: 처음 보는 셀에 임피던스 직선을 대었을 때 평균 오차의 범위 */
+const rm = CELLS.map((c) => holdOut(c.id).rmse);
+const sohDis = CELLS.reduce((a, c) => a + c.cap.length, 0);
+const sohImp = CELLS.reduce((a, c) => a + c.imp.length, 0);
+
+/* 실험 흐름: 실측은 2026-11-14 하루, LAB 02 · 03은 사이트에 올린 날. LAB 04는 앞 실험과 이어지지 않는 다른 갈래(공개 데이터) */
 const LABS = [
   {
     no: "LAB 01",
@@ -87,6 +93,29 @@ const LABS = [
       { k: "Wi-Fi 끊김", v: `${gap}초` },
     ],
     go: "관제실 열기",
+  },
+  {
+    no: "LAB 04",
+    when: "12월 1일",
+    kind: "공개",
+    solo: true,
+    steps: ["셀 비교", "노화 원리", "용량 추이", "빠른 진단", "수명 예측"],
+    takes: [
+      { from: "NASA", what: `방전 ${sohDis}회 · 임피던스 ${sohImp}회` },
+      { from: "05", what: "등급 기준 80 · 60 %" },
+    ],
+    href: "/lab/remaining-life",
+    img: { src: "/lab/soh-still.webp", w: 1200, h: 640, pos: "center 40%" },
+    mark: "public" as const,
+    tag: "공개 데이터 · NASA 셀 4개",
+    title: "잔존수명 진단실",
+    desc: "NASA가 공개한 18650 셀 4개의 수명 시험 기록으로 용량이 줄어드는 길, 임피던스로 하는 빠른 진단, 남은 수명 예측을 다시 계산해 봐요. 은퇴한 셀을 재제조 · 재사용 · 재활용 중 어디로 보낼지 가르는 근거가 얼마나 단단한지 봐요.",
+    nums: [
+      { k: "셀", v: `${CELLS.length}개` },
+      { k: "방전 기록", v: `${sohDis}회` },
+      { k: "빠른 진단 오차", v: `±${Math.round(Math.min(...rm))}~${Math.round(Math.max(...rm))} %p` },
+    ],
+    go: "진단실 열기",
   },
 ];
 
@@ -159,7 +188,7 @@ export default function LabHub() {
           </p>
           <ol className="lab-hub-list">
             {LABS.map((l, i) => (
-              <li key={l.no} className="lf-col">
+              <li key={l.no} className={"solo" in l && l.solo ? "lf-col solo" : "lf-col"}>
                 <div className="lf">
                   <p className="lf-when">
                     <b>{l.no}</b>
@@ -173,7 +202,7 @@ export default function LabHub() {
                       </li>
                     ))}
                   </ol>
-                  <ul className="lf-in" aria-label={i === 0 ? `${l.no}이 남긴 것` : `${l.no}이 앞 실험에서 받은 것`}>
+                  <ul className="lf-in" aria-label={i === 0 ? `${l.no}이 남긴 것` : "solo" in l && l.solo ? `${l.no}이 쓴 자료` : `${l.no}이 앞 실험에서 받은 것`}>
                     {l.takes.map((t) => (
                       <li key={t.what}>
                         <span className="lf-from">{t.from}</span>

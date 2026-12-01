@@ -128,6 +128,8 @@ export const references: Reference[] = [
   { id: 103, group: "international", title: "Designing lithium-ion batteries for recycle: The role of adhesives", authors: "Scott 외 12인", venue: "Next Energy 1(2): 100023 (2023)", doi: "10.1016/j.nxener.2023.100023" },
   { id: 104, group: "domestic", title: "Evaluating Remanufacturability of Electric Vehicle Batteries", authors: "서정민 · 곽민정", venue: "전과정평가학회지 25(2): 55–64 (2024)", doi: "10.62765/kjlca.2024.25.2.55" },
   { id: 105, group: "domestic", title: "Current Trend of EV Waste Battery Diagnosis and Dismantling Technologies and a Suggestion for Future R&D Strategy with Environmental Friendliness", authors: "변채은 외 4인", venue: "자원리싸이클링 31(4): 3–11 (2022)", affiliation: "계명대학교 환경학부", doi: "10.7844/kirr.2022.31.4.3", extra: "KCI ART002870858" },
+  { id: 106, group: "reuse", title: "Ageing mechanisms in lithium-ion batteries", authors: "Vetter, Novák, Wagner, Veit, Möller, Besenhard, Winter, Wohlfahrt-Mehrens, Vogler, Hammouche", venue: "Journal of Power Sources 147(1–2): 269–281 (2005)", affiliation: "Paul Scherrer Institut · ZSW · TU Graz 등 유럽 공동 리뷰", doi: "10.1016/j.jpowsour.2005.01.006" },
+  { id: 107, group: "reuse", title: "Degradation diagnostics for lithium ion cells", authors: "Birkl, Roberts, McTurk, Bruce, Howey", venue: "Journal of Power Sources 341: 373–386 (2017)", affiliation: "University of Oxford", doi: "10.1016/j.jpowsour.2016.12.011" },
 ];
 
 export const refById = (id: number) => references.find((r) => r.id === id)!;
