@@ -4,7 +4,7 @@ import Mark from "@/components/Mark";
 import { Cite } from "@/components/rc/Cite";
 import { refById } from "@/data/references";
 import { topicBySlug } from "@/data/topics";
-import { BOLTS, COUNT, COUNTED, CUT_AXES, CUT_LEGEND, STEPS, TOTAL_SEC, UNIT, fmtMin, secOf, type CutAxis } from "./tour";
+import { BOLTS, COUNT, COUNTED, CUT_LEGEND, SECTIONS, STEPS, TOTAL_SEC, UNIT, fmtMin, secOf, type SectionId } from "./tour";
 
 export type Mode = "look" | "tour" | "joint" | "cut";
 export type XrayPick = "bolt" | "weld" | "all";
@@ -232,22 +232,38 @@ export function JointPanel({ pick, onPick }: { pick: XrayPick; onPick: (p: XrayP
   );
 }
 
-/** 단면 보기 설명 — 자르는 방향 · 잘린 면 범례 · 이 모델의 치수 */
-export function CutPanel({ axis, onAxis }: { axis: CutAxis; onAxis: (a: CutAxis) => void }) {
-  const hint = CUT_AXES.find((a) => a.id === axis)!.hint;
+/** 단면 고르기 — 순서가 아니라 고를 곳이라 잇는 선 없이 */
+export function SectionRail({ sec, onSec }: { sec: SectionId; onSec: (s: SectionId) => void }) {
   return (
-    <div className="p3t anat-info is-in">
-      <span className="anat-en">단면 보기 · SECTION</span>
-      <h2>잘라서 보면, 모듈 하나에 셀 24장</h2>
-      <p className="anat-lead">팩을 한 면으로 잘라 속을 봐요. 아래 막대를 밀면 자르는 면이 움직이고, 잘린 면은 재질마다 색과 빗금으로 칠했어요.</p>
-      <div className="p3-modes is-sub" role="group" aria-label="자르는 방향">
-        {CUT_AXES.map((a) => (
-          <button key={a.id} type="button" aria-pressed={axis === a.id} onClick={() => onAxis(a.id)}>
-            {a.label}
+    <ol className="p3-rail is-pick" aria-label="볼 단면">
+      {SECTIONS.map((s, i) => (
+        <li key={s.id} className={s.id === sec ? "on" : undefined}>
+          <button type="button" onClick={() => onSec(s.id)} aria-pressed={s.id === sec}>
+            <i>{String.fromCharCode(65 + i)}</i>
+            <span>{s.short}</span>
           </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 단면 보기 설명 — 고른 단면의 뜻 · 이 모델의 치수 · 잘린 면 범례 */
+export function CutPanel({ sec, onSec }: { sec: SectionId; onSec: (s: SectionId) => void }) {
+  const i = SECTIONS.findIndex((x) => x.id === sec);
+  const s = SECTIONS[i];
+  return (
+    <div className="p3t anat-info is-in" key={s.id}>
+      <span className="anat-en">
+        단면 {String.fromCharCode(65 + i)} · SECTION {String.fromCharCode(65 + i)}-{String.fromCharCode(65 + i)}
+      </span>
+      <h2 aria-live="polite">{s.title}</h2>
+      <p className="anat-lead">{s.text}</p>
+      <ul className="p3c-facts">
+        {s.facts.map((f) => (
+          <li key={f}>{f}</li>
         ))}
-      </div>
-      <p className="p3t-skip">{hint}이 잘려 보여요.</p>
+      </ul>
       <ul className="p3c-legend" aria-label="잘린 면 색">
         {CUT_LEGEND.map((l) => (
           <li key={l.label}>
@@ -257,13 +273,20 @@ export function CutPanel({ axis, onAxis }: { axis: CutAxis; onAxis: (a: CutAxis)
           </li>
         ))}
       </ul>
-      <p className="p3c-fact">모듈 높이 108 mm 가운데 셀이 98 mm예요. 그 아래 갭필러 3 mm와 냉각판 12 mm가 셀의 열을 빼요. 갭필러가 접착형이면 모듈을 떼어 내기가 훨씬 어려워져요(해체 순서 5단계).</p>
       <p className="p3t-marks">
         <Mark kind="sim">치수 · 이 예시 팩 모델</Mark>
       </p>
       <p className="p3t-skip">
         셀 속 양극 · 분리막 · 음극 층은 이 모델에 없어 한 색으로 칠했어요. 셀 속 구조는 <Link href="/lab/remaining-life#h-why">LAB 04 잔존수명 진단실</Link>에서 볼 수 있어요.
       </p>
+      <div className="anat-pager">
+        <button type="button" onClick={() => onSec(SECTIONS[i - 1].id)} disabled={i === 0}>
+          ← 이전 단면
+        </button>
+        <button type="button" onClick={() => onSec(SECTIONS[i + 1].id)} disabled={i === SECTIONS.length - 1}>
+          다음 단면 →
+        </button>
+      </div>
     </div>
   );
 }

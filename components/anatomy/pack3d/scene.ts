@@ -6,7 +6,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { CUT_COLOR, CUT_OTHER, FAST_DUR, type CutAxis } from "./tour";
+import { CUT_COLOR, CUT_OTHER, FAST_DUR, type CutAxis, type SectionId } from "./tour";
 
 export type PartId = "lid" | "bms" | "module" | "cell" | "case";
 export const PART_IDS: PartId[] = ["cell", "module", "bms", "case", "lid"];
@@ -18,9 +18,7 @@ export type FastKind = "lid" | "bms" | "module" | "weld";
 export type FastState = Record<FastKind, 0 | 1 | 2>;
 /** 접합 보기: 나머지를 비추고 볼트 · 용접만 드러낸다 */
 export type Xray = null | "bolt" | "weld" | "all";
-export type Aim = PartId | "home" | "near-module" | "cut";
-/** 단면: 축과 위치(0~1, 팩 범위). null이면 자르지 않는다 */
-export type Cut = null | { axis: CutAxis; t: number };
+export type Aim = PartId | "home" | "near-module";
 export type PackHandle = {
   setExplode: (t: number) => void;
   select: (p: PartId | null) => void;
@@ -29,9 +27,8 @@ export type PackHandle = {
   /** 체결부 상태. play로 고른 묶음만 하나씩 풀리는 움직임을 보이고, 나머지는 바로 그 상태가 된다 */
   setFast: (s: FastState, play: FastKind | null) => void;
   xray: (x: Xray) => void;
-  cut: (c: Cut) => void;
-  /** 처음 자를 자리: 길이 방향은 앞줄 모듈 가운데, 폭 방향은 모듈 한 열의 가운데 */
-  cutDefault: (axis: CutAxis) => number;
+  /** 미리 고른 단면으로 자르고 그 자리를 비춘다. null이면 자르지 않는다 */
+  section: (id: SectionId | null) => void;
   /** 고르지 않고 카메라만 옮긴다 */
   aim: (a: Aim) => void;
   /** 눌러 고르기 · 마우스 올림 강조를 켜고 끈다 */
@@ -374,7 +371,8 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
     const key = CUT_COLOR[name] ?? CUT_OTHER;
     let m = capMats.get(key);
     if (!m) {
-      m = new THREE.MeshBasicMaterial({ color: new THREE.Color(key), side: THREE.BackSide, clippingPlanes: [plane] });
+      // 바로 맞닿은 다른 부품 면(예: 냉각판 바닥 = 트레이 바닥 윗면)과 깊이가 같으면 그 면이 이겨 단면이 비어 보인다 — 아주 조금 앞으로 당긴다
+      m = new THREE.MeshBasicMaterial({ color: new THREE.Color(key), side: THREE.BackSide, clippingPlanes: [plane], polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -4 });
       m.onBeforeCompile = (sh) => {
         // 도면의 단면 빗금(45°)
         sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n  if (mod(gl_FragCoord.x + gl_FragCoord.y, 9.0) < 1.6) gl_FragColor.rgb *= 0.62;");
@@ -408,22 +406,13 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
       caps.set(n, list);
     }
   };
-  const cutRange = (axis: CutAxis): [number, number] => (axis === "z" ? [packBox.min.z, packBox.max.z] : [packBox.min.x, packBox.max.x]);
-  const setPlane = (axis: CutAxis, t: number) => {
-    // 카메라 쪽(+z · +x)을 걷어 내고 안쪽을 남긴다
-    const [a, b] = cutRange(axis);
-    const v = a + (b - a) * Math.min(1, Math.max(0, t));
-    plane.normal.set(axis === "x" ? -1 : 0, 0, axis === "z" ? -1 : 0);
-    plane.constant = v;
-  };
-  let cutAxisNow: CutAxis = "z";
-  const cutDefault = (axis: CutAxis) => {
-    // 셀 묶음(모듈마다 하나)의 가운데로 잡는다 — 셀은 모듈 안에서 좌우 대칭이라 가운데가 정확하다
+  /* 미리 고른 단면 네 곳 — 자리와 카메라를 모델(셀 묶음) 좌표에서 계산한다.
+     아무 데나 자르면 부품 경계나 빈 틈이 잘려 이상해 보여서, 뜻이 있는 자리만 고른다 */
+  type Sec = { axis: CutAxis; at: number; target: THREE.Vector3; dir: THREE.Vector3; dist: number | "fit" };
+  let secGeo: { frontZ: number; colX: number; cellX: number } | null = null;
+  const geo = () => {
+    if (secGeo) return secGeo;
     const cs = nodes.filter((n) => /^cell_\d\d$/.test(n.obj.name)).map((n) => n.box.getCenter(new THREE.Vector3()));
-    const [a, b] = cutRange(axis);
-    if (!cs.length) return 0.5;
-    if (axis === "z") return (Math.max(...cs.map((c) => c.z)) - a) / (b - a);
-    // 폭 방향: 왼쪽에서 두 번째 모듈 열. 열 가운데는 셀 사이(폼)라 셀 반 칸(5.6 mm) 옮겨 셀 한 장의 가운데를 자른다
     const cols: number[][] = [];
     for (const x of cs.map((c) => c.x).sort((p, q) => p - q)) {
       const col = cols.find((g) => Math.abs(g[0] - x) < 0.02);
@@ -431,9 +420,28 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
       else cols.push([x]);
     }
     const mid = cols.map((g) => g.reduce((p, q) => p + q, 0) / g.length);
-    return ((mid[1] ?? mid[0]) - 0.0056 - a) / (b - a);
+    const colX = mid[1] ?? mid[0] ?? 0;
+    // 앞줄 모듈의 셀 가운데(길이 방향) · 왼쪽 두 번째 열에서 셀 한 장의 가운데(열 가운데는 셀 사이 폼이라 반 칸 5.6 mm 옮김)
+    secGeo = { frontZ: cs.length ? Math.max(...cs.map((c) => c.z)) : 0, colX, cellX: colX - 0.0056 };
+    return secGeo;
   };
-
+  const SEC_OF = (id: SectionId): Sec => {
+    const g = geo();
+    const pc = packBox.getCenter(new THREE.Vector3());
+    switch (id) {
+      case "stack":
+        return { axis: "z", at: g.frontZ, target: new THREE.Vector3(pc.x, 0.1, g.frontZ), dir: new THREE.Vector3(0.24, 0.36, 1), dist: "fit" };
+      case "cell":
+        return { axis: "x", at: g.cellX, target: new THREE.Vector3(g.cellX, 0.1, pc.z), dir: new THREE.Vector3(1, 0.36, 0.24), dist: "fit" };
+      case "tab":
+        // 셀 끝(카메라 쪽): 탭 → 셀 연결 기판 → 버스바 · 용접
+        return { axis: "x", at: g.cellX, target: new THREE.Vector3(g.cellX, 0.078, g.frontZ + 0.21), dir: new THREE.Vector3(1, 0.3, 0.3), dist: 0.46 };
+      case "heat":
+        // 모듈 바닥: 셀 → 갭필러 → 냉각판 → 트레이 바닥
+        return { axis: "z", at: g.frontZ, target: new THREE.Vector3(g.colX, 0.03, g.frontZ), dir: new THREE.Vector3(0.2, 0.24, 1), dist: 0.5 };
+    }
+  };
+  let secNow: Sec | null = null;
   /* 상태 */
   let ex = 0,
     exTarget = 0;
@@ -507,18 +515,17 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
 
   const focus = (p: PartId | null | "near-module" | "cut", keepDir = false) => {
     if (p === "cut") {
-      // 잘린 면을 비스듬히 마주 본다
-      const c = packBox.getCenter(new THREE.Vector3());
-      if (cutAxisNow === "z") c.z = -plane.constant / plane.normal.z;
-      else c.x = -plane.constant / plane.normal.x;
-      c.y = 0.1;
-      const dir = (cutAxisNow === "z" ? new THREE.Vector3(0.24, 0.36, 1) : new THREE.Vector3(1, 0.36, 0.24)).normalize();
-      // 잘린 면 전체가 화면 폭에 들어오게 물러난다
-      const span = cutAxisNow === "z" ? sizeV.x : sizeV.z;
-      const hh = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-      const d = Math.min(controls.maxDistance, Math.max(1.2, ((span / 2) * 1.12) / Math.tan(hh) + 0.4));
-      camGoal.target.copy(c);
-      camGoal.pos.copy(c).add(dir.multiplyScalar(d));
+      // 잘린 면을 비스듬히 마주 본다. "fit"이면 잘린 면 전체가 화면 폭에 들어오게 물러난다
+      if (!secNow) return;
+      const sc = secNow;
+      let d = sc.dist;
+      if (d === "fit") {
+        const span = sc.axis === "z" ? sizeV.x : sizeV.z;
+        const hh = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+        d = Math.min(controls.maxDistance, Math.max(1.2, ((span / 2) * 1.12) / Math.tan(hh) + 0.4));
+      } else if (camera.aspect < 1) d *= 1.5; // 세로 화면은 폭이 좁아 조금 물러난다
+      camGoal.target.copy(sc.target);
+      camGoal.pos.copy(sc.target).add(sc.dir.clone().normalize().multiplyScalar(d));
     } else if (p === "near-module") {
       // 정면 쪽 모듈 하나에 다가가 셀 탭 용접 줄이 보이게
       const dir = HOME.pos.clone().sub(HOME.target).normalize();
@@ -747,38 +754,32 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
       }
       applyLook();
     },
-    cut(c) {
+    section(id) {
       const was = cutOn;
-      cutOn = !!c;
-      if (c) {
+      cutOn = !!id;
+      secNow = id ? SEC_OF(id) : null;
+      if (secNow) {
         buildCaps();
-        const before = -plane.constant;
-        const same = was && cutAxisNow === c.axis;
-        cutAxisNow = c.axis;
-        setPlane(c.axis, c.t);
-        if (same) {
-          // 위치만 바뀌면 카메라도 같은 만큼 따라가 잘린 면을 계속 정면에 둔다
-          const dv = new THREE.Vector3(c.axis === "x" ? 1 : 0, 0, c.axis === "z" ? 1 : 0).multiplyScalar(-plane.constant - before);
-          camera.position.add(dv);
-          controls.target.add(dv);
-          if (camGoal.on) {
-            camGoal.pos.add(dv);
-            camGoal.target.add(dv);
-          }
-        }
+        plane.normal.set(secNow.axis === "x" ? -1 : 0, 0, secNow.axis === "z" ? -1 : 0); // 카메라 쪽(+x · +z)을 걷어 낸다
+        plane.constant = secNow.at;
       }
+      // 가까운 단면(탭 · 열 통로)은 평소보다 더 다가가야 보인다
+      controls.minDistance = cutOn ? 0.25 : 0.9;
       if (was !== cutOn) {
         // 자르는 면을 붙이고 떼면 재질을 다시 만든다(한 번만)
         for (const n of nodes)
           for (const m of n.mats) {
             m.clippingPlanes = cutOn ? [plane] : null;
             m.clipShadows = true;
+            // Blender에서 온 재질은 양면이라 잘린 부품의 안쪽이 원래 재질로 칠해져 단면 색과 겹친다 — 자르는 동안은 앞면만
+            if (m.userData.side === undefined) m.userData.side = m.side;
+            m.side = cutOn ? THREE.FrontSide : m.userData.side;
             m.needsUpdate = true;
           }
       }
       applyLook();
+      if (secNow) focus("cut");
     },
-    cutDefault,
     xray(x) {
       xr = x;
       applyLook();
