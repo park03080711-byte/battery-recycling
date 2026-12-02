@@ -10,12 +10,14 @@ render_all.py와 같은 scene.py 모델을 쓰므로 그림 해부도와 같은 
     cell_<열><행>            그 모듈의 파우치 셀 24장   (+ _fine 탭 · 실링 날개 · 셀 사이 폼)
     link                    모듈 사이 버스바 · 단자 커버
 - 각 묶음의 extras에 { part, slot } 을 남긴다.
+- 볼트(_bolt, 트레이 볼트 빼고) · 용접(_weld)은 합치지 않고 묶음 아래에 하나씩 둔다 — 웹의 해체 순서에서 하나씩 풀고 끊는다.
+  같은 자리에 겹친 조각을 하나로 센 체결부 수를 fast= 파일(JSON)로 남긴다.
 - 절차적 질감(브러시드 범프 등)은 glTF로 옮겨지지 않아 기본 색 · 금속성 · 거칠기만 남는다.
 
 실행 (textures.py를 먼저 돌려 tex/ 를 만든 폴더에서):
     pip install bpy==5.3.0 pillow
     python textures.py
-    python export_glb.py out=pack.glb draco=0
+    python export_glb.py out=pack.glb draco=0 fast=../../data/anatomy-fasteners.json
     npx @gltf-transform/cli meshopt pack.glb ../../public/anatomy/pack.glb   # optimize는 부품을 합쳐 이름이 사라져 쓰지 않음
 (이 bpy 휠에는 Draco가 없어 압축은 gltf-transform의 meshopt로 한다)
 """
@@ -90,10 +92,46 @@ for o in bms:
 for o in lid:
     put(o, "lid_bolt" if mat_name(o).startswith("zinc") else "lid", "lid")
 
+
+def is_fast(key):
+    """해체 순서에서 하나씩 풀고 끊는 체결부 — 합치지 않는다(트레이 볼트는 차체 고정이라 뺀다)"""
+    return (key.endswith("_bolt") and key != "tray_bolt") or key.endswith("_weld")
+
+
+def clusters(objs, tol=0.003):
+    """같은 자리(위에서 본 x, y)에 겹친 조각(볼트 머리 · 와셔 · 축)을 체결부 하나로 센다"""
+    pts = []
+    for o in objs:
+        p = (o.location.x, o.location.y)
+        if not any(abs(p[0] - q[0]) < tol and abs(p[1] - q[1]) < tol for q in pts):
+            pts.append(p)
+    return len(pts)
+
+
+FAST = {"lid": 0, "bms": 0, "module": 0, "weld": 0}
+for key, v in keys.items():
+    if is_fast(key):
+        FAST["weld" if key.endswith("_weld") else v["part"]] += clusters(v["objs"])
+
 # 메시 합치기 — 같은 메시를 나눠 쓰는 것(캐시)은 먼저 따로 떼어 낸다
+# 체결부는 합치지 않고 빈 묶음 아래에 그대로 둔다: 같은 메시를 나눠 쓰므로 웹에서 한 번에 그릴 수 있다(인스턴싱)
 bpy.ops.object.select_all(action="DESELECT")
 for key, v in keys.items():
     objs = v["objs"]
+    if is_fast(key):
+        e = bpy.data.objects.new(key, None)
+        bpy.context.scene.collection.objects.link(e)
+        e["part"] = v["part"]
+        if v["slot"]:
+            e["slot"] = v["slot"]
+        for o in objs:
+            mw = o.matrix_world.copy()
+            o.parent = e
+            o.matrix_world = mw
+            o.name = key + "_p"
+            for k in list(o.keys()):
+                del o[k]  # 조각마다 붙은 표시는 지운다(묶음에만 남긴다) — 파일이 가벼워진다
+        continue
     for o in objs:
         if o.data.users > 1:
             o.data = o.data.copy()
@@ -113,12 +151,20 @@ for o in bpy.data.objects:
     if o.type == "CURVE":
         o["part"] = "cool" if o.name.startswith("coolant") else "bms"
 
-left = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in keys]
+left = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in keys and not (o.parent and o.parent.name in keys)]
 for o in left:
     bpy.data.objects.remove(o)
 
 counts = {k: len(v["objs"]) for k, v in keys.items()}
 print("[G] groups", len(keys), "objects", sum(counts.values()))
+print("[G] fasteners", FAST)
+fp = args.get("fast")
+if fp:
+    import json
+
+    with open(fp, "w") as f:
+        json.dump({"note": "export_glb.py가 모델에서 센 체결부 수 — 같은 자리에 겹친 머리 · 와셔 · 축은 하나로 셌다", **FAST}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
 bpy.ops.export_scene.gltf(
     filepath=os.path.abspath(OUT),

@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "배터리팩 해부도",
-  description: "파우치형 셀 배터리팩을 3D로 돌려 보고 덮개 · BMS · 모듈 · 셀까지 층층이 분해해 보는 인터랙티브 해부도.",
+  description: "파우치형 셀 배터리팩을 3D로 돌려 보고 덮개 · BMS · 모듈 · 셀까지 층층이 분해하고, 볼트 · 용접을 하나씩 풀며 해체 시간을 쌓아 보는 인터랙티브 해부도.",
 };
 
 export default function AnatomyPage() {
@@ -26,7 +26,7 @@ export default function AnatomyPage() {
           <Pack3D />
           <p className="anat-note-foot">
             3D 모델과 그림은 이 사이트에서 Blender로 직접 모델링한 같은 예시 팩(파우치형 NCM, 96직렬 2병렬, 모듈 8개 자리 중 7개)으로, 특정 제조사 제품이
-            아닙니다. 3D는 웹에서 가볍게 돌도록 질감 일부를 단순화했고, 분해할 때 띄우는 높이는 보기 쉽게 정한 값입니다. 치수는 이 모델의 크기입니다.
+            아닙니다. 3D는 웹에서 가볍게 돌도록 질감 일부를 단순화했고, 분해할 때 띄우는 높이는 보기 쉽게 정한 값입니다. 치수는 이 모델의 크기입니다. 해체 순서의 시간은 이 모델에서 센 볼트 · 용접 수에 논문의 단위 작업 시간을 곱한 값이라 실제 작업 시간과 다를 수 있습니다.
           </p>
         </div>
       </section>
