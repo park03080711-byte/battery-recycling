@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Anatomy from "@/components/anatomy/Anatomy";
+import Pack3D from "@/components/anatomy/Pack3D";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "배터리팩 해부도",
-  description: "파우치형 셀 배터리팩을 셀 · 모듈 · BMS · 트레이와 냉각판으로 나눠 들여다보는 인터랙티브 해부도.",
+  description: "파우치형 셀 배터리팩을 3D로 돌려 보고 덮개 · BMS · 모듈 · 셀까지 층층이 분해해 보는 인터랙티브 해부도.",
 };
 
 export default function AnatomyPage() {
@@ -23,10 +23,10 @@ export default function AnatomyPage() {
               됩니다.
             </p>
           </header>
-          <Anatomy />
+          <Pack3D />
           <p className="anat-note-foot">
-            이미지는 이 사이트에서 Blender로 직접 모델링·렌더링한 예시 팩(파우치형 NCM, 96직렬 2병렬, 모듈 8개 자리)으로, 특정 제조사 제품이 아닙니다. 셀
-            분해도의 층 두께와 간격은 이해를 돕기 위해 과장했습니다.
+            3D 모델과 그림은 이 사이트에서 Blender로 직접 모델링한 같은 예시 팩(파우치형 NCM, 96직렬 2병렬, 모듈 8개 자리 중 7개)으로, 특정 제조사 제품이
+            아닙니다. 3D는 웹에서 가볍게 돌도록 질감 일부를 단순화했고, 분해할 때 띄우는 높이는 보기 쉽게 정한 값입니다. 치수는 이 모델의 크기입니다.
           </p>
         </div>
       </section>
