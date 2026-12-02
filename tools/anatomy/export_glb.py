@@ -7,7 +7,7 @@ render_all.py와 같은 scene.py 모델을 쓰므로 그림 해부도와 같은 
     cool                    냉각판 · 방열 패드
     tray · tray_bolt        트레이(케이스) · 볼트 자리
     mod_<열><행>             모듈 하우징 · 버스바 · CMU   (+ _bolt 체결부, _weld 레이저 용접)
-    cell_<열><행>            그 모듈의 파우치 셀 24장
+    cell_<열><행>            그 모듈의 파우치 셀 24장   (+ _fine 탭 · 실링 날개 · 셀 사이 폼)
     link                    모듈 사이 버스바 · 단자 커버
 - 각 묶음의 extras에 { part, slot } 을 남긴다.
 - 절차적 질감(브러시드 범프 등)은 glTF로 옮겨지지 않아 기본 색 · 금속성 · 거칠기만 남는다.
@@ -76,7 +76,9 @@ for o in mods:
     s = slot_of(o)
     g = o.get("grp")
     if g == "cell" and s:
-        put(o, f"cell_{s}", "cell", s)
+        # 탭 · 실링 날개 · 셀 사이 폼은 1~2 mm라 멀리서 보면 화면 노이즈가 된다 — 따로 묶어 가까이서만 보인다
+        fine = mat_name(o).split(".")[0] in ("pouch_edge", "al_tab", "nickel", "foam")
+        put(o, f"cell_{s}_fine" if fine else f"cell_{s}", "cell", s)
     elif s and abs(o.location.y - S.MOD_Y[int(s[1])]) < 0.24:
         m = mat_name(o)
         suf = "_bolt" if m.startswith("zinc") else "_weld" if m.startswith("weld") else ""

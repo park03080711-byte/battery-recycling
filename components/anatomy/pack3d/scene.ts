@@ -46,6 +46,12 @@ const ease = (a: number, b: number, t: number) => {
   return k * k * (3 - 2 * k);
 };
 
+/* 거의 겹쳐 붙은 얇은 면(방열 패드 · 라벨 · 기판 · 용접 자국)은 살짝 앞으로 그려 깜빡임을 없앤다 */
+const THIN = /^(gap_filler|weld|hv_label|id_plate|pcb_cmu|pcb_bms)/;
+/* 1~3 mm 부품(용접 자국 · 셀 탭 · 셀 사이 폼)은 멀리서 화면 노이즈가 되므로 이 거리 안에서만 보인다 */
+const FINE_D = 1.8;
+const isFine = (name: string) => name.endsWith("_weld") || name.endsWith("_fine");
+
 const HOME = { pos: new THREE.Vector3(2.15, 2.05, 2.4), target: new THREE.Vector3(0.07, 0.02, -0.02) };
 const ACCENT = new THREE.Color(0x4f8cff);
 
@@ -65,7 +71,8 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
   scene.environment = env;
   scene.environmentIntensity = 0.85;
 
-  const camera = new THREE.PerspectiveCamera(24, 16 / 9, 0.05, 40);
+  // 가까운 면을 너무 가까이 잡으면 앞뒤 판정 정밀도가 떨어져 얇은 면이 깜빡인다 — 가장 가까이 가도 0.9 m라 0.15 m로 둔다
+  const camera = new THREE.PerspectiveCamera(24, 16 / 9, 0.15, 20);
   camera.position.copy(HOME.pos);
   const controls = new OrbitControls(camera, canvas);
   controls.target.copy(HOME.target);
@@ -131,6 +138,13 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
       // 고르기 · 비침 표시를 부품마다 따로 하려고 재질을 복제
       const arr = (Array.isArray(m.material) ? m.material : [m.material]).map((x) => {
         const c = (x as THREE.MeshStandardMaterial).clone();
+        if (THIN.test(c.name)) {
+          c.polygonOffset = true;
+          c.polygonOffsetFactor = -1;
+          c.polygonOffsetUnits = -2;
+        }
+        // 브러시드 알루미늄의 이방성 반사는 메시에 접선(tangent)이 없어 얇은 띠에서 흑백 반점이 난다 — 끈다
+        if ((c as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) (c as THREE.MeshPhysicalMaterial).anisotropy = 0;
         c.userData.op = c.opacity;
         c.userData.tr = c.transparent;
         ownMats.push(c);
@@ -141,6 +155,16 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
     });
     nodes.push({ obj, part, group, base: obj.position.clone(), mats, box: new THREE.Box3().setFromObject(obj) });
   });
+
+  const fineNodes = nodes.filter((n) => isFine(n.obj.name));
+  let fineOn: boolean | null = null;
+  const updateFine = () => {
+    const on = camera.position.distanceTo(controls.target) < FINE_D;
+    if (on === fineOn) return;
+    fineOn = on;
+    fineNodes.forEach((n) => (n.obj.visible = on));
+    needs = true;
+  };
 
   const packBox = new THREE.Box3();
   nodes.forEach((n) => packBox.union(n.box));
@@ -342,6 +366,7 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
       moving = true;
     }
     if (needs || moving) {
+      updateFine();
       renderer.render(scene, camera);
       needs = false;
       changeCbs.forEach((f) => f());
