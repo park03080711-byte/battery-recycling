@@ -179,6 +179,7 @@ export default function Header({ refTotal }: { refTotal: number }) {
           <HoverLink href="/lab/ess-monitoring"><em>01</em>ESS 상태진단 실험</HoverLink>
           <HoverLink href="/lab/virtual-esp32"><em>02</em>가상 ESP32 실험대</HoverLink>
           <HoverLink href="/lab/control-room"><em>03</em>관제실</HoverLink>
+          <HoverLink href="/lab/remaining-life"><em>04</em>잔존수명 진단실</HoverLink>
           <h3>자료</h3>
           <HoverLink href="/references"><em>—</em>참고문헌 {refTotal}편</HoverLink>
         </nav>
