@@ -519,8 +519,89 @@
 .p3-switch { margin: 10px 0 0; }
 .p3-fail { margin: 0 0 12px; font-size: 14px; color: var(--anat-muted); }
 
+/* ── 보기 방식 · 해체 순서 · 접합 보기 ──
+   볼트 = 청록 육각, 용접 = 분홍 지그재그 (고전압 주황 · 강조 노랑과 겹치지 않게, 모양도 다르게) */
+.anat-page { --p3-bolt: #2fc4ff; --p3-weld: #ff5fa2; }
+.p3-modes { display: inline-flex; flex: none; padding: 3px; border: 1px solid var(--anat-line); border-radius: 999px; background: rgba(255, 255, 255, 0.03); }
+.p3-modes button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--anat-muted); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+.p3-modes button:hover { color: var(--anat-ink); }
+.p3-modes button[aria-pressed="true"] { background: var(--anat-ink); color: #0d1420; }
+.p3-modes button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.p3-modes.is-sub { margin-top: 18px; }
+.p3-modes.is-sub button { font-variant-numeric: tabular-nums; }
+
+.p3-rail { display: flex; flex: 1 1 360px; min-width: 0; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.p3-rail li { position: relative; flex: 1 1 0; min-width: 0; }
+.p3-rail li + li::before { content: ""; position: absolute; left: calc(-50% + 15px); right: calc(50% + 15px); top: 14px; height: 2px; background: var(--anat-line); }
+.p3-rail li.done::before, .p3-rail li.on::before { background: var(--anat-hi); }
+.p3-rail button { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--anat-muted); cursor: pointer; }
+.p3-rail i { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--anat-line); border-radius: 50%; font-family: var(--font-annot); font-size: 12px; font-weight: 800; font-style: normal; background: var(--anat-bg); transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease; }
+.p3-rail span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.p3-rail .done i { border-color: var(--anat-hi); color: var(--anat-hi); }
+.p3-rail .on i { border-color: var(--anat-hi); background: var(--anat-hi); color: #0d1420; }
+.p3-rail .on span { color: var(--anat-ink); }
+.p3-rail button:hover span { color: var(--anat-ink); }
+.p3-rail button:focus-visible i { outline: 2px solid #fff; outline-offset: 2px; }
+
+.p3i { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.p3i-bolt { color: var(--p3-bolt); }
+.p3i-weld { color: var(--p3-weld); stroke-width: 2; }
+
+.p3t .anat-en { margin-top: 0; }
+.p3t h2 { font-variant-numeric: tabular-nums; }
+.p3t .anat-lead a { color: var(--anat-ink); text-decoration: underline; text-underline-offset: 3px; }
+.p3-who { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--anat-line); border-radius: 6px; font-size: 13px; line-height: 1.6; color: #c9d2de; }
+.p3-who .p3i { margin-top: 2px; color: var(--anat-ink); }
+.p3-who b { flex: none; color: var(--anat-ink); }
+
+.p3t-time { margin-top: 18px; padding: 14px 0 0; border-top: 1px solid var(--anat-line); }
+.p3t-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 0; font-size: 13px; color: var(--anat-muted); }
+.p3t-row b { font-size: 14px; color: var(--anat-ink); font-variant-numeric: tabular-nums; text-align: right; }
+.p3t-row b.is-none { font-weight: 600; color: var(--anat-muted); }
+.p3t-row.is-sum b { font-size: var(--fs-xl); letter-spacing: -0.02em; color: var(--anat-hi); }
+.p3t-bar { display: flex; gap: 2px; height: 12px; margin-top: 10px; }
+.p3t-bar .seg { --c: var(--p3-bolt); position: relative; min-width: 4px; flex-basis: 0; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, 0.08); }
+.p3t-bar .seg.is-weld { --c: var(--p3-weld); }
+.p3t-bar .seg::after { content: ""; position: absolute; inset: 0; background: var(--c); transform: scaleX(var(--f, 0)); transform-origin: left; }
+.p3t-bar .seg.is-now { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
+.p3t-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 0; font-size: 12px; color: var(--anat-muted); font-variant-numeric: tabular-nums; }
+.p3t-skip { margin: 10px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--anat-muted); }
+.p3t-sum { margin-top: 16px; padding: 12px 14px; border-left: 3px solid var(--p3-weld); border-radius: 0 6px 6px 0; background: rgba(255, 95, 162, 0.08); font-size: 13.5px; line-height: 1.7; color: #dbe2ec; }
+.p3t-sum b { color: var(--anat-ink); }
+.p3t-sum a { display: inline-block; margin-top: 6px; font-weight: 700; color: var(--anat-ink); text-decoration: underline; text-underline-offset: 3px; }
+.p3t-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 16px 0 0; }
+.p3t .mk { --mk-ink: #c9d2de; font-size: 11.5px; }
+.p3t .mk-sim { --mk: #b49cff; }
+.p3t .mk-paper { --mk: #8fa6ff; }
+.p3t .mk-recalc { --mk: #7cc0ef; }
+.anat-page .rc-cite a { border-color: rgba(143, 166, 255, 0.45); background: rgba(143, 166, 255, 0.12); color: #c3d0ff; }
+.anat-page .rc-cite a:hover { background: rgba(143, 166, 255, 0.25); border-color: #c3d0ff; }
+.p3t .anat-pager button:disabled { opacity: 0.35; cursor: default; }
+.p3t .anat-pager button:disabled:hover { color: var(--anat-muted); }
+
+.p3t-joints { margin: 18px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--anat-line); }
+.p3t-joints li { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--anat-line); }
+.p3t-joints .p3i { width: 22px; height: 22px; margin-top: 1px; }
+.p3t-joints b { display: block; font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
+.p3t-joints span { display: block; margin-top: 2px; font-size: 13px; color: #c9d2de; font-variant-numeric: tabular-nums; }
+.p3t-joints small { display: block; margin-top: 4px; font-size: 12.5px; color: var(--anat-muted); }
+
+.p3t-refs { margin: 20px 0 0; padding: 12px 0 0; list-style: none; border-top: 1px dashed var(--anat-line); font-size: 11.5px; line-height: 1.6; color: var(--anat-muted); }
+.p3t-refs li { display: flex; gap: 8px; scroll-margin-top: 96px; }
+.p3t-refs li + li { margin-top: 6px; }
+.p3t-refs i { flex: none; min-width: 26px; font-style: normal; font-weight: 700; color: #c3d0ff; }
+.p3t-refs em { font-style: normal; }
+.p3t-refs a { color: var(--anat-ink); }
+.p3t-refs li:target { color: var(--anat-ink); }
+
 @media (max-width: 700px) {
   .p3-stage { aspect-ratio: 4 / 3.4; }
+  .p3-bar { gap: 12px 16px; }
+  .p3-modes { width: 100%; }
+  .p3-modes button { flex: 1 1 0; padding: 0 8px; }
+  .p3-rail span { font-size: 11px; }
+  .p3-rail i { width: 26px; height: 26px; font-size: 11px; }
+  .p3-rail li + li::before { top: 12px; left: calc(-50% + 13px); right: calc(50% + 13px); }
   .p3-tb { left: 8px; top: auto; bottom: 8px; font-size: 11px; }
   .p3-tb > div:nth-child(2) { display: none; }
   .p3-hint { display: none; }
@@ -528,6 +609,6 @@
   .p3-mark { margin: -13px 0 0 -13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .p3-poster, .p3-canvas, .p3-mark, .p3-mark b, .p3-dims { transition: none; }
+  .p3-poster, .p3-canvas, .p3-mark, .p3-mark b, .p3-dims, .p3-modes button, .p3-rail i { transition: none; }
   .p3-loading i { animation: none; }
 }

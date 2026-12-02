@@ -6,16 +6,34 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { FAST_DUR } from "./tour";
 
 export type PartId = "lid" | "bms" | "module" | "cell" | "case";
 export const PART_IDS: PartId[] = ["cell", "module", "bms", "case", "lid"];
 
 export type Mark = { id: string; x: number; y: number; hidden: boolean };
+/** 체결부 묶음: 덮개 볼트 · BMS 볼트 · 모듈 볼트 · 셀 탭 용접 */
+export type FastKind = "lid" | "bms" | "module" | "weld";
+/** 0 그대로 · 1 강조 · 2 풀림(볼트) / 끊김(용접) */
+export type FastState = Record<FastKind, 0 | 1 | 2>;
+/** 접합 보기: 나머지를 비추고 볼트 · 용접만 드러낸다 */
+export type Xray = null | "bolt" | "weld" | "all";
+export type Aim = PartId | "home" | "near-module";
 export type PackHandle = {
   setExplode: (t: number) => void;
   select: (p: PartId | null) => void;
   hover: (p: PartId | null) => void;
   home: () => void;
+  /** 체결부 상태. play로 고른 묶음만 하나씩 풀리는 움직임을 보이고, 나머지는 바로 그 상태가 된다 */
+  setFast: (s: FastState, play: FastKind | null) => void;
+  xray: (x: Xray) => void;
+  /** 고르지 않고 카메라만 옮긴다 */
+  aim: (a: Aim) => void;
+  /** 눌러 고르기 · 마우스 올림 강조를 켜고 끈다 */
+  interactive: (on: boolean) => void;
+  fastCount: () => Record<FastKind, number>;
+  /** 묶음이 얼마나 풀렸나(0~1) — 화면 숫자 · 다음 동작을 실제 움직임에 맞춘다 */
+  progress: (k: FastKind) => number;
   marks: () => Mark[];
   onChange: (cb: () => void) => void;
   onPick: (cb: (p: PartId | null) => void) => void;
@@ -52,11 +70,33 @@ const THIN = /^(gap_filler|weld|hv_label|id_plate|pcb_cmu|pcb_bms)/;
 const FINE_D = 1.8;
 const isFine = (name: string) => name.endsWith("_weld") || name.endsWith("_fine");
 
-const HOME = { pos: new THREE.Vector3(2.15, 2.05, 2.4), target: new THREE.Vector3(0.07, 0.02, -0.02) };
+const HOME = {
+  pos: new THREE.Vector3(2.15, 2.05, 2.4),
+  target: new THREE.Vector3(0.07, 0.02, -0.02),
+};
 const ACCENT = new THREE.Color(0x4f8cff);
+const BLACK = new THREE.Color(0);
+
+/* 체결부: GLB에서 볼트 · 용접은 합치지 않은 묶음(lid_bolt · bms_bolt · mod_XX_bolt · mod_XX_weld)으로 온다.
+   같은 모양끼리 인스턴스 하나로 모아 그리고(그리기 횟수를 늘리지 않음), 체결부 하나 = 같은 자리에 겹친 조각(머리 · 와셔 · 축)으로 센다 */
+const FAST_GROUP = /^(lid|bms|mod_\d\d)_(bolt|weld)$/;
+const FAST_KINDS: FastKind[] = ["lid", "bms", "module", "weld"];
+const BOLT_C = new THREE.Color(0x2fc4ff);
+const WELD_C = new THREE.Color(0xff4f9a);
+const WELD_HOT = new THREE.Color(5, 2.6, 0.9);
+const WELD_CUT = new THREE.Color(0.1, 0.1, 0.11);
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (v: number) => {
+  const k = clamp01(v);
+  return k * k * (3 - 2 * k);
+};
 
 export async function createPack(canvas: HTMLCanvasElement, url: string, opts: { reduced?: boolean } = {}): Promise<PackHandle> {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+  });
   const small = Math.min(canvas.clientWidth, canvas.clientHeight) < 520;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -89,7 +129,14 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
   key.position.set(-1.6, 3.2, 1.4);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
-  Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.2, bottom: -1.2, near: 0.5, far: 8 });
+  Object.assign(key.shadow.camera, {
+    left: -1.4,
+    right: 1.4,
+    top: 1.2,
+    bottom: -1.2,
+    near: 0.5,
+    far: 8,
+  });
   key.shadow.bias = -0.0003;
   key.shadow.normalBias = 0.01;
   scene.add(key);
@@ -107,7 +154,14 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
   g.fillStyle = grd;
   g.fillRect(0, 0, 256, 256);
   const blobTex = new THREE.CanvasTexture(cv);
-  const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.0), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+  const blob = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 2.0),
+    new THREE.MeshBasicMaterial({
+      map: blobTex,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
   blob.rotation.x = -Math.PI / 2;
   blob.position.y = -0.001;
   scene.add(blob);
@@ -123,7 +177,78 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
   const root = gltf.scene;
   scene.add(root);
 
-  type Node = { obj: THREE.Object3D; part: PartId; group: string; base: THREE.Vector3; mats: THREE.MeshStandardMaterial[]; box: THREE.Box3 };
+  /* 체결부 → 인스턴스 */
+  root.updateMatrixWorld(true);
+  type Ref = { mesh: THREE.InstancedMesh; i: number; base: THREE.Matrix4 };
+  type Fast = { pos: THREE.Vector3; refs: Ref[] };
+  const fasts: Record<FastKind, Fast[]> = {
+    lid: [],
+    bms: [],
+    module: [],
+    weld: [],
+  };
+  const holders: Record<FastKind, THREE.Object3D> = {
+    lid: Object.assign(new THREE.Object3D(), { name: "lid_fast" }),
+    bms: Object.assign(new THREE.Object3D(), { name: "bms_fast" }),
+    module: Object.assign(new THREE.Object3D(), { name: "mod_fast_bolt" }),
+    weld: Object.assign(new THREE.Object3D(), { name: "mod_fast_weld" }),
+  };
+  {
+    const buckets = new Map<
+      string,
+      {
+        kind: FastKind;
+        geo: THREE.BufferGeometry;
+        mat: THREE.Material;
+        ms: THREE.Matrix4[];
+      }
+    >();
+    root.children
+      .filter((o) => FAST_GROUP.test(o.name))
+      .forEach((grp) => {
+        const kind: FastKind = grp.name.endsWith("_weld") ? "weld" : (partOf(grp.name) as FastKind);
+        grp.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+          const k = `${kind}|${m.geometry.uuid}|${mat.uuid}`;
+          if (!buckets.has(k)) buckets.set(k, { kind, geo: m.geometry, mat, ms: [] });
+          buckets.get(k)!.ms.push(m.matrixWorld.clone());
+        });
+        root.remove(grp);
+      });
+    for (const b of buckets.values()) {
+      const im = new THREE.InstancedMesh(b.geo, b.mat, b.ms.length);
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      b.ms.forEach((m, i) => {
+        im.setMatrixAt(i, m);
+        if (b.kind === "weld") im.setColorAt(i, new THREE.Color(1, 1, 1));
+        const p = new THREE.Vector3().setFromMatrixPosition(m);
+        let f = fasts[b.kind].find((q) => Math.abs(q.pos.x - p.x) < 0.003 && Math.abs(q.pos.z - p.z) < 0.003);
+        if (!f) fasts[b.kind].push((f = { pos: p, refs: [] }));
+        f.refs.push({ mesh: im, i, base: m.clone() });
+      });
+      im.computeBoundingBox();
+      im.computeBoundingSphere();
+      holders[b.kind].add(im);
+    }
+    // 풀리는 순서: 덮개는 둘레를 한 바퀴, 나머지는 줄을 따라
+    const c = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
+    fasts.lid.sort((a, b) => Math.atan2(a.pos.z - c.z, a.pos.x - c.x) - Math.atan2(b.pos.z - c.z, b.pos.x - c.x));
+    for (const k of ["bms", "module", "weld"] as const) fasts[k].sort((a, b) => Math.round(a.pos.z * 25) - Math.round(b.pos.z * 25) || a.pos.x - b.pos.x);
+    FAST_KINDS.forEach((k) => fasts[k].length && root.add(holders[k]));
+  }
+  const fastOf = (o: THREE.Object3D) => FAST_KINDS.find((k) => holders[k] === o);
+
+  type Node = {
+    obj: THREE.Object3D;
+    part: PartId;
+    group: string;
+    base: THREE.Vector3;
+    mats: THREE.MeshStandardMaterial[];
+    box: THREE.Box3;
+    fast?: FastKind;
+  };
   const nodes: Node[] = [];
   const ownMats: THREE.Material[] = [];
   root.children.slice().forEach((obj) => {
@@ -153,17 +278,79 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
       });
       m.material = Array.isArray(m.material) ? arr : arr[0];
     });
-    nodes.push({ obj, part, group, base: obj.position.clone(), mats, box: new THREE.Box3().setFromObject(obj) });
+    nodes.push({
+      obj,
+      part,
+      group,
+      base: obj.position.clone(),
+      mats,
+      box: new THREE.Box3().setFromObject(obj),
+      fast: fastOf(obj),
+    });
   });
 
-  const fineNodes = nodes.filter((n) => isFine(n.obj.name));
-  let fineOn: boolean | null = null;
-  const updateFine = () => {
-    const on = camera.position.distanceTo(controls.target) < FINE_D;
-    if (on === fineOn) return;
-    fineOn = on;
-    fineNodes.forEach((n) => (n.obj.visible = on));
+  /* 체결부 상태 · 접합 보기 */
+  const fstate: FastState = { lid: 0, bms: 0, module: 0, weld: 0 };
+  const prog: Record<FastKind, number> = { lid: 0, bms: 0, module: 0, weld: 0 };
+  const playing = new Set<FastKind>();
+  let xr: Xray = null;
+  let canPick = true;
+  const xrayHas = (k: FastKind) => xr === "all" || (xr === "weld") === (k === "weld");
+
+  const _m = new THREE.Matrix4(),
+    _t = new THREE.Matrix4(),
+    _r = new THREE.Matrix4(),
+    _s = new THREE.Matrix4(),
+    _c = new THREE.Color();
+  /** 묶음 k를 진행도 prog[k]에 맞춰 놓는다 — 하나씩 차례로(겹쳐서) 풀린다 */
+  const poseFast = (k: FastKind) => {
+    const list = fasts[k],
+      W = 0.3,
+      N = list.length,
+      t = prog[k];
+    list.forEach((f, i) => {
+      const s = N > 1 ? (i / (N - 1)) * (1 - W) : 0;
+      const q = clamp01((t - s) / W);
+      for (const r of f.refs) {
+        if (k === "weld") {
+          // 용접: 달아올랐다가(끊는 순간) 검게 남는다
+          if (q < 0.4) _c.set(1, 1, 1).lerp(WELD_HOT, smooth(q / 0.4));
+          else _c.copy(WELD_HOT).lerp(WELD_CUT, smooth((q - 0.4) / 0.6));
+          r.mesh.setColorAt(r.i, _c);
+          continue;
+        }
+        // 볼트: 돌면서 올라오고 사라진다
+        const lift = (1 - (1 - q) * (1 - q)) * 0.06;
+        const sc = Math.max(1e-4, 1 - smooth((q - 0.55) / 0.45));
+        _m.copy(_t.makeTranslation(0, lift, 0))
+          .multiply(r.base)
+          .multiply(_r.makeRotationY(q * Math.PI * 3))
+          .multiply(_s.makeScale(sc, sc, sc));
+        r.mesh.setMatrixAt(r.i, _m);
+      }
+    });
+    holders[k].children.forEach((o) => {
+      const im = o as THREE.InstancedMesh;
+      im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    });
     needs = true;
+  };
+
+  /* 보이기: 가는 부품은 가까이서만 — 다만 접합 보기 · 해체 순서에서 다루는 용접은 늘 보인다 */
+  const visKey = new Map<Node, boolean>();
+  const updateVis = () => {
+    const near = camera.position.distanceTo(controls.target) < FINE_D;
+    for (const n of nodes) {
+      let v = true;
+      if (n.fast && xr && !xrayHas(n.fast)) v = false;
+      else if (isFine(n.obj.name)) v = near || (n.fast === "weld" && (!!xr || fstate.weld > 0));
+      if (visKey.get(n) !== v) {
+        visKey.set(n, v);
+        n.obj.visible = v;
+        needs = true;
+      }
+    }
   };
 
   const packBox = new THREE.Box3();
@@ -175,7 +362,11 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
     exTarget = 0;
   let sel: PartId | null = null;
   let hov: PartId | null = null;
-  const camGoal = { pos: HOME.pos.clone(), target: HOME.target.clone(), on: false };
+  const camGoal = {
+    pos: HOME.pos.clone(),
+    target: HOME.target.clone(),
+    on: false,
+  };
   let needs = true;
   const changeCbs: (() => void)[] = [];
   let pickCb: (p: PartId | null) => void = () => {};
@@ -198,21 +389,31 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
 
   const applyLook = () => {
     // 덮개 안쪽 부품을 고르면 덮개를 비춘다(그림 해부도의 투시와 같은 뜻). 분해가 덮개 단계를 넘으면 덮개는 윤곽만 남긴다
+    // 접합 보기에서는 체결부 말고는 모두 유리처럼 비춘다
     const lidOp = lidOpacity();
     const ghostLid = lidOp < 0.99;
     for (const n of nodes) {
       const on = n.part === sel,
         hv = n.part === hov && !on;
+      const f = n.fast;
+      const glow = !!f && ((!!xr && xrayHas(f)) || fstate[f] === 1 || playing.has(f));
+      const ghost = xr ? !f : n.part === "lid" && ghostLid;
+      const op = xr ? 0.09 : lidOp;
       for (const m of n.mats) {
-        m.emissive.copy(on ? ACCENT : hv ? ACCENT : new THREE.Color(0));
-        m.emissiveIntensity = on ? 0.32 : hv ? 0.16 : 0;
-        const ghost = n.part === "lid" && ghostLid;
+        if (glow) {
+          m.emissive.copy(f === "weld" ? WELD_C : BOLT_C);
+          m.emissiveIntensity = 0.9;
+        } else {
+          m.emissive.copy(on || hv ? ACCENT : BLACK);
+          m.emissiveIntensity = on ? 0.32 : hv ? 0.16 : 0;
+        }
         m.transparent = ghost || m.userData.tr;
-        m.opacity = ghost ? lidOp * m.userData.op : m.userData.op;
+        m.opacity = ghost ? op * m.userData.op : m.userData.op;
         m.depthWrite = !ghost;
       }
-      n.obj.traverse((o) => ((o as THREE.Mesh).isMesh ? ((o as THREE.Mesh).castShadow = !(n.part === "lid" && ghostLid)) : null));
+      n.obj.traverse((o) => ((o as THREE.Mesh).isMesh ? ((o as THREE.Mesh).castShadow = !ghost) : null));
     }
+    updateVis();
     needs = true;
   };
 
@@ -226,8 +427,18 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
     return b;
   };
 
-  const focus = (p: PartId | null, keepDir = false) => {
-    if (!p) {
+  const focus = (p: PartId | null | "near-module", keepDir = false) => {
+    if (p === "near-module") {
+      // 정면 쪽 모듈 하나에 다가가 셀 탭 용접 줄이 보이게
+      const dir = HOME.pos.clone().sub(HOME.target).normalize();
+      const mods = nodes.filter((n) => /^mod_\d\d$/.test(n.obj.name)).map((n) => n.box.clone().translate(new THREE.Vector3(0, offsetOf(n, exTarget), 0)));
+      const front = mods.sort((a, b) => b.getCenter(new THREE.Vector3()).dot(dir) - a.getCenter(new THREE.Vector3()).dot(dir))[0];
+      if (front) {
+        const c = front.getCenter(new THREE.Vector3());
+        camGoal.target.copy(c);
+        camGoal.pos.copy(c).add(dir.multiplyScalar(Math.max(1.05, front.getSize(new THREE.Vector3()).length() * 1.7)));
+      }
+    } else if (!p) {
       // 분해할수록 위로 쌓이니 조금 물러나 위를 본다
       const k = exTarget;
       camGoal.target.copy(HOME.target).add(new THREE.Vector3(0, 0.3 * k, 0));
@@ -278,7 +489,7 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
   };
   const onMove = (e: PointerEvent) => {
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) dragging = true;
-    if (e.pointerType !== "mouse" || down) return;
+    if (e.pointerType !== "mouse" || down || !canPick) return;
     const p = pickAt(e.clientX, e.clientY);
     if (p !== hov) {
       hov = p;
@@ -288,7 +499,7 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
     }
   };
   const onUp = (e: PointerEvent) => {
-    if (down && !dragging) pickCb(pickAt(e.clientX, e.clientY));
+    if (down && !dragging && canPick) pickCb(pickAt(e.clientX, e.clientY));
     down = null;
   };
   const onLeave = () => {
@@ -334,24 +545,52 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
     case: (b) => new THREE.Vector3(b.min.x + 0.2, b.min.y + 0.09, b.max.z),
   };
   const marks = (): Mark[] => {
-    const out: Mark[] = PART_IDS.map((p) => ({ id: p, ...proj(ANCHOR[p](partBox(p))) }));
+    const out: Mark[] = PART_IDS.map((p) => ({
+      id: p,
+      ...proj(ANCHOR[p](partBox(p))),
+    }));
     const y0 = 0.002,
       m = 0.09;
     const { min, max } = packBox;
-    out.push({ id: "dimL-a", ...proj(new THREE.Vector3(min.x, y0, max.z + m)) });
-    out.push({ id: "dimL-b", ...proj(new THREE.Vector3(max.x, y0, max.z + m)) });
-    out.push({ id: "dimW-a", ...proj(new THREE.Vector3(max.x + m, y0, max.z)) });
-    out.push({ id: "dimW-b", ...proj(new THREE.Vector3(max.x + m, y0, min.z)) });
+    out.push({
+      id: "dimL-a",
+      ...proj(new THREE.Vector3(min.x, y0, max.z + m)),
+    });
+    out.push({
+      id: "dimL-b",
+      ...proj(new THREE.Vector3(max.x, y0, max.z + m)),
+    });
+    out.push({
+      id: "dimW-a",
+      ...proj(new THREE.Vector3(max.x + m, y0, max.z)),
+    });
+    out.push({
+      id: "dimW-b",
+      ...proj(new THREE.Vector3(max.x + m, y0, min.z)),
+    });
     return out;
   };
 
   /* 돌리기 */
   let raf = 0;
   let alive = true;
+  let last = performance.now();
   const loop = () => {
     if (!alive) return;
     raf = requestAnimationFrame(loop);
+    const now = performance.now(),
+      dt = Math.min(0.25, (now - last) / 1000);
+    last = now;
     let moving = controls.update();
+    for (const k of playing) {
+      prog[k] = Math.min(1, prog[k] + dt / FAST_DUR[k]);
+      poseFast(k);
+      if (prog[k] >= 1) {
+        playing.delete(k);
+        applyLook();
+      }
+      moving = true;
+    }
     if (Math.abs(exTarget - ex) > 1e-4) {
       ex = opts.reduced ? exTarget : ex + (exTarget - ex) * 0.14;
       if (Math.abs(exTarget - ex) < 1e-3) ex = exTarget;
@@ -366,7 +605,7 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
       moving = true;
     }
     if (needs || moving) {
-      updateFine();
+      updateVis();
       renderer.render(scene, camera);
       needs = false;
       changeCbs.forEach((f) => f());
@@ -398,6 +637,48 @@ export async function createPack(canvas: HTMLCanvasElement, url: string, opts: {
       applyLook();
       focus(null);
     },
+    setFast(s, play) {
+      for (const k of FAST_KINDS) {
+        const was = fstate[k];
+        fstate[k] = s[k];
+        if (s[k] === 2) {
+          if (k === play && !opts.reduced && prog[k] < 1) playing.add(k);
+          else if (was !== 2 || prog[k] < 1) {
+            playing.delete(k);
+            prog[k] = 1;
+            poseFast(k);
+          }
+        } else if (prog[k] !== 0) {
+          playing.delete(k);
+          prog[k] = 0;
+          poseFast(k);
+        }
+      }
+      applyLook();
+    },
+    xray(x) {
+      xr = x;
+      applyLook();
+    },
+    aim(a) {
+      focus(a === "home" ? null : a);
+    },
+    interactive(on) {
+      canPick = on;
+      if (!on && hov) {
+        hov = null;
+        hoverCb(null);
+      }
+      canvas.style.cursor = "grab";
+      applyLook();
+    },
+    progress: (k) => prog[k],
+    fastCount: () => ({
+      lid: fasts.lid.length,
+      bms: fasts.bms.length,
+      module: fasts.module.length,
+      weld: fasts.weld.length,
+    }),
     marks,
     onChange: (cb) => void changeCbs.push(cb),
     onPick: (cb) => void (pickCb = cb),

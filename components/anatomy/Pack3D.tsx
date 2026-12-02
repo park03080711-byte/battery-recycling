@@ -7,9 +7,21 @@ import { useEffect, useRef, useState } from "react";
 import { ANAT_IMG, partById, parts } from "@/data/anatomy";
 import { topicBySlug } from "@/data/topics";
 import Anatomy from "./Anatomy";
-import type { Mark, PackHandle, PartId } from "./pack3d/scene";
+import type { FastState, Mark, PackHandle, PartId } from "./pack3d/scene";
+import { HOLD_MS, STEPS, secOf } from "./pack3d/tour";
+import { JointPanel, ModeSwitch, StepRail, TourPanel, tourStart, type Mode, type XrayPick } from "./pack3d/TourUI";
 
-type Info = { id: PartId; no: string; label: string; en: string; summary: string; title: string; lead: string; notes: { title: string; text: string }[]; topics: string[] };
+type Info = {
+  id: PartId;
+  no: string;
+  label: string;
+  en: string;
+  summary: string;
+  title: string;
+  lead: string;
+  notes: { title: string; text: string }[];
+  topics: string[];
+};
 
 const LID: Info = {
   id: "lid",
@@ -20,9 +32,18 @@ const LID: Info = {
   title: "덮개 — 해체가 시작되는 곳",
   lead: "금속 덮개를 둘레의 볼트와 실런트로 트레이에 붙여 물과 먼지를 막습니다. 팩을 여는 첫 작업이 이 볼트를 풀고 실런트를 끊는 일이라, 덮개를 어떻게 붙였느냐가 해체 시간을 좌우합니다.",
   notes: [
-    { title: "둘레 볼트", text: "덮개 가장자리를 따라 촘촘히 박혀 있습니다. 볼트는 풀 수 있지만 개수가 많아 시간이 듭니다." },
-    { title: "실런트 · 가스켓", text: "틈을 막는 접착성 밀봉재입니다. 볼트를 다 풀어도 칼이나 열로 끊어야 덮개가 떨어집니다." },
-    { title: "고전압 경고 · 명판", text: "고전압 부품임을 알리고 팩의 사양과 일련번호를 적은 판입니다. 이력관리의 출발점입니다." },
+    {
+      title: "둘레 볼트",
+      text: "덮개 가장자리를 따라 촘촘히 박혀 있습니다. 볼트는 풀 수 있지만 개수가 많아 시간이 듭니다.",
+    },
+    {
+      title: "실런트 · 가스켓",
+      text: "틈을 막는 접착성 밀봉재입니다. 볼트를 다 풀어도 칼이나 열로 끊어야 덮개가 떨어집니다.",
+    },
+    {
+      title: "고전압 경고 · 명판",
+      text: "고전압 부품임을 알리고 팩의 사양과 일련번호를 적은 판입니다. 이력관리의 출발점입니다.",
+    },
   ],
   topics: ["automated-disassembly", "design-for-disassembly", "safety"],
 };
@@ -51,6 +72,14 @@ const STOPS = [
   { t: 0.72, label: "모듈" },
   { t: 1, label: "셀" },
 ];
+
+const ZERO: FastState = { lid: 0, bms: 0, module: 0, weld: 0 };
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const XRAY_LABEL: Record<XrayPick, string> = {
+  all: "전부",
+  bolt: "볼트",
+  weld: "용접",
+};
 
 /** WebGL을 쓸 수 있나 — 한 번만 확인하고, 확인용 문맥은 바로 돌려준다(브라우저마다 문맥 수 제한이 있다) */
 let glOk: boolean | null = null;
@@ -128,6 +157,12 @@ export default function Pack3D() {
   const h = useRef<PackHandle | null>(null);
   const markRefs = useRef(new Map<string, HTMLElement>());
   const dimRef = useRef<SVGSVGElement>(null);
+  const [mode, setMode] = useState<Mode>("look");
+  const [step, setStep] = useState(0);
+  const [run, setRun] = useState(0);
+  const [tick, setTick] = useState(0);
+  const [xpick, setXpick] = useState<XrayPick>("all");
+  const tickRaf = useRef(0);
 
   useEffect(() => {
     if (view !== "3d") return;
@@ -141,7 +176,9 @@ export default function Pack3D() {
       try {
         const { createPack } = await import("./pack3d/scene");
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        handle = await createPack(canvasRef.current!, `${ANAT_IMG}/pack.glb`, { reduced });
+        handle = await createPack(canvasRef.current!, `${ANAT_IMG}/pack.glb`, {
+          reduced,
+        });
         if (!live) return handle.dispose();
         h.current = handle;
         handle.onPick((p) => setSel(p));
@@ -166,6 +203,74 @@ export default function Pack3D() {
 
   useEffect(() => h.current?.select(sel), [sel, status]);
   useEffect(() => h.current?.setExplode(ex), [ex, status]);
+
+  /* 보기 방식: 둘러보기에서만 눌러 고르기. 접합 보기는 나머지를 비춘다 */
+  useEffect(() => {
+    const hd = h.current;
+    if (!hd || status !== "ready") return;
+    hd.interactive(mode === "look");
+    hd.xray(mode === "joint" ? xpick : null);
+    if (mode !== "tour") hd.setFast(ZERO, null);
+  }, [mode, xpick, status]);
+
+  /* 해체 순서: 단계에 들어가면 앞 단계까지 풀린 상태로 놓고 → 이 단계 체결부를 강조 → 하나씩 풀고(끊고) → 다음 높이로 띄운다 */
+  useEffect(() => {
+    const hd = h.current;
+    if (!hd || status !== "ready" || mode !== "tour") return;
+    const st = STEPS[step];
+    const base: FastState = { ...ZERO };
+    STEPS.slice(0, step).forEach((x) => x.kind && (base[x.kind] = 2));
+    if (st.kind) base[st.kind] = 1;
+    hd.select(st.spot ?? null);
+    hd.setFast(base, null);
+    hd.setExplode(st.ex[0]);
+    hd.aim(st.aim);
+    const red = reducedMotion();
+    const hold = red ? 0 : HOLD_MS;
+    const timers: number[] = [];
+    if (st.kind) {
+      const k = st.kind;
+      const from = tourStart(step),
+        to = from + secOf(k);
+      timers.push(
+        window.setTimeout(() => {
+          hd.setFast({ ...base, [k]: 2 }, k);
+          // 누적 시간은 실제로 풀리는 만큼 굴러 올라가고, 다 풀리면 다음 높이로 띄운다(느린 기기에서도 순서가 어긋나지 않게)
+          const roll = () => {
+            const q = hd.progress(k);
+            setTick(from + (to - from) * q);
+            if (q < 1) tickRaf.current = requestAnimationFrame(roll);
+            else timers.push(window.setTimeout(() => hd.setExplode(st.ex[1]), red ? 0 : 300));
+          };
+          roll();
+        }, hold),
+      );
+    } else if (st.ex[1] !== st.ex[0]) timers.push(window.setTimeout(() => hd.setExplode(st.ex[1]), hold));
+    return () => {
+      timers.forEach(clearTimeout);
+      cancelAnimationFrame(tickRaf.current);
+    };
+  }, [mode, step, run, status]);
+
+  const goStep = (i: number) => {
+    const j = Math.max(0, Math.min(STEPS.length - 1, i));
+    setStep(j);
+    setTick(tourStart(j));
+    setRun((r) => r + 1);
+  };
+  const changeMode = (m: Mode) => {
+    if (m === mode) return;
+    setSel(null);
+    setHov(null);
+    if (m === "tour") goStep(0);
+    if (mode === "tour") {
+      // 해체 순서를 나오면 조립 상태 · 처음 시점으로
+      setEx(0);
+      h.current?.setExplode(0);
+      h.current?.home();
+    }
+    setMode(m);
+  };
 
   if (view === "image") {
     return (
@@ -206,7 +311,14 @@ export default function Pack3D() {
               3D 모델 불러오는 중 · 약 1.2 MB
             </p>
           )}
-          <svg ref={dimRef} className="p3-dims" aria-hidden="true" style={{ opacity: status === "ready" && ex < 0.05 ? 1 : 0 }}>
+          <svg
+            ref={dimRef}
+            className="p3-dims"
+            aria-hidden="true"
+            style={{
+              opacity: status === "ready" && ex < 0.05 && mode === "look" ? 1 : 0,
+            }}
+          >
             <line className="dL" />
             <line className="tL" />
             <line className="tL" />
@@ -221,6 +333,7 @@ export default function Pack3D() {
             </text>
           </svg>
           {status === "ready" &&
+            mode === "look" &&
             INFO.map((p) => (
               <button
                 key={p.id}
@@ -257,7 +370,7 @@ export default function Pack3D() {
             </div>
             <div>
               <dt>보기</dt>
-              <dd>{ex < 0.02 ? "조립" : `분해 · ${stopAt.label}`}</dd>
+              <dd>{mode === "tour" ? `해체 · ${step + 1}/${STEPS.length}` : mode === "joint" ? `접합 · ${XRAY_LABEL[xpick]}` : ex < 0.02 ? "조립" : `분해 · ${stopAt.label}`}</dd>
             </div>
           </dl>
           <p className="p3-hint" aria-hidden="true">
@@ -267,19 +380,24 @@ export default function Pack3D() {
         </div>
 
         <div className="p3-bar">
-          <label className="p3-ex">
-            <span>분해</span>
-            <input type="range" min={0} max={100} step={1} value={Math.round(ex * 100)} onChange={(e) => setEx(Number(e.target.value) / 100)} aria-valuetext={ex < 0.02 ? "조립 상태" : `${stopAt.label}까지 분해`} />
-            <span className="p3-stops">
-              {STOPS.map((s) => (
-                <button key={s.label} type="button" className={stopAt === s && (s.t === 0 ? ex < 0.02 : true) ? "on" : undefined} style={{ left: `${s.t * 100}%` }} onClick={() => setEx(s.t)}>
-                  {s.label}
-                </button>
-              ))}
-            </span>
-          </label>
+          <ModeSwitch mode={mode} onMode={changeMode} />
+          {mode === "tour" ? (
+            <StepRail step={step} onStep={goStep} />
+          ) : (
+            <label className="p3-ex">
+              <span>분해</span>
+              <input type="range" min={0} max={100} step={1} value={Math.round(ex * 100)} onChange={(e) => setEx(Number(e.target.value) / 100)} aria-valuetext={ex < 0.02 ? "조립 상태" : `${stopAt.label}까지 분해`} />
+              <span className="p3-stops">
+                {STOPS.map((s) => (
+                  <button key={s.label} type="button" className={stopAt === s && (s.t === 0 ? ex < 0.02 : true) ? "on" : undefined} style={{ left: `${s.t * 100}%` }} onClick={() => setEx(s.t)}>
+                    {s.label}
+                  </button>
+                ))}
+              </span>
+            </label>
+          )}
           <div className="p3-btns">
-            <button type="button" onClick={() => (setSel(null), setEx(0), h.current?.home())}>
+            <button type="button" onClick={() => (mode === "tour" ? h.current?.aim(STEPS[step].aim) : (setSel(null), setEx(0), h.current?.home()))}>
               처음 시점
             </button>
             <button type="button" onClick={() => setView("image")}>
@@ -289,8 +407,12 @@ export default function Pack3D() {
         </div>
       </div>
 
-      <aside className="anat-panel" aria-label="부위 설명">
-        {!info ? (
+      <aside className="anat-panel" aria-label={mode === "tour" ? "해체 순서" : mode === "joint" ? "접합 보기" : "부위 설명"}>
+        {mode === "tour" ? (
+          <TourPanel step={step} tick={tick} onStep={goStep} onReplay={() => goStep(step)} />
+        ) : mode === "joint" ? (
+          <JointPanel pick={xpick} onPick={setXpick} />
+        ) : !info ? (
           <div className="anat-list">
             <p className="anat-hint">부품을 누르거나 아래에서 고르면 그 부분을 비추고 설명을 보여 줘요. 분해 막대를 밀면 덮개부터 셀까지 층층이 떠올라요.</p>
             <ol>
