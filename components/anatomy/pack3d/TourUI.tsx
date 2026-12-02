@@ -4,15 +4,16 @@ import Mark from "@/components/Mark";
 import { Cite } from "@/components/rc/Cite";
 import { refById } from "@/data/references";
 import { topicBySlug } from "@/data/topics";
-import { BOLTS, COUNT, COUNTED, STEPS, TOTAL_SEC, UNIT, fmtMin, secOf } from "./tour";
+import { BOLTS, COUNT, COUNTED, CUT_LEGEND, SECTIONS, STEPS, TOTAL_SEC, UNIT, fmtMin, secOf, type SectionId } from "./tour";
 
-export type Mode = "look" | "tour" | "joint";
+export type Mode = "look" | "tour" | "joint" | "cut";
 export type XrayPick = "bolt" | "weld" | "all";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "look", label: "둘러보기" },
   { id: "tour", label: "해체 순서" },
   { id: "joint", label: "접합 보기" },
+  { id: "cut", label: "단면 보기" },
 ];
 
 /* 아이콘: 색만으로 구분하지 않게 모양도 다르다 */
@@ -227,6 +228,65 @@ export function JointPanel({ pick, onPick }: { pick: XrayPick; onPick: (p: XrayP
       </p>
       <p className="p3t-skip">팩을 차체에 거는 트레이 볼트는 해체 대상이 아니라 뺐어요. 실제 팩은 접착제 · 실런트도 쓰지만 이 모델에는 없어요.</p>
       <Refs ids={[102]} />
+    </div>
+  );
+}
+
+/** 단면 고르기 — 순서가 아니라 고를 곳이라 잇는 선 없이 */
+export function SectionRail({ sec, onSec }: { sec: SectionId; onSec: (s: SectionId) => void }) {
+  return (
+    <ol className="p3-rail is-pick" aria-label="볼 단면">
+      {SECTIONS.map((s, i) => (
+        <li key={s.id} className={s.id === sec ? "on" : undefined}>
+          <button type="button" onClick={() => onSec(s.id)} aria-pressed={s.id === sec}>
+            <i>{String.fromCharCode(65 + i)}</i>
+            <span>{s.short}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 단면 보기 설명 — 고른 단면의 뜻 · 이 모델의 치수 · 잘린 면 범례 */
+export function CutPanel({ sec, onSec }: { sec: SectionId; onSec: (s: SectionId) => void }) {
+  const i = SECTIONS.findIndex((x) => x.id === sec);
+  const s = SECTIONS[i];
+  return (
+    <div className="p3t anat-info is-in" key={s.id}>
+      <span className="anat-en">
+        단면 {String.fromCharCode(65 + i)} · SECTION {String.fromCharCode(65 + i)}-{String.fromCharCode(65 + i)}
+      </span>
+      <h2 aria-live="polite">{s.title}</h2>
+      <p className="anat-lead">{s.text}</p>
+      <ul className="p3c-facts">
+        {s.facts.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+      <ul className="p3c-legend" aria-label="잘린 면 색">
+        {CUT_LEGEND.map((l) => (
+          <li key={l.label}>
+            <i style={{ ["--c" as string]: l.c }} aria-hidden="true" />
+            <b>{l.label}</b>
+            <span>{l.note}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="p3t-marks">
+        <Mark kind="sim">치수 · 이 예시 팩 모델</Mark>
+      </p>
+      <p className="p3t-skip">
+        셀 속 양극 · 분리막 · 음극 층은 이 모델에 없어 한 색으로 칠했어요. 셀 속 구조는 <Link href="/lab/remaining-life#h-why">LAB 04 잔존수명 진단실</Link>에서 볼 수 있어요.
+      </p>
+      <div className="anat-pager">
+        <button type="button" onClick={() => onSec(SECTIONS[i - 1].id)} disabled={i === 0}>
+          ← 이전 단면
+        </button>
+        <button type="button" onClick={() => onSec(SECTIONS[i + 1].id)} disabled={i === SECTIONS.length - 1}>
+          다음 단면 →
+        </button>
+      </div>
     </div>
   );
 }

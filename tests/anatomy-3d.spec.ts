@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { partOf } from "../components/anatomy/pack3d/scene";
-import { COUNT, STEPS, TOTAL_SEC, fmtMin, secOf } from "../components/anatomy/pack3d/tour";
+import { COUNT, CUT_COLOR, CUT_LEGEND, STEPS, TOTAL_SEC, fmtMin, secOf } from "../components/anatomy/pack3d/tour";
 import FAST from "../data/anatomy-fasteners.json";
 
 /* 3D 해부: 모델 파일 · 부품 이름 · 화면 */
@@ -55,6 +55,14 @@ test.describe("모델 파일 (브라우저 없이)", () => {
     expect(STEPS).toHaveLength(6);
     expect(STEPS.filter((s) => s.kind).map((s) => s.kind)).toEqual(["lid", "bms", "module", "weld"]);
   });
+
+  test("단면 범례 색은 3D가 칠하는 색과 같은 표에서 온다", () => {
+    const b = readFileSync("public/anatomy/pack.glb");
+    const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString("utf8"));
+    const mats = new Set<string>(j.materials.map((m: { name: string }) => m.name));
+    for (const k of Object.keys(CUT_COLOR)) expect(mats, `재질 ${k}`).toContain(k);
+    for (const k of ["pouch", "foam", "al_tab", "gap_filler", "alu_brushed", "copper"]) expect(CUT_LEGEND.map((l) => l.c)).toContain(CUT_COLOR[k]);
+  });
 });
 
 test.describe("해부도 화면", () => {
@@ -106,6 +114,32 @@ test.describe("해부도 화면", () => {
     await tap(".p3-modes button", "둘러보기");
     await expect(page.locator(".p3-mark")).toHaveCount(5);
     await expect(page.locator(".p3-tb dd").last()).toHaveText("조립");
+  });
+
+  test("단면 보기: 미리 고른 네 곳만 보고, 나오면 조립 상태", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/anatomy", { waitUntil: "load" });
+    const gl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
+    test.skip(!gl, "WebGL 없음");
+    await expect(page.locator(".p3-stage.is-ready")).toBeVisible({ timeout: 60_000 });
+    const errs: string[] = [];
+    page.on("pageerror", (e) => errs.push(String(e)));
+    const tap = (sel: string, text: string) => page.locator(sel, { hasText: text }).first().evaluate((e) => (e as HTMLButtonElement).click());
+    await tap(".p3-modes button", "단면 보기");
+    await expect(page.locator(".p3-tb dd").last()).toHaveText("단면 · 셀 적층");
+    await expect(page.locator(".p3-rail.is-pick button")).toHaveCount(4);
+    await expect(page.locator('.p3-bar input[type="range"]')).toHaveCount(0); // 자르는 위치를 마음대로 옮기는 막대는 없다
+    await expect(page.locator(".p3c-legend li")).toHaveCount(7);
+    await tap(".p3-rail.is-pick button", "탭 · 용접");
+    await expect(page.locator(".p3t h2")).toHaveText("탭이 버스바에 붙는 곳");
+    await expect(page.locator(".p3t .anat-lead")).toContainText("용접 336곳");
+    await tap(".anat-pager button", "다음 단면");
+    await expect(page.locator(".p3-tb dd").last()).toHaveText("단면 · 열 통로");
+    await tap(".p3-modes button", "둘러보기");
+    await expect(page.locator(".p3-tb dd").last()).toHaveText("조립");
+    await expect(page.locator(".p3-mark")).toHaveCount(5);
+    expect(errs).toEqual([]);
   });
 
   test("전체 메뉴에 LAB 04", async ({ page, isMobile }) => {

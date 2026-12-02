@@ -119,3 +119,70 @@ export const fmtMin = (sec: number) => {
   if (m < 60) return `약 ${m}분`;
   return `약 ${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`;
 };
+
+/* ── 단면 보기 ──
+   잘린 면 색: 재질 이름 → 색. 3D(scene.ts)와 범례가 같은 표를 쓴다. 빗금은 도면의 단면 표시 */
+export const CUT_COLOR: Record<string, string> = {
+  pouch: "#f2b544",
+  pouch_edge: "#f2b544",
+  foam: "#5b6474",
+  gap_filler: "#3fc1a4",
+  alu_brushed: "#9fb0c4",
+  alu_cast: "#7d8ca1",
+  stainless: "#c7ccd3",
+  copper: "#e08a4f",
+  tinned_cu: "#e08a4f",
+  gold: "#e08a4f",
+  hv_orange: "#ff7a2f",
+  lid_paint: "#7d8796",
+  coolant_blue: "#3b82f6",
+  al_tab: "#e6e9ee",
+  nickel: "#c98d5a",
+};
+export const CUT_OTHER = "#6b7280";
+
+export type CutAxis = "z" | "x";
+
+/* 미리 고른 단면 네 곳 — 자리와 카메라는 scene.ts가 모델 좌표에서 계산한다. 치수는 이 예시 팩 모델(tools/anatomy/scene.py) 값 */
+export type SectionId = "stack" | "cell" | "tab" | "heat";
+export const SECTIONS: { id: SectionId; short: string; title: string; text: string; facts: string[] }[] = [
+  {
+    id: "stack",
+    short: "셀 적층",
+    title: "셀 24장이 서 있는 모습",
+    text: "앞줄 모듈을 길이 방향으로 잘랐어요. 셀 24장이 촘촘히 서 있고 두 장마다 폼이 끼어 있어요. 가운데 빈 자리는 모듈 하나를 뺀 곳이라 냉각판이 드러나요.",
+    facts: ["셀 두께 8.6 mm · 간격 11.2 mm", "폼 2.2 mm — 충방전 때 조금씩 부푸는 셀을 받친다", "셀 2장씩 병렬로 묶어 모듈 하나에 12직렬"],
+  },
+  {
+    id: "cell",
+    short: "셀 한 장",
+    title: "셀 한 장의 넓은 면",
+    text: "셀 한 장의 한가운데를 폭 방향으로 잘랐어요. 넓고 얇은 파우치 셀이 모듈 폭을 거의 다 차지하고, 앞뒤 끝으로 탭이 나와 버스바에 이어져요.",
+    facts: ["셀 372 × 98 mm", "모듈 높이 108 mm 가운데 셀이 98 mm", "모듈 2줄이 가운데 칸막이를 사이에 두고 마주 본다"],
+  },
+  {
+    id: "tab",
+    short: "탭 · 용접",
+    title: "탭이 버스바에 붙는 곳",
+    text: `셀 끝을 가까이서 봐요. 얇은 탭이 셀 연결 기판을 지나 구리 버스바에 레이저로 용접돼 있어요. 해체 순서에서 가장 오래 걸린 곳이에요(용접 ${F.weld}곳 · ${fmtMin(secOf("weld"))}).`,
+    facts: ["탭 두께 0.9 mm — 양극은 알루미늄, 음극은 니켈 도금 구리", "버스바 두께 3 mm — 셀 2장씩 묶는다", "용접을 끊을 때 셀을 다칠 수 있다"],
+  },
+  {
+    id: "heat",
+    short: "열 통로",
+    title: "열이 빠지는 길",
+    text: "모듈 바닥을 가까이서 봐요. 셀의 열은 아래로 갭필러 → 냉각판 → 냉각수로 빠져요. 갭필러가 접착형이면 모듈을 떼어 내기가 훨씬 어려워져요(해체 순서 5단계).",
+    facts: ["갭필러 3 mm — 모듈과 냉각판 사이 틈을 메운다", "냉각판 12 mm + 위쪽 유로 돌기 4.5 mm", "트레이 바닥 6 mm"],
+  },
+];
+
+/** 범례 — 잘린 면에 보이는 층 */
+export const CUT_LEGEND: { c: string; label: string; note: string }[] = [
+  { c: CUT_COLOR.pouch, label: "셀 (파우치)", note: "에너지가 저장되는 곳" },
+  { c: CUT_COLOR.foam, label: "셀 사이 폼", note: "부풀음을 받친다" },
+  { c: CUT_COLOR.al_tab, label: "탭", note: "셀의 양극 · 음극 출구" },
+  { c: CUT_COLOR.copper, label: "구리", note: "버스바 · 단자" },
+  { c: CUT_COLOR.alu_brushed, label: "알루미늄", note: "엔드플레이트 · 냉각판 · 트레이" },
+  { c: CUT_COLOR.gap_filler, label: "갭필러", note: "열을 냉각판으로 넘긴다" },
+  { c: CUT_OTHER, label: "플라스틱 · 기타", note: "셀 연결 기판 · 커버" },
+];

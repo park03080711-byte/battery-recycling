@@ -8,8 +8,8 @@ import { ANAT_IMG, partById, parts } from "@/data/anatomy";
 import { topicBySlug } from "@/data/topics";
 import Anatomy from "./Anatomy";
 import type { FastState, Mark, PackHandle, PartId } from "./pack3d/scene";
-import { HOLD_MS, STEPS, secOf } from "./pack3d/tour";
-import { JointPanel, ModeSwitch, StepRail, TourPanel, tourStart, type Mode, type XrayPick } from "./pack3d/TourUI";
+import { HOLD_MS, SECTIONS, STEPS, secOf, type SectionId } from "./pack3d/tour";
+import { CutPanel, JointPanel, ModeSwitch, SectionRail, StepRail, TourPanel, tourStart, type Mode, type XrayPick } from "./pack3d/TourUI";
 
 type Info = {
   id: PartId;
@@ -163,6 +163,7 @@ export default function Pack3D() {
   const [tick, setTick] = useState(0);
   const [xpick, setXpick] = useState<XrayPick>("all");
   const tickRaf = useRef(0);
+  const [sec, setSec] = useState<SectionId>("stack");
 
   useEffect(() => {
     if (view !== "3d") return;
@@ -252,6 +253,13 @@ export default function Pack3D() {
     };
   }, [mode, step, run, status]);
 
+  /* 단면: 미리 고른 곳만 자른다(자리 · 카메라는 scene.ts가 정한다) */
+  useEffect(() => {
+    const hd = h.current;
+    if (!hd || status !== "ready") return;
+    hd.section(mode === "cut" ? sec : null);
+  }, [mode, sec, status]);
+
   const goStep = (i: number) => {
     const j = Math.max(0, Math.min(STEPS.length - 1, i));
     setStep(j);
@@ -263,6 +271,12 @@ export default function Pack3D() {
     setSel(null);
     setHov(null);
     if (m === "tour") goStep(0);
+    if (m === "cut") {
+      setEx(0);
+      setSec("stack");
+    }
+    // 단면에서 나오면 처음 시점으로(잘린 면 쪽으로 다가가 있던 카메라를 되돌린다)
+    if (mode === "cut") h.current?.home();
     if (mode === "tour") {
       // 해체 순서를 나오면 조립 상태 · 처음 시점으로
       setEx(0);
@@ -370,7 +384,17 @@ export default function Pack3D() {
             </div>
             <div>
               <dt>보기</dt>
-              <dd>{mode === "tour" ? `해체 · ${step + 1}/${STEPS.length}` : mode === "joint" ? `접합 · ${XRAY_LABEL[xpick]}` : ex < 0.02 ? "조립" : `분해 · ${stopAt.label}`}</dd>
+              <dd>
+                {mode === "tour"
+                  ? `해체 · ${step + 1}/${STEPS.length}`
+                  : mode === "joint"
+                    ? `접합 · ${XRAY_LABEL[xpick]}`
+                    : mode === "cut"
+                      ? `단면 · ${SECTIONS.find((x) => x.id === sec)!.short}`
+                      : ex < 0.02
+                        ? "조립"
+                        : `분해 · ${stopAt.label}`}
+              </dd>
             </div>
           </dl>
           <p className="p3-hint" aria-hidden="true">
@@ -383,6 +407,8 @@ export default function Pack3D() {
           <ModeSwitch mode={mode} onMode={changeMode} />
           {mode === "tour" ? (
             <StepRail step={step} onStep={goStep} />
+          ) : mode === "cut" ? (
+            <SectionRail sec={sec} onSec={setSec} />
           ) : (
             <label className="p3-ex">
               <span>분해</span>
@@ -407,11 +433,13 @@ export default function Pack3D() {
         </div>
       </div>
 
-      <aside className="anat-panel" aria-label={mode === "tour" ? "해체 순서" : mode === "joint" ? "접합 보기" : "부위 설명"}>
+      <aside className="anat-panel" aria-label={mode === "tour" ? "해체 순서" : mode === "joint" ? "접합 보기" : mode === "cut" ? "단면 보기" : "부위 설명"}>
         {mode === "tour" ? (
           <TourPanel step={step} tick={tick} onStep={goStep} onReplay={() => goStep(step)} />
         ) : mode === "joint" ? (
           <JointPanel pick={xpick} onPick={setXpick} />
+        ) : mode === "cut" ? (
+          <CutPanel sec={sec} onSec={setSec} />
         ) : !info ? (
           <div className="anat-list">
             <p className="anat-hint">부품을 누르거나 아래에서 고르면 그 부분을 비추고 설명을 보여 줘요. 분해 막대를 밀면 덮개부터 셀까지 층층이 떠올라요.</p>
