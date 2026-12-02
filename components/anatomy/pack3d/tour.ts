@@ -119,3 +119,38 @@ export const fmtMin = (sec: number) => {
   if (m < 60) return `약 ${m}분`;
   return `약 ${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`;
 };
+
+/* ── 단면 보기 ──
+   잘린 면 색: 재질 이름 → 색. 3D(scene.ts)와 범례가 같은 표를 쓴다. 빗금은 도면의 단면 표시 */
+export const CUT_COLOR: Record<string, string> = {
+  pouch: "#f2b544",
+  pouch_edge: "#f2b544",
+  foam: "#5b6474",
+  gap_filler: "#3fc1a4",
+  alu_brushed: "#9fb0c4",
+  alu_cast: "#9fb0c4",
+  stainless: "#c7ccd3",
+  copper: "#e08a4f",
+  tinned_cu: "#e08a4f",
+  gold: "#e08a4f",
+  hv_orange: "#ff7a2f",
+  lid_paint: "#7d8796",
+  coolant_blue: "#3b82f6",
+};
+export const CUT_OTHER = "#6b7280";
+
+export type CutAxis = "z" | "x";
+export const CUT_AXES: { id: CutAxis; label: string; hint: string }[] = [
+  { id: "z", label: "길이 방향", hint: "셀 24장이 쌓인 모습" },
+  { id: "x", label: "폭 방향", hint: "셀 한 장의 넓은 면" },
+];
+
+/** 범례 — 잘린 면에 보이는 층 */
+export const CUT_LEGEND: { c: string; label: string; note: string }[] = [
+  { c: CUT_COLOR.pouch, label: "셀 (파우치)", note: "두께 8.6 mm · 11.2 mm 간격" },
+  { c: CUT_COLOR.foam, label: "셀 사이 폼", note: "2장마다 2.2 mm — 부푸는 셀을 받친다" },
+  { c: CUT_COLOR.alu_brushed, label: "알루미늄", note: "엔드플레이트 · 냉각판 12 mm · 트레이" },
+  { c: CUT_COLOR.gap_filler, label: "갭필러", note: "모듈과 냉각판 사이 3 mm" },
+  { c: CUT_COLOR.copper, label: "구리", note: "버스바 · 단자" },
+  { c: CUT_OTHER, label: "플라스틱 · 기타", note: "셀 연결 기판 · 커버" },
+];

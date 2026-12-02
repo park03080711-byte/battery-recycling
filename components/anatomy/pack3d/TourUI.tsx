@@ -4,15 +4,16 @@ import Mark from "@/components/Mark";
 import { Cite } from "@/components/rc/Cite";
 import { refById } from "@/data/references";
 import { topicBySlug } from "@/data/topics";
-import { BOLTS, COUNT, COUNTED, STEPS, TOTAL_SEC, UNIT, fmtMin, secOf } from "./tour";
+import { BOLTS, COUNT, COUNTED, CUT_AXES, CUT_LEGEND, STEPS, TOTAL_SEC, UNIT, fmtMin, secOf, type CutAxis } from "./tour";
 
-export type Mode = "look" | "tour" | "joint";
+export type Mode = "look" | "tour" | "joint" | "cut";
 export type XrayPick = "bolt" | "weld" | "all";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "look", label: "둘러보기" },
   { id: "tour", label: "해체 순서" },
   { id: "joint", label: "접합 보기" },
+  { id: "cut", label: "단면 보기" },
 ];
 
 /* 아이콘: 색만으로 구분하지 않게 모양도 다르다 */
@@ -227,6 +228,42 @@ export function JointPanel({ pick, onPick }: { pick: XrayPick; onPick: (p: XrayP
       </p>
       <p className="p3t-skip">팩을 차체에 거는 트레이 볼트는 해체 대상이 아니라 뺐어요. 실제 팩은 접착제 · 실런트도 쓰지만 이 모델에는 없어요.</p>
       <Refs ids={[102]} />
+    </div>
+  );
+}
+
+/** 단면 보기 설명 — 자르는 방향 · 잘린 면 범례 · 이 모델의 치수 */
+export function CutPanel({ axis, onAxis }: { axis: CutAxis; onAxis: (a: CutAxis) => void }) {
+  const hint = CUT_AXES.find((a) => a.id === axis)!.hint;
+  return (
+    <div className="p3t anat-info is-in">
+      <span className="anat-en">단면 보기 · SECTION</span>
+      <h2>잘라서 보면, 모듈 하나에 셀 24장</h2>
+      <p className="anat-lead">팩을 한 면으로 잘라 속을 봐요. 아래 막대를 밀면 자르는 면이 움직이고, 잘린 면은 재질마다 색과 빗금으로 칠했어요.</p>
+      <div className="p3-modes is-sub" role="group" aria-label="자르는 방향">
+        {CUT_AXES.map((a) => (
+          <button key={a.id} type="button" aria-pressed={axis === a.id} onClick={() => onAxis(a.id)}>
+            {a.label}
+          </button>
+        ))}
+      </div>
+      <p className="p3t-skip">{hint}이 잘려 보여요.</p>
+      <ul className="p3c-legend" aria-label="잘린 면 색">
+        {CUT_LEGEND.map((l) => (
+          <li key={l.label}>
+            <i style={{ ["--c" as string]: l.c }} aria-hidden="true" />
+            <b>{l.label}</b>
+            <span>{l.note}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="p3c-fact">모듈 높이 108 mm 가운데 셀이 98 mm예요. 그 아래 갭필러 3 mm와 냉각판 12 mm가 셀의 열을 빼요. 갭필러가 접착형이면 모듈을 떼어 내기가 훨씬 어려워져요(해체 순서 5단계).</p>
+      <p className="p3t-marks">
+        <Mark kind="sim">치수 · 이 예시 팩 모델</Mark>
+      </p>
+      <p className="p3t-skip">
+        셀 속 양극 · 분리막 · 음극 층은 이 모델에 없어 한 색으로 칠했어요. 셀 속 구조는 <Link href="/lab/remaining-life#h-why">LAB 04 잔존수명 진단실</Link>에서 볼 수 있어요.
+      </p>
     </div>
   );
 }
