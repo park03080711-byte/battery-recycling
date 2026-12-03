@@ -11,6 +11,16 @@ const RUN_META = [
   { start: 23.62, note: "센서 접촉이 약했던 것으로 추정" },
   { start: 23.75, note: "" },
 ];
+/* 1차 지연 모형(재계산, heat_runs_summary.csv의 모델 열): 가열 ΔT = A(1 − e^(−t/τ)), 끈 뒤 ΔT = ΔT₁₈₀ · e^(−(t−180)/τc) */
+export const HEAT_FIT = [
+  { A: 6.71, tau: 61, tc: 219, r180: 6.38 },
+  { A: 4.81, tau: 97, tc: 361, r180: 4.0 },
+  { A: 6.38, tau: 103, tc: 218, r180: 5.37 },
+];
+export const heatModel = (i: number, t: number) => {
+  const f = HEAT_FIT[i];
+  return t <= 180 ? f.A * (1 - Math.exp(-t / f.tau)) : f.r180 * Math.exp(-(t - 180) / f.tc);
+};
 const TH = [
   { v: 2, name: "주의", c: "var(--lv1)" },
   { v: 3, name: "경고", c: "var(--lv2)" },
@@ -35,6 +45,7 @@ function linePath(pts: [number, number | null][], X: (v: number) => number, Y: (
 export function HeatChart() {
   const [ref, w] = useWidth<HTMLDivElement>();
   const [on, setOn] = useState([true, true, true]);
+  const [fit, setFit] = useState(false);
   const [hx, setHx] = useState<number | null>(null);
   const narrow = w < 560;
   const H = narrow ? 300 : 360;
@@ -45,6 +56,7 @@ export function HeatChart() {
   const Y = (v: number) => m.t + ph - ((v + 0.5) / 7.5) * ph;
 
   const paths = useMemo(() => heatRuns.map((r) => linePath(r.map((p) => [p[0], p[1]]), X, Y)), [w]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fits = useMemo(() => HEAT_FIT.map((_, i) => linePath(Array.from({ length: 301 }, (_, t) => [t, heatModel(i, t)] as [number, number]), X, Y)), [w]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 오른쪽 끝 직접 표시 — 마지막 유효값 높이, 서로 16px 이상 떨어지게
   const ends = useMemo(() => {
@@ -75,6 +87,10 @@ export function HeatChart() {
             {i + 1}회 <small>시작 {RUN_META[i].start.toFixed(1)} °C</small>
           </button>
         ))}
+        <button type="button" className="lab-fit-btn" aria-pressed={fit} onClick={() => setFit((f) => !f)}>
+          <i aria-hidden="true" />
+          모형 맞춤선
+        </button>
         <span className="lab-thkey" aria-hidden="true">
           {TH.map((h) => (
             <span key={h.v}>
@@ -129,6 +145,19 @@ export function HeatChart() {
           {paths.map((d, i) =>
             on[i] ? <path key={i} d={d} fill="none" stroke={RUN_COLOR[i]} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" /> : null
           )}
+          {fit &&
+            fits.map((d, i) => (on[i] ? <path key={`f${i}`} d={d} fill="none" stroke={RUN_COLOR[i]} strokeWidth={1.6} strokeDasharray="2 4" strokeLinecap="round" opacity={0.95} className="lab-fit" /> : null))}
+          {fit &&
+            HEAT_FIT.map((f, i) =>
+              on[i] && f.tau < 180 ? (
+                <g key={`tau${i}`} className="lab-fit">
+                  <line x1={X(f.tau)} x2={X(f.tau)} y1={Y(heatModel(i, f.tau))} y2={m.t + ph} stroke={RUN_COLOR[i]} strokeDasharray="1 3" />
+                  <text x={X(f.tau)} y={m.t + ph - 6 - i * 13} textAnchor="middle" className="lab-fit-tau" fill={RUN_COLOR[i]}>
+                    τ {f.tau}
+                  </text>
+                </g>
+              ) : null
+            )}
           {ends.map((e) =>
             on[e.i] ? (
               <g key={e.i}>
@@ -163,6 +192,7 @@ export function HeatChart() {
                 <span key={i}>
                   <i style={{ background: RUN_COLOR[i] }} />
                   {i + 1}회 {p && p[1] !== null ? `+${p[1].toFixed(2)} °C` : "신호 없음"}
+                  {fit ? ` · 모형 +${heatModel(i, t).toFixed(2)}` : ""}
                   {p && p[3] > 0 ? ` · ${p[3].toFixed(1)} mA` : ""}
                 </span>
               );
@@ -170,6 +200,17 @@ export function HeatChart() {
           </div>
         )}
       </div>
+      {fit && (
+        <p className="lab-fit-note">
+          점선 = 1차 지연 모형(재계산). 가열 ΔT = A(1 − e<sup>−t/τ</sup>), 끈 뒤 ΔT = ΔT<sub>180</sub> · e<sup>−(t−180)/τ<sub>c</sub></sup>.{" "}
+          {HEAT_FIT.map((f, i) => (
+            <span key={i} style={{ color: RUN_COLOR[i] }}>
+              {i + 1}회 A {f.A} °C · τ {f.tau} s · τ<sub>c</sub> {f.tc} s{i < 2 ? " / " : ""}
+            </span>
+          ))}
+          . τ는 최종값의 63 %에 닿는 시간이에요.
+        </p>
+      )}
     </div>
   );
 }

@@ -7,6 +7,8 @@ import { VizDeliver, VizFirstAlert, VizTrip } from "@/components/lab/Art";
 import { RigFigure } from "@/components/lab/RigFigure";
 import { CommChart, HeatChart, RttBars } from "@/components/lab/Charts";
 import { HeroVideo, RunVideo, TripReplay } from "@/components/lab/Replay";
+import { ProcessSteps, type Step } from "@/components/lab/ProcessSteps";
+import { CsvFiles, PhotoPair } from "@/components/lab/LabMedia";
 import Term from "@/components/Term";
 import Mark from "@/components/Mark";
 import TitleBlock from "@/components/TitleBlock";
@@ -69,7 +71,7 @@ const kpis: Kpi[] = [
 ];
 
 /* 실험 과정: 단계마다 한 일 · 막힌 곳 · 푼 방법 · 결과 */
-const steps = [
+const steps: Step[] = [
   {
     tag: "준비",
     title: "부품 고르기와 배선 설계",
@@ -259,36 +261,7 @@ export default function EssMonitoringPage() {
               <p>
                 처음부터 지금 모습이었던 것은 아닙니다. 부품을 많이 연결했다가 줄이고, 이상한 값이 나오면 원인을 찾아 고치면서 판정과 통신을 차례로 더했습니다.
               </p>
-              <ol className="lab-steps">
-                {steps.map((st, i) => (
-                  <li key={st.title}>
-                    <span className="no" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <div className="body">
-                      <p className="head">
-                        <span className="tag">{st.tag}</span>
-                        <b>{st.title}</b>
-                        <span className="res">{st.result}</span>
-                      </p>
-                      <p className="did">{st.did}</p>
-                      <div className="pf">
-                        <div className="pb">
-                          <span className="k">막힌 곳</span>
-                          {st.issue}
-                        </div>
-                        <span className="arr" aria-hidden="true">
-                          →
-                        </span>
-                        <div className="fx">
-                          <span className="k">푼 방법</span>
-                          {st.fix}
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              <ProcessSteps steps={steps} />
             </section>
 
             {/* ── 2 장치 ── */}
@@ -328,19 +301,29 @@ export default function EssMonitoringPage() {
                   강조되고, &lsquo;3D로 돌려 보기&rsquo;를 누르면 직접 돌려 볼 수 있습니다. 실제 전류는 약 19.6 mA, 히터 저항은 약 210 Ω으로 쟀습니다.
                 </figcaption>
               </figure>
-              <figure className="rc-panel lab-photos" aria-labelledby="lab-photo-cap">
-                <div>
-                  <img src="/lab/rig.webp" width={1200} height={1600} alt="책상 위의 실험 장치. 왼쪽 아래 ESP32 보드에 점퍼선이 여럿 꽂혀 있고, 초록으로 켜진 RGB LED와 파란 릴레이 모듈, 오른쪽 뒤에 브레드보드가 있다." loading="lazy" decoding="async" />
-                  <p>장치 전체 — 초록 LED가 켜진 정상 상태</p>
-                </div>
-                <div>
-                  <img src="/lab/breadboard.webp" width={1200} height={1600} alt="브레드보드 확대. 베이지색 220옴 저항에 검은 반원형 DS18B20 센서 머리가 기대어 있고, 옆에 파란 22옴 저항, 오른쪽에 10킬로옴 저항 두 개가 꽂혀 있다." loading="lazy" decoding="async" />
-                  <p>
-                    브레드보드 — 220 Ω 저항(베이지)에 <Term id="ds18b20">DS18B20</Term> 머리를 기대 놓았습니다
-                  </p>
-                </div>
-                <figcaption id="lab-photo-cap">그림 2. 실제 장치 사진. 센서를 테이프 없이 기대만 놓아서 회차마다 닿는 정도가 조금씩 달랐습니다(4절).</figcaption>
-              </figure>
+              <PhotoPair
+                photos={[
+                  {
+                    src: "/lab/rig.webp",
+                    w: 1200,
+                    h: 1600,
+                    alt: "책상 위의 실험 장치. 왼쪽 아래 ESP32 보드에 점퍼선이 여럿 꽂혀 있고, 초록으로 켜진 RGB LED와 파란 릴레이 모듈, 오른쪽 뒤에 브레드보드가 있다.",
+                    cap: "장치 전체 — 초록 LED가 켜진 정상 상태",
+                  },
+                  {
+                    src: "/lab/breadboard.webp",
+                    w: 1200,
+                    h: 1600,
+                    alt: "브레드보드 확대. 베이지색 220옴 저항에 검은 반원형 DS18B20 센서 머리가 기대어 있고, 옆에 파란 22옴 저항, 오른쪽에 10킬로옴 저항 두 개가 꽂혀 있다.",
+                    cap: (
+                      <>
+                        브레드보드 — 220 Ω 저항(베이지)에 <Term id="ds18b20">DS18B20</Term> 머리를 기대 놓았습니다
+                      </>
+                    ),
+                  },
+                ]}
+                caption="그림 2. 실제 장치 사진(누르면 크게). 센서를 테이프 없이 기대만 놓아서 회차마다 닿는 정도가 조금씩 달랐습니다(4절)."
+              />
             </section>
 
             {/* ── 2 판정 ── */}
@@ -653,18 +636,8 @@ export default function EssMonitoringPage() {
               </h2>
               <p>그래프에 쓴 측정 기록을 손대지 않은 CSV로 올립니다. 1회차처럼 조건이 어긋난 기록도 빼지 않았습니다.</p>
               <details className="lab-files-wrap">
-                <summary>CSV 7개 펼치기</summary>
-              <ul className="lab-files">
-                {files.map((f) => (
-                  <li key={f.f}>
-                    <a href={`/lab/${f.f}`} download>
-                      <b>{f.h}</b>
-                      <span className="lab-mono">{f.f}</span>
-                      <span>{f.d}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+                <summary>CSV 7개 펼치기 · 미리보기</summary>
+              <CsvFiles files={files} />
               </details>
             </section>
           </div>
