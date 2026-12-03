@@ -11,6 +11,7 @@ const heads = [
   { path: "/lab/virtual-esp32", no: "LAB 02" },
   { path: "/lab/control-room", no: "LAB 03" },
   { path: "/lab/remaining-life", no: "LAB 04" },
+  { path: "/lab/recovery-value", no: "LAB 05" },
   { path: "/topics/safety", no: "주제 06" },
 ];
 

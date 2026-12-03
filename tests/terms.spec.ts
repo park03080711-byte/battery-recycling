@@ -3,11 +3,12 @@ import { TERMS } from "../data/glossary";
 
 /* 실험실 연표 · 용어 말풍선 · 티커 최종값 */
 
-test("실험실 첫 화면: 세 실험이 연표로 이어지고(LAB 04는 다른 갈래), 스크롤 없이도 숫자가 최종값", async ({ page }) => {
+test("실험실 첫 화면: 세 실험이 연표로 이어지고(LAB 04 · 05는 다른 갈래), 스크롤 없이도 숫자가 최종값", async ({ page }) => {
   await page.goto("/lab", { waitUntil: "load" });
-  await expect(page.locator(".lf-col")).toHaveCount(4);
-  await expect(page.locator(".lf-col.solo")).toHaveCount(1);
-  await expect(page.locator(".lf-col.solo .lf-in")).toContainText("NASA");
+  await expect(page.locator(".lf-col")).toHaveCount(5);
+  await expect(page.locator(".lf-col.solo")).toHaveCount(2);
+  await expect(page.locator(".lf-col.solo .lf-in").first()).toContainText("NASA");
+  await expect(page.locator(".lf-col.solo .lf-in").last()).toContainText("아르곤");
   await expect(page.locator(".lf-when").first()).toContainText("11월 14일");
   await expect(page.locator(".lf-when").first()).toContainText("실측");
   await expect(page.locator(".lf-col").nth(2).locator(".lf-in")).toContainText("LAB 02");
