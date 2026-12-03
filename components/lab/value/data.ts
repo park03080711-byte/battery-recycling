@@ -88,7 +88,13 @@ export const GROUPS: Group[] = [
   { id: "al", ko: "알루미늄", c: "#8fa3bb", rows: ["Aluminum Sheet", "Cast Aluminum"], note: "양극 집전체 · 케이스" },
   { id: "el", ko: "전해액", c: "#5aa6a0", rows: ["LiPF6", "Ethylene Carbonate", "Dimethyl Carbonate"], note: "LiPF₆ + 용매" },
   { id: "st", ko: "강철", c: "#5d6b80", rows: ["Steel", "Stainless Steel"], note: "모듈 · 팩 구조" },
-  { id: "etc", ko: "플라스틱 · 기타", c: "#b8bfcc", rows: ["PVDF", "Polypropylene", "Polyethylene", "Polymer", "Polyethylene Terephthalate", "Rubber", "Thermal Insulation", "Electronic Parts"], note: "결합제 · 분리막 · 단열재 · 전자부품" },
+  {
+    id: "etc",
+    ko: "플라스틱 · 기타",
+    c: "#b8bfcc",
+    rows: ["PVDF", "Polypropylene", "Polyethylene", "Polymer", "Polyethylene Terephthalate", "Rubber", "Thermal Insulation", "Electronic Parts"],
+    note: "결합제 · 분리막 · 단열재 · 전자부품",
+  },
   { id: "gl", ko: "냉각액", c: "#9ec3e6", rows: ["Glycol"], note: "글리콜" },
 ];
 export const groupPct = (chem: Chem, g: Group) => g.rows.reduce((a, r) => a + wt(chem, r), 0);

@@ -129,7 +129,7 @@ const LABS = [
       { from: "EU", what: "회수 목표 2027 · 2031" },
     ],
     href: "/lab/recovery-value",
-    img: { src: "/lab/value-still.webp", w: 1200, h: 582, pos: "center" },
+    img: { src: "/lab/value-still.webp", w: 1200, h: 641, pos: "center" },
     mark: "public" as const,
     tag: "공개 데이터 · 팩 구성 재계산",
     title: "회수 가치 계산실",

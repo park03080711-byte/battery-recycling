@@ -1,6 +1,7 @@
 "use client";
 /* 1. 시료 고르기 — 셀 종류 다섯. 카드 아래 띠는 양극재 무게 속 원소 비율(화학식에서) */
-import { CHEMS, camFrac, type ChemInfo } from "./data";
+import { CHEMS, CHEM_IDS, camFrac, type ChemInfo } from "./data";
+import { radioKeys } from "./motion";
 import { EL_COLOR, useValue } from "./state";
 
 const BAND = ["Ni", "Co", "Mn", "Li"] as const;
@@ -20,9 +21,9 @@ function CamBand({ c }: { c: ChemInfo }) {
 export function ChemPicker() {
   const { chem, setChem } = useValue();
   return (
-    <div className="rv-chems" role="radiogroup" aria-label="셀 종류">
+    <div className="rv-chems" role="radiogroup" aria-label="셀 종류" onKeyDown={(e) => radioKeys(e, CHEM_IDS, chem, setChem)}>
       {CHEMS.map((c) => (
-        <button key={c.id} type="button" role="radio" aria-checked={chem === c.id} className={chem === c.id ? "on" : undefined} onClick={() => setChem(c.id)}>
+        <button key={c.id} type="button" role="radio" aria-checked={chem === c.id} tabIndex={chem === c.id ? 0 : -1} className={chem === c.id ? "on" : undefined} onClick={() => setChem(c.id)}>
           <span className="rv-chem-top">
             <b>{c.name}</b>
             <small>{c.whkg} Wh/kg</small>

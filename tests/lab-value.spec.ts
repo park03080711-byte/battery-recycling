@@ -6,8 +6,14 @@ import { CHEM_IDS, GROUPS, T12_ROWS, camFrac, chemById, elementsG, groupPct, rec
 test.describe("계산 (브라우저 없이)", () => {
   test("아르곤 표 12를 옮긴 값: 종류마다 합 100 %, 묶음 여덟도 합 100 %", () => {
     for (const c of CHEM_IDS) {
-      expect(T12_ROWS.reduce((a, r) => a + wt(c, r), 0), c).toBeCloseTo(100, 1);
-      expect(GROUPS.reduce((a, g) => a + groupPct(c, g), 0), c).toBeCloseTo(100, 1);
+      expect(
+        T12_ROWS.reduce((a, r) => a + wt(c, r), 0),
+        c,
+      ).toBeCloseTo(100, 1);
+      expect(
+        GROUPS.reduce((a, g) => a + groupPct(c, g), 0),
+        c,
+      ).toBeCloseTo(100, 1);
     }
     // 표의 행이 묶음 어디에도 빠지지 않고 한 번씩만 들어간다
     const used = GROUPS.flatMap((g) => g.rows).sort();
@@ -45,11 +51,19 @@ test.describe("화면", () => {
     await page.goto("/lab/recovery-value", { waitUntil: "load" });
     await expect(page.locator(".rv-chems button[aria-checked='true']")).toContainText("NMC811");
     await expect(page.locator(".rv-tiles li").first()).toContainText("125 g");
-    await expect(page.locator(".rv-total")).toContainText("219 g");
+    await expect(page.locator(".rv-sankey")).toContainText("219 g");
+    await expect(page.locator(".rv-waffle i")).toHaveCount(100);
+    await expect(page.locator(".rv-tag")).toContainText("219");
 
     await page.locator(".rv-chems button", { hasText: "LFP" }).click();
     await expect(page.locator(".rv-assay-head")).toContainText("S-LFP");
     await expect(page.locator(".rv-tiles li").first()).toContainText("없음");
+
+    // 키보드: 선택된 카드에서 → 를 누르면 다음 종류로
+    await page.locator(".rv-chems button[aria-checked='true']").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".rv-chems button[aria-checked='true']")).toContainText("NMC111");
+    await expect(page.locator(".rv-chems button[aria-checked='true']")).toBeFocused();
 
     await page.locator(".rv-chems button", { hasText: "NMC622" }).click();
     await page.locator(".rv-procs button", { hasText: "건식제련" }).click();

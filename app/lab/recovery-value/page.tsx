@@ -11,6 +11,7 @@ import { BandKey, ChemPicker } from "@/components/lab/value/ChemPicker";
 import { PackBar } from "@/components/lab/value/PackBar";
 import { AssaySheet } from "@/components/lab/value/AssaySheet";
 import { RecoveryFlow } from "@/components/lab/value/RecoveryFlow";
+import { HeroTag } from "@/components/lab/value/HeroTag";
 import { CHEMS, ELS, elementsG } from "@/components/lab/value/data";
 import "../lab.css";
 import "./value.css";
@@ -56,6 +57,7 @@ export default function RecoveryValuePage() {
                 </p>
                 <h1>회수 가치 계산실</h1>
                 <p className="rc-tag">다 쓴 배터리 1 kg 속 금속, 얼마나 되찾나</p>
+                <HeroTag />
               </div>
               <div className="rc-hero-side">
                 <p className="rc-lead">
@@ -84,8 +86,8 @@ export default function RecoveryValuePage() {
                 <em className="lab-h2sub">셀 종류 다섯 — 양극재가 다르다</em>
               </h2>
               <p className="rv-p">
-                전기차 배터리는 양극에 무엇을 쓰느냐로 이름이 갈려요. 니켈 · 망간 · 코발트를 섞은 NMC 셋, 망간 대신 알루미늄을 넣은 NCA, 니켈 · 코발트 없이 철과 인을 쓰는 LFP. 하나를 고르면 아래 세 절이 모두 그 종류로 바뀌어요. 에너지 밀도는 같은 연구소가
-                계산한 400마일(약 640 km) 승용차 팩 값이에요. <Cite src={["D2"]} />
+                전기차 배터리는 양극에 무엇을 쓰느냐로 이름이 갈려요. 니켈 · 망간 · 코발트를 섞은 NMC 셋, 망간 대신 알루미늄을 넣은 NCA, 니켈 · 코발트 없이 철과 인을 쓰는 LFP. 하나를 고르면 아래 세 절이 모두 그 종류로
+                바뀌어요. 에너지 밀도는 같은 연구소가 계산한 400마일(약 640 km) 승용차 팩 값이에요. <Cite src={["D2"]} />
               </p>
               <ChemPicker />
               <BandKey />
@@ -97,7 +99,8 @@ export default function RecoveryValuePage() {
                 <em className="lab-h2sub">값나가는 건 4분의 1</em>
               </h2>
               <p className="rv-p">
-                팩은 셀만으로 되어 있지 않아요. 모듈을 묶는 강철, 케이스와 집전체의 알루미늄, 전해액, 냉각액까지 무게를 나눠 가져요. 니켈 · 코발트 · 리튬은 거의 다 <Term id="cam">양극 활물질</Term>이라는 가루 하나에 들어 있어요.
+                팩은 셀만으로 되어 있지 않아요. 모듈을 묶는 강철, 케이스와 집전체의 알루미늄, 전해액, 냉각액까지 무게를 나눠 가져요. 니켈 · 코발트 · 리튬은 거의 다 <Term id="cam">양극 활물질</Term>이라는 가루 하나에 들어
+                있어요.
               </p>
               <figure className="rc-panel rv-panel">
                 <PackBar />
@@ -110,7 +113,8 @@ export default function RecoveryValuePage() {
                 <em className="lab-h2sub">화학식으로 계산한 분석 성적서</em>
               </h2>
               <p className="rv-p">
-                양극재의 화학식을 알면 그 가루 속 각 원소의 무게 비율이 원자량으로 정해져요. 그 비율에 팩 속 양극재 무게를 곱하면 원소 무게가 나와요. NMC811 팩 1 kg이면 니켈만 {ni811} g이에요. 구리 · 알루미늄은 표의 무게를 그대로 쓰고, 리튬은 전해질에 든 몫까지 더했어요.
+                양극재의 화학식을 알면 그 가루 속 각 원소의 무게 비율이 원자량으로 정해져요. 그 비율에 팩 속 양극재 무게를 곱하면 원소 무게가 나와요. NMC811 팩 1 kg이면 니켈만 {ni811} g이에요. 구리 · 알루미늄은 표의
+                무게를 그대로 쓰고, 리튬은 전해질에 든 몫까지 더했어요.
               </p>
               <figure className="rc-panel rv-panel">
                 <AssaySheet />
@@ -123,8 +127,8 @@ export default function RecoveryValuePage() {
                 <em className="lab-h2sub">공정과 규정이 정하는 몫</em>
               </h2>
               <p className="rv-p">
-                들어 있다고 다 되찾는 건 아니에요. 원소마다 <Term id="recovery-rate">물질 회수율</Term>이 달라요. 팩을 통째로 녹이는 <Term id="pyro">건식제련</Term>은 무거운 금속만 합금으로 모으고, EU는 2027년과 2031년에 재활용 업체가 넘어야 할 최소 회수율을
-                정해 두었어요. <Cite src={["P18"]} />
+                들어 있다고 다 되찾는 건 아니에요. 원소마다 <Term id="recovery-rate">물질 회수율</Term>이 달라요. 팩을 통째로 녹이는 <Term id="pyro">건식제련</Term>은 무거운 금속만 합금으로 모으고, EU는 2027년과 2031년에
+                재활용 업체가 넘어야 할 최소 회수율을 정해 두었어요. <Cite src={["P18"]} />
               </p>
               <figure className="rc-panel rv-panel">
                 <RecoveryFlow />
