@@ -68,6 +68,8 @@ test.describe("모델 파일 (브라우저 없이)", () => {
 test.describe("해부도 화면", () => {
   test("3D로 돌고, 부품을 고르면 설명, 분해 막대로 층층이, 그림으로도 볼 수 있다", async ({ page }) => {
     test.setTimeout(120_000); // 소프트웨어 렌더링(CI)에서는 3D 준비가 느리다
+    // 카메라가 움직이는 동안은 매 프레임을 그려 소프트웨어 렌더링에서 화면이 멈춘 듯 느려진다 — 움직임 없이 바로 그 자리로
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/anatomy", { waitUntil: "load" });
     const gl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
     if (!gl) {
