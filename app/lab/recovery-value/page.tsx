@@ -12,13 +12,14 @@ import { PackBar } from "@/components/lab/value/PackBar";
 import { AssaySheet } from "@/components/lab/value/AssaySheet";
 import { RecoveryFlow } from "@/components/lab/value/RecoveryFlow";
 import { HeroTag } from "@/components/lab/value/HeroTag";
+import { PriceSection } from "@/components/lab/value/PriceSection";
 import { CHEMS, ELS, elementsG } from "@/components/lab/value/data";
 import "../lab.css";
 import "./value.css";
 
 export const metadata: Metadata = {
   title: "회수 가치 계산실",
-  description: "전기차 배터리 팩 1 kg 속에 니켈 · 코발트 · 리튬이 얼마나 들어 있고, 재활용 공정과 EU 규정에 따라 얼마나 되찾는지 공개 데이터로 다시 계산해 봅니다.",
+  description: "전기차 배터리 팩 1 kg 속에 니켈 · 코발트 · 리튬이 얼마나 들어 있고, 재활용 공정과 EU 규정에 따라 얼마나 되찾으며, 그 금속이 해마다 얼마짜리였는지 공개 데이터로 다시 계산해 봅니다.",
   openGraph: {
     type: "website",
     locale: "ko_KR",
@@ -71,6 +72,7 @@ export default function RecoveryValuePage() {
                     { k: "셀 종류", v: `${CHEMS.length}가지` },
                     { k: "원소", v: `${ELS.length}가지` },
                     { k: "기준", v: "전기 승용차 팩 1 kg" },
+                    { k: "시세", v: "2021–2025 USGS" },
                   ]}
                 />
               </div>
@@ -135,9 +137,23 @@ export default function RecoveryValuePage() {
               </figure>
             </section>
 
+            <section className="rc-sec" aria-labelledby="h-price">
+              <h2 id="h-price" className="rc-h2">
+                <span>5</span>얼마짜리인가
+                <em className="lab-h2sub">금속값은 해마다 흔들린다</em>
+              </h2>
+              <p className="rv-p">
+                되찾은 금속 무게에 그해 금속 시세를 곱하면 팩 속 금속이 얼마짜리인지 나와요. 시세는 미국 지질조사국이 해마다 내는 광물 요약집의 연평균값을 썼어요. 같은 팩이라도 탄산리튬 값이 다섯 배로 뛴 2022년엔 리튬이
+                니켈보다 값나갔고, 2024년엔 그 몫이 크게 줄었어요. <Cite src={["D3"]} />
+              </p>
+              <figure className="rc-panel rv-panel">
+                <PriceSection />
+              </figure>
+            </section>
+
             <section className="rc-sec" aria-labelledby="h-limit">
               <h2 id="h-limit" className="rc-h2">
-                <span>5</span>한계
+                <span>6</span>한계
               </h2>
               <ul className="lab-limits">
                 <li>
@@ -153,13 +169,20 @@ export default function RecoveryValuePage() {
                   <span>흑연 · 전해액 용매 · 강철 · 플라스틱도 재활용되지만 여기서는 무게만 보였어요. LFP의 철 · 인도 셈하지 않았어요.</span>
                 </li>
                 <li>
-                  <b>무게까지만</b>
-                  <span>되찾은 금속이 얼마짜리인지는 금속 가격에 달려 있는데, 가격은 해마다 크게 흔들려요. 이 페이지는 무게까지만 다뤘어요.</span>
+                  <b>시세로 셈한 위쪽 끝</b>
+                  <span>
+                    되찾은 금속을 거래소 · 시장 연평균 시세 그대로 팔았다고 셈했어요. 실제 재활용 업체는 시세의 일부만 받고 공정비를 내므로 손에 쥐는 돈은 이보다 훨씬 적어요. 2025년 시세는 USGS 추정이고, 물가는 보정하지
+                    않았어요.
+                  </span>
+                </li>
+                <li>
+                  <b>가격 기준이 원소마다 다름</b>
+                  <span>니켈 · 코발트 · 구리는 런던금속거래소 현금가, 리튬은 배터리급 탄산리튬 값을 리튬 무게로 바꾼 값, 망간은 광석 값, 알루미늄은 미국 시장 잉곳 값이에요. 같은 해라도 거래 형태가 달라요.</span>
                 </li>
               </ul>
             </section>
 
-            <RefsSection slug="recycling" papers={[2, 4]} other={["D2", "P18"]} note="원소 무게 계산은 이 페이지의 components/lab/value/data.ts에 있습니다." />
+            <RefsSection slug="recycling" papers={[2, 4]} other={["D2", "D3", "P18"]} note="원소 무게 계산은 components/lab/value/data.ts, 시세 환산은 components/lab/value/price.ts에 있습니다." />
           </div>
         </ValueProvider>
       </main>

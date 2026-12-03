@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { perKg, valueKWh, valueKg, LI_IN_LCE } from "../components/lab/value/price";
 import { CHEM_IDS, GROUPS, T12_ROWS, camFrac, chemById, elementsG, groupPct, recoveredG, sumG, wt } from "../components/lab/value/data";
 
 /* LAB 05 회수 가치 계산실 — 옮겨 적은 표 · 화학식 계산 · 회수 몫 · 화면 */
@@ -42,6 +43,18 @@ test.describe("계산 (브라우저 없이)", () => {
     expect(recoveredG("NMC811", "pyro").Li).toBe(0);
     expect(sumG(recoveredG("NMC811", "max"))).toBeCloseTo(sumG(elementsG("NMC811")), 6);
   });
+  test("시세 환산: USGS 인쇄값 → 원소 1 kg당 달러, 팩 값", () => {
+    expect(LI_IN_LCE * 100).toBeCloseTo(18.79, 1);
+    expect(perKg("Li", 2022)).toBeCloseTo(339.1, 0); // 63,700 $/t 탄산리튬
+    expect(perKg("Co", 2024)).toBeCloseTo(26.1, 1); // 11.84 $/lb
+    expect(perKg("Cu", 2025)).toBeCloseTo(9.7, 1); // 440 ¢/lb
+    expect(perKg("Mn", 2021)).toBeCloseTo(0.527, 3); // 5.27 $/mtu
+    expect(valueKg("NMC811", "eu2031", 2024)).toBeCloseTo(3.98, 1);
+    expect(valueKWh("NMC811", "eu2031", 2022)).toBeCloseTo(48.1, 0);
+    expect(valueKWh("NMC811", "eu2031", 2024)).toBeCloseTo(19.6, 0);
+    // 건식은 리튬을 못 되찾아 2022 리튬 급등의 덕을 거의 못 본다
+    expect(valueKWh("LFP", "pyro", 2022)).toBeLessThan(valueKWh("LFP", "eu2031", 2022) / 4);
+  });
 });
 
 test.describe("화면", () => {
@@ -74,5 +87,20 @@ test.describe("화면", () => {
     await expect(page.locator("#ref-D2")).toContainText("Argonne");
     await expect(page.locator("#ref-P18")).toContainText("2023/1542");
     expect(errors).toEqual([]);
+  });
+  test("5절: 해를 바꾸면 값이 바뀌고, 꺾은선 칸을 눌러도 바뀐다", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/lab/recovery-value");
+    const sec = page.locator("section[aria-labelledby=h-price]");
+    await expect(sec.locator(".rv-years button[aria-checked='true']")).toHaveText("2024");
+    await expect(sec.locator(".rv-worth-cell.main b")).toHaveText("$19.6");
+    await sec.locator(".rv-years button", { hasText: "2022" }).click();
+    await expect(sec.locator(".rv-worth-cell.main b")).toHaveText("$48.1");
+    await expect(sec.locator(".rv-worth-cell").nth(2)).toContainText("리튬");
+    // 키보드: → 로 2023
+    await sec.locator(".rv-years button[aria-checked='true']").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(sec.locator(".rv-years button[aria-checked='true']")).toHaveText("2023");
+    await expect(page.locator("#ref-D3")).toContainText("Mineral Commodity Summaries 2026");
   });
 });
