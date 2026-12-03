@@ -11,6 +11,7 @@ import TitleBlock from "@/components/TitleBlock";
 import { PRESETS } from "@/components/lab/control/presets";
 import { comm } from "@/data/lab/essData";
 import { CELLS, holdOut } from "@/components/lab/soh/data";
+import { CHEMS, T12_ROWS, elementsG, recoveredG, sumG } from "@/components/lab/value/data";
 import "./lab.css";
 
 const run = buildRun(parseCsv(readFileSync(path.join(process.cwd(), "public/lab/comm_run1.csv"), "utf8")));
@@ -116,6 +117,29 @@ const LABS = [
       { k: "빠른 진단 오차", v: `±${Math.round(Math.min(...rm))}~${Math.round(Math.max(...rm))} %p` },
     ],
     go: "진단실 열기",
+  },
+  {
+    no: "LAB 05",
+    when: "12월 3일",
+    kind: "공개",
+    solo: true,
+    steps: ["시료", "팩 성분", "원소", "회수"],
+    takes: [
+      { from: "아르곤", what: `셀 ${CHEMS.length}종 · 재료 ${T12_ROWS.length}가지` },
+      { from: "EU", what: "회수 목표 2027 · 2031" },
+    ],
+    href: "/lab/recovery-value",
+    img: { src: "/lab/value-still.webp", w: 1200, h: 582, pos: "center" },
+    mark: "public" as const,
+    tag: "공개 데이터 · 팩 구성 재계산",
+    title: "회수 가치 계산실",
+    desc: "LAB 04에서 재활용으로 보낸 셀의 다음 칸이에요. 미국 아르곤 국립연구소가 공개한 전기차 팩 구성과 양극재 화학식으로 팩 1 kg 속 니켈 · 코발트 · 리튬을 다시 계산하고, 건식제련과 EU 회수 목표가 그중 얼마를 되찾게 하는지 대 봐요.",
+    nums: [
+      { k: "셀 종류", v: `${CHEMS.length}가지` },
+      { k: "NMC811 니켈", v: `${Math.round(elementsG("NMC811").Ni)} g/kg` },
+      { k: "EU 2031 회수", v: `${Math.round((sumG(recoveredG("NMC811", "eu2031")) / sumG(elementsG("NMC811"))) * 100)} %` },
+    ],
+    go: "계산실 열기",
   },
 ];
 

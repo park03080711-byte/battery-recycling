@@ -15,6 +15,7 @@ const pages = [
   "/lab/virtual-esp32",
   "/lab/control-room",
   "/lab/remaining-life",
+  "/lab/recovery-value",
 ];
 
 for (const path of pages) {
