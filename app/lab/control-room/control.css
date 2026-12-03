@@ -59,7 +59,7 @@
   font-feature-settings: "tnum";
 }
 .cr-body { display: grid; gap: 16px; }
-.cr-console.is-idle .cr-body { opacity: 0.42; }
+.cr-console.is-idle .cr-body { opacity: 0.55; }
 
 .cr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; font-size: 13px; color: var(--cr-sub); }
 .cr-name { font-weight: 800; color: var(--cr-ink); }
@@ -210,6 +210,8 @@
 .cr-line.cur { stroke: #5d6f86; stroke-width: 1.6; }
 .cr-ax.strong { font-weight: 700; fill: var(--cr-sub); }
 .cr-line { fill: none; stroke: var(--cr-data); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cr-preview { fill: none; stroke: var(--cr-data); stroke-opacity: 0.45; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+.cr-preview-t { font-family: var(--cr-mono); font-size: 11.5px; font-weight: 700; fill: var(--cr-data); }
 .cr-now { fill: var(--cr-paper); stroke: var(--cr-data); stroke-width: 2; }
 .cr-now.l1 { stroke: var(--cr-l1); } .cr-now.l2 { stroke: var(--cr-l2); } .cr-now.l3 { stroke: var(--cr-l3); }
 .cr-dim path { fill: none; stroke: var(--cr-ink); stroke-width: 1; }

@@ -38,6 +38,7 @@
   --sp-2: 16px;
   --sp-3: 24px;
   --sp-4: 32px;
+  --sp-5: 40px;
   --sp-6: 48px;
   --sp-8: 64px;
   --sp-12: 96px;
@@ -841,6 +842,16 @@ img, svg { display: block; max-width: 100%; }
   line-height: 1.8;
 }
 .footer-bottom strong { color: #d6dae0; font-weight: 600; }
+/* 좁은 화면: 링크를 한 줄에 하나씩 쌓지 않고 줄 안에 흘려 짧게 */
+@media (max-width: 700px) {
+  .footer-top { gap: var(--sp-4); padding: var(--sp-6) 20px var(--sp-3); }
+  .footer-slogan { font-size: var(--fs-md); }
+  .footer-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; }
+  .footer-links > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-top: 12px; border-top: 1px solid #2a2f37; }
+  .footer-links h2 { flex: 0 0 100%; margin: 0 0 4px; }
+  .footer-links a { display: inline-flex; align-items: center; min-height: 32px; padding: 0; font-size: 13px; }
+  .footer-bottom { padding: var(--sp-3) 20px var(--sp-5); }
+}
 
 .page-title { text-align: center; padding: var(--sp-12) 0 var(--sp-6); }
 .page-title .no { display: inline-block; font-size: var(--fs-lg); font-weight: 800; color: var(--layer, var(--blue)); }
@@ -987,8 +998,34 @@ img, svg { display: block; max-width: 100%; }
 .rx-tags-h { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 2px; }
 .rx-tags a { display: inline-grid; place-items: center; min-width: 32px; height: 26px; padding: 0 8px; border-radius: 7px; background: #eef3fb; color: var(--blue); font-size: 12px; font-weight: 800; text-decoration: none; }
 .rx-tags a:hover { background: var(--blue); color: #fff; }
+/* 분류 바로가기 · 보기 방식 (고정 막대 둘째 줄) */
+.rx-jump { display: flex; align-items: center; gap: 8px 14px; margin-top: 8px; }
+.rx-jump nav { display: flex; flex: 1; min-width: 0; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.rx-jump nav::-webkit-scrollbar { display: none; }
+.rx-jump nav a { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--bg-soft, #f1f4f9); color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.rx-jump nav a b { color: var(--blue); font-weight: 800; }
+.rx-jump nav a:hover { background: #e3eaf7; color: var(--ink); }
+.rx-view { flex: none; display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bg-soft, #f1f4f9); }
+.rx-view button { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.rx-view button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(23, 32, 51, 0.15); }
+/* 촘촘히 보기: 카드 대신 줄, DOI 줄은 접고 인용 주제는 오른쪽에 */
+.rx.is-dense .ref-list { gap: 0; margin-top: 4px; }
+.rx.is-dense .ref-item { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 9px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; line-height: 1.45; }
+.rx.is-dense .ref-item > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: start; }
+.rx.is-dense .ref-item .rt { grid-column: 1; font-size: 13.5px; }
+.rx.is-dense .ref-item .rm { grid-column: 1; margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rx.is-dense .ref-item .rx-ids { display: none; }
+.rx.is-dense .rx-tags { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; flex-wrap: nowrap; }
+.rx.is-dense .rx-tags-h { display: none; }
+.rx.is-dense .rx-tags a { min-width: 28px; height: 22px; font-size: 11.5px; }
+.rx.is-dense .ref-stats { display: none; }
 @media (max-width: 700px) {
   .rx-bar { margin: 0 -20px; padding: 8px 20px 10px; }
+  .rx-jump { gap: 8px; }
+  .rx-jump nav a { height: 28px; padding: 0 10px; font-size: 12px; }
+  .rx.is-dense .ref-item { grid-template-columns: 36px minmax(0, 1fr); gap: 6px; }
+  .rx.is-dense .ref-item > div { grid-template-columns: minmax(0, 1fr); }
+  .rx.is-dense .rx-tags { grid-column: 1; grid-row: auto; margin-top: 4px; }
   .rx-field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .rx-q { flex-basis: 100%; }
   .rx-t { flex: 1 1 0; }
