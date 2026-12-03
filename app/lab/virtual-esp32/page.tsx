@@ -3,6 +3,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import { SimLab } from "@/components/lab/sim/SimLab";
 import { SimValidation } from "@/components/lab/sim/SimValidation";
+import { SimHeroCard } from "@/components/lab/sim/SimHeroCard";
 import { MODEL } from "@/components/lab/sim/engine";
 import { CARDS, ENVS, PARTS } from "@/components/lab/sim/catalog";
 import Term from "@/components/Term";
@@ -41,7 +42,8 @@ export default function VirtualEspPage() {
                 <li aria-current="page">가상 ESP32</li>
               </ol>
             </nav>
-            <div className="rc-title sim-title">
+            <div className="sim-hero">
+              <div className="rc-title sim-title">
               <p className="rc-meta">
                 <span className="rc-chip">
                   <b>LAB 02</b> 모의실험
@@ -76,6 +78,8 @@ export default function VirtualEspPage() {
                   <b>4</b> 실행 → 성적표
                 </li>
               </ol>
+              </div>
+              <SimHeroCard parts={PARTS.length} envs={ENVS.length} cards={CARDS.length} />
             </div>
           </div>
         </header>
