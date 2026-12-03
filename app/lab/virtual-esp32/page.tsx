@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import { LabMotif } from "@/components/lab/LabMotif";
 import { SimLab } from "@/components/lab/sim/SimLab";
 import { SimValidation } from "@/components/lab/sim/SimValidation";
 import { SimHeroCard } from "@/components/lab/sim/SimHeroCard";
@@ -30,6 +31,7 @@ export default function VirtualEspPage() {
     <div className="rc lab">
       <main id="main">
         <header className="rc-head sim-head">
+          <LabMotif kind="sim" />
           <div className="rc-wrap">
             <nav className="rc-crumb" aria-label="현재 위치">
               <ol>

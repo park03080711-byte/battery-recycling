@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import { LabMotif } from "@/components/lab/LabMotif";
 import Mark from "@/components/Mark";
 import Term from "@/components/Term";
 import TitleBlock from "@/components/TitleBlock";
@@ -37,6 +38,7 @@ export default function RecoveryValuePage() {
     <div className="rc lab rv">
       <main id="main">
         <header className="rc-head">
+          <LabMotif kind="value" />
           <div className="rc-wrap">
             <nav className="rc-crumb" aria-label="현재 위치">
               <ol>
