@@ -147,5 +147,8 @@ test.describe("해부도 화면", () => {
     await page.goto("/lab", { waitUntil: "load" });
     await page.locator("header button[aria-expanded]").last().click();
     await expect(page.locator('.mobile-nav a[href="/lab/remaining-life"]')).toBeVisible();
+    // 데스크톱용 메가 메뉴가 전체 메뉴 위에 겹쳐 뜨면 안 된다(가로로 잘리고 목록을 가린다)
+    await expect(page.locator(".mega")).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
   });
 });
