@@ -8,8 +8,26 @@ import type { Sample, SimEvent } from "./engine";
 const LVC = ["var(--lv0)", "var(--lv1)", "var(--lv2)", "var(--lv3)"];
 const C_FW = "#3b5bdb";
 const C_TRUE = "#172033";
+const C_PREV = "#8b93a7";
 
-export function SimChart({ samples, duration, th, events, event = null }: { samples: Sample[]; duration: number; th: { c: number; w: number; d: number } | null; events: SimEvent[]; event?: { t: number; label: string } | null }) {
+/** 흐린 선: preview = 이 설정으로 돌리면 그려질 선(실행 전 · 실행 중), prev = 직전 실행 */
+export type Ghost = { kind: "preview" | "prev"; samples: Sample[]; label: string };
+
+export function SimChart({
+  samples,
+  duration,
+  th,
+  events,
+  event = null,
+  ghosts = [],
+}: {
+  samples: Sample[];
+  duration: number;
+  th: { c: number; w: number; d: number } | null;
+  events: SimEvent[];
+  event?: { t: number; label: string } | null;
+  ghosts?: Ghost[];
+}) {
   const [ref, W] = useWidth<HTMLDivElement>(640);
   const [hover, setHover] = useState<number | null>(null);
   const narrow = W < 520;
@@ -17,15 +35,15 @@ export function SimChart({ samples, duration, th, events, event = null }: { samp
   const m = { l: 40, r: narrow ? 12 : 64, t: 26, b: 52 };
   const iw = W - m.l - m.r,
     ih = H - m.t - m.b;
-  const vals = samples.flatMap((s) => [s.truth, s.dT ?? 0]);
+  const vals = [...samples, ...ghosts.flatMap((g) => g.samples)].flatMap((s) => [s.truth, s.dT ?? 0]);
   const yMin = Math.min(-1, Math.floor(Math.min(0, ...vals)));
   const yMax = Math.max(7, Math.ceil(Math.max(0, ...vals)));
   const x = (t: number) => m.l + (t / duration) * iw;
   const y = (v: number) => m.t + (1 - (v - yMin) / (yMax - yMin)) * ih;
-  const line = (pick: (s: Sample) => number | null) => {
+  const line = (pick: (s: Sample) => number | null, src: Sample[] = samples) => {
     let d = "";
     let pen = false;
-    for (const s of samples) {
+    for (const s of src) {
       const v = pick(s);
       if (v === null || Number.isNaN(v)) {
         pen = false;
@@ -64,6 +82,12 @@ export function SimChart({ samples, duration, th, events, event = null }: { samp
   return (
     <div className="lab-chart">
       <div className="lab-legend static" aria-hidden="true">
+        {ghosts.map((g) => (
+          <span key={g.kind} className={`sim-ghost-key ${g.kind}`}>
+            <i />
+            {g.label}
+          </span>
+        ))}
         {hasFw && (
           <span>
             <i style={{ background: C_FW }} />
@@ -80,7 +104,14 @@ export function SimChart({ samples, duration, th, events, event = null }: { samp
         </span>
       </div>
       <div ref={ref} className="lab-plot">
-        <svg width={W} height={H} role="img" aria-label="시간에 따른 ΔT 그래프. 위쪽 띠는 판정 단계, 아래쪽 띠는 히터가 켜진 구간." onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
+        <svg
+          width={W}
+          height={H}
+          role="img"
+          aria-label={`시간에 따른 ΔT 그래프. 위쪽 띠는 판정 단계, 아래쪽 띠는 히터가 켜진 구간.${ghosts.map((g) => ` 흐린 선: ${g.label}.`).join("")}`}
+          onPointerMove={onMove}
+          onPointerLeave={() => setHover(null)}
+        >
           {ticks(yMin, yMax, yMax - yMin > 8 ? 2 : 1).map((v) => (
             <g key={v}>
               <line x1={m.l} x2={m.l + iw} y1={y(v)} y2={y(v)} className="lab-grid" />
@@ -133,6 +164,15 @@ export function SimChart({ samples, duration, th, events, event = null }: { samp
               </text>
             </g>
           )}
+          {ghosts.map((g) => {
+            const fw = g.samples.some((s) => s.dT !== null);
+            const d = line((s) => (fw ? s.dT : s.truth), g.samples);
+            return g.kind === "preview" ? (
+              <path key={g.kind} d={d} fill="none" stroke={C_FW} strokeOpacity={0.18} strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" className="sim-ghost" />
+            ) : (
+              <path key={g.kind} d={d} fill="none" stroke={C_PREV} strokeWidth={1.8} strokeLinejoin="round" className="sim-ghost" />
+            );
+          })}
           <path d={line((s) => s.truth)} fill="none" stroke={C_TRUE} strokeWidth={2} strokeDasharray="6 4" strokeLinejoin="round" />
           {hasFw && <path d={line((s) => s.dT)} fill="none" stroke={C_FW} strokeWidth={2.2} strokeLinejoin="round" />}
           {cuts.map((c, i) => (
@@ -141,9 +181,7 @@ export function SimChart({ samples, duration, th, events, event = null }: { samp
               <path d="M-3,-3 L3,3 M3,-3 L-3,3" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
             </g>
           ))}
-          {last && (
-            <circle cx={x(last.t)} cy={y(last.dT ?? last.truth)} r={4.5} fill={last.dT !== null ? C_FW : C_TRUE} stroke="#fff" strokeWidth={2} />
-          )}
+          {last && <circle cx={x(last.t)} cy={y(last.dT ?? last.truth)} r={4.5} fill={last.dT !== null ? C_FW : C_TRUE} stroke="#fff" strokeWidth={2} />}
           {hs && (
             <g>
               <line x1={x(hs.t)} x2={x(hs.t)} y1={m.t - 10} y2={m.t + ih + 16} className="lab-cross" />

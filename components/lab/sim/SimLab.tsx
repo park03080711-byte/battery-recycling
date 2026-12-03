@@ -5,17 +5,20 @@ import Mark, { EVIDENCE_KIND } from "@/components/Mark";
 import { Fragment, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { LV_NAME } from "../useWidth";
 import { ADC1, ADC2, CARDS, ENVS, EXPECT_LABEL, FLASH, GPIOS, INPUT_ONLY, PARTS, LATER, autoPins, cardUsable, defaultCards, defaultFlags, defaultParams, defaultPins, type CardId, type EnvId, type Flags, type PartId, type PinIssue } from "./catalog";
-import { SEED, Sim, defaultPresent, allParts, type Config, type Score } from "./engine";
+import { SEED, Sim, defaultPresent, allParts, type Config, type Sample, type Score } from "./engine";
+import { SimMissions } from "./SimMissions";
 import { PcPanel } from "./PcPanel";
 import { SimTests } from "./SimTests";
 import { SimOnRecord } from "./SimOnRecord";
 import { genCode } from "./codegen";
 import { SimStage } from "./SimStage";
-import { SimChart } from "./SimChart";
+import { SimChart, type Ghost } from "./SimChart";
 import { decodeCfg, describe, encodeCfg } from "./share";
 
 type Tab = "env" | "parts" | "rules" | "code";
 type RunRec = { id: number; env: string; change: string; score: Score };
+/** 끝까지 돈 실행(흐린 비교선용) */
+type Done = { key: string; env: EnvId; variant: string; samples: Sample[]; label: string };
 
 const TABS: { id: Tab; n: number; label: string }[] = [
   { id: "env", n: 1, label: "환경" },
@@ -50,6 +53,8 @@ export function SimLab() {
   const [playing, setPlaying] = useState(false);
   const [tab, setTab] = useState<Tab>("env");
   const [runs, setRuns] = useState<RunRec[]>([]);
+  const [lastRec, setLastRec] = useState<{ env: string; verdict: Score["verdict"] } | null>(null);
+  const [dones, setDones] = useState<Done[]>([]);
   const [, bump] = useReducer((x: number) => x + 1, 0);
 
   const cfg: Config = useMemo(() => ({ env, variant, present, pins, cards, params, flags, seed: SEED }), [env, variant, present, pins, cards, params, flags]);
@@ -126,6 +131,10 @@ export function SimLab() {
     const e = s.env;
     const rec: RunRec = { id: ++runId.current, env: e.name + (e.variants ? ` (${e.variants.find((v) => v.id === variant)?.name})` : ""), change: describe(cfg), score: s.score() };
     setRuns((r) => [...r, rec].slice(-3));
+    setLastRec({ env, verdict: rec.score.verdict });
+    const key = JSON.stringify(cfg);
+    const d: Done = { key, env, variant, samples: s.samples.slice(), label: describe(cfg) || "기본 설정" };
+    setDones((ds) => [...ds.filter((x) => x.key !== key), d].slice(-2));
   };
 
   // 재생 루프
@@ -163,6 +172,27 @@ export function SimLab() {
   const score = done ? s.score() : null;
   const errs = s.issues.filter((i) => i.sev === "err").length;
   const dtOn = cards.dt && has("ds");
+  // 흐린 선: 실행 전 · 중엔 이 설정으로 끝까지 돌린 '미리보기', 같은 환경의 다른 설정으로 끝까지 돈 직전 실행
+  const preview = useMemo(() => new Sim(cfg).runAll().samples, [cfg]);
+  const curKey = JSON.stringify(cfg);
+  const prev = [...dones].reverse().find((d) => d.key !== curKey && d.env === env && d.variant === variant);
+  const ghosts: Ghost[] = [
+    ...(prev ? [{ kind: "prev" as const, samples: prev.samples, label: `직전 실행 · ${prev.label.length > 28 ? prev.label.slice(0, 27) + "…" : prev.label}` }] : []),
+    ...(!done ? [{ kind: "preview" as const, samples: preview, label: s.t === 0 ? "미리보기 — 실행하면 이 길로 그려져요" : "미리보기" }] : []),
+  ];
+
+  /* 모바일: 위쪽 숫자판이 화면 밖이면 아래에 작은 상태바 */
+  const hudRef = useRef<HTMLDListElement>(null);
+  const chartRef = useRef<HTMLElement>(null);
+  const [hudSeen, setHudSeen] = useState(true);
+  useEffect(() => {
+    const el = hudRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([x]) => setHudSeen(x.isIntersecting), { rootMargin: "-56px 0px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const showBar = !hudSeen && (playing || s.t > 0);
 
   const play = () => {
     if (done) {
@@ -264,7 +294,7 @@ export function SimLab() {
             </span>
           </div>
 
-          <dl className="sim-hud">
+          <dl className="sim-hud" ref={hudRef}>
             <div>
               <dt>ΔT</dt>
               <dd>{has("ds") ? (s.fault ? "nan" : fmt(cur?.dT, 2)) : "센서 없음"}<small>{has("ds") && !s.fault ? " °C" : ""}</small></dd>
@@ -337,10 +367,10 @@ export function SimLab() {
       </div>
 
       <div className="sim-mid">
-        <figure className="rc-panel sim-chart">
-          <SimChart samples={s.samples} duration={envObj.duration} th={dtOn ? { c: params["dt.c"], w: params["dt.w"], d: params["dt.d"] } : null} events={s.events} event={envObj.event !== undefined ? { t: envObj.event, label: envObj.eventLabel ?? "" } : null} />
+        <figure className="rc-panel sim-chart" ref={chartRef}>
+          <SimChart samples={s.samples} duration={envObj.duration} th={dtOn ? { c: params["dt.c"], w: params["dt.w"], d: params["dt.d"] } : null} events={s.events} event={envObj.event !== undefined ? { t: envObj.event, label: envObj.eventLabel ?? "" } : null} ghosts={ghosts} />
           <figcaption>
-            파란 선은 ESP32가 센서로 읽어 계산한 ΔT, 검은 점선은 모의실험만 아는 실제 셀 온도예요. 둘이 벌어지면 센서가 셀을 제대로 못 느끼는 거예요. 위 색 띠는 판정 단계, × 는 히터를 끊은 순간.
+            파란 선은 ESP32가 센서로 읽어 계산한 ΔT, 검은 점선은 모의실험만 아는 실제 셀 온도예요. 둘이 벌어지면 센서가 셀을 제대로 못 느끼는 거예요. 위 색 띠는 판정 단계, × 는 히터를 끊은 순간. 굵고 흐린 파란 길은 실행 전에 미리 계산한 미리보기, 회색 선은 같은 환경에서 다른 설정으로 끝까지 돌린 직전 실행이에요.
           </figcaption>
         </figure>
         <Serial lines={s.log} />
@@ -369,11 +399,35 @@ export function SimLab() {
             </p>
           </div>
         )}
-        {runs.length > 0 && <Compare runs={runs} clear={() => setRuns([])} />}
+        {runs.length > 0 && <Compare runs={runs} clear={() => { setRuns([]); setDones([]); }} />}
       </section>
 
+      <SimMissions cfg={cfg} lastRec={lastRec} />
       <SimTests cfg={cfg} />
       <SimOnRecord cfg={cfg} />
+
+      {showBar && (
+        <div className="sim-minibar" role="region" aria-label="실행 상태">
+          <span className="lab-pill" data-lv={s.level}>
+            {s.bootFail ? "꺼짐" : LV_NAME[s.level]}
+          </span>
+          <span className="sim-minibar-v">
+            <small>ΔT</small>
+            {has("ds") && !s.fault ? fmt(cur?.dT, 2) : "—"}
+          </span>
+          <span className="sim-minibar-v">
+            <small>히터</small>
+            {s.power ? "켜짐" : "꺼짐"}
+          </span>
+          <span className="sim-minibar-v lab-mono">{s.t.toFixed(0)} s</span>
+          <button type="button" className="lab-btn sm" onClick={() => chartRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+            그래프
+          </button>
+          <button type="button" className="lab-btn sm primary" onClick={play} aria-label={playing ? "멈춤" : done ? "다시 실행" : "이어서 실행"}>
+            {playing ? "❚❚" : done ? "↻" : "▶"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -382,7 +436,10 @@ export function SimLab() {
 function EnvPane({ env, setEnv, variant, setVariant }: { env: EnvId; setEnv: (e: EnvId) => void; variant: string; setVariant: (v: string) => void }) {
   return (
     <div className="sim-envs">
-      <p className="sim-hint">어떤 상황에서 시험할지 고르세요. 바꾸면 처음부터 다시 시작해요.</p>
+      <p className="sim-hint">
+        어떤 상황에서 시험할지 고르세요. 바꾸면 처음부터 다시 시작해요.<span className="sim-swipe">옆으로 넘기면 {ENVS.length}가지 →</span>
+      </p>
+      <div className="sim-env-list">
       {ENVS.map((e, i) => (
         <Fragment key={e.id}>
         {(i === 0 || ENVS[i - 1].group !== e.group) && <p className="sim-group-h">{{ temp: "온도 — LAB 01 실측 부품으로", site: "현장 — 키트 부품이 필요해요", comm: "관제 통신 — LAB 01 통신 실험 기반" }[e.group]}</p>}
@@ -410,6 +467,7 @@ function EnvPane({ env, setEnv, variant, setVariant }: { env: EnvId; setEnv: (e:
         </div>
         </Fragment>
       ))}
+      </div>
       <div className="sim-soon">
         <b>2차에서 더할 것</b>
         <ul>
