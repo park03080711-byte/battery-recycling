@@ -4,7 +4,7 @@
  *  - 문자 출처: 문헌 목록 밖의 정책 · 기업 · 바탕 보고서 자료 (아래 extraSources)
  */
 export type Level = "paper" | "policy" | "company" | "judgement";
-export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2";
+export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2" | "D3";
 export type Src = number | Extra;
 
 export const levelLabel: Record<Level, string> = {
@@ -44,6 +44,7 @@ export const extraSources: Record<Extra, { title: string; note: string; label: s
   C2: { title: "THOTH(토트) DisMantleBot — CES 2025 혁신상(Innovation Awards) 수상작 소개 페이지 (CES 주관사 CTA)", note: "기업 자체 발표 · 외부 검증 전", label: "기업" },
   D1: { title: "B. Saha, K. Goebel (2007). Battery Data Set — NASA Prognostics Data Repository, NASA Ames Research Center (셀 B0005 · B0006 · B0007 · B0018). 원본 .mat 그대로 담은 GitHub 사본(XiuzeZhou/RUL)에서 받아 처리", note: "공개 데이터 · 미국 정부 공개 자료", label: "NASA" },
   D2: { title: "R.K. Iyer, J.C. Kelly (2023). Updates to Lithium-Ion Battery Material Composition for Vehicles. Argonne National Laboratory, GREET 기술 문서 — 표 5(전기 승용차 팩 Wh/kg) · 표 12(400마일 전기 승용차 팩 재료 무게 비율, BatPaC 5.1 계산값). greet.anl.gov/files/battery_updates", note: "미국 국립연구소 공개 자료 · 모델 계산값(실측 아님)", label: "아르곤" },
+  D3: { title: "U.S. Geological Survey (2026). Mineral Commodity Summaries 2026 — 니켈 · 코발트 · 리튬 · 망간 · 구리 · 알루미늄 장의 Salient Statistics 가격 줄(2021–2025, 2025는 추정). 리튬 가격은 Benchmark Mineral Intelligence 인용. pubs.usgs.gov/periodicals/mcs2026", note: "미국 정부 공개 자료 · 연평균 시세", label: "USGS" },
   R: { title: "폐배터리 리사이클링 기술 분석 보고서 (2026.9) — 본 사이트의 바탕 보고서", note: "조사자 정리 · 판단", label: "보고서" },
 };
 
