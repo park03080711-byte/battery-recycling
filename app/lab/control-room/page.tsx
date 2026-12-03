@@ -3,6 +3,7 @@ import Link from "next/link";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import Footer from "@/components/Footer";
+import { LabMotif } from "@/components/lab/LabMotif";
 import { ControlRoom } from "@/components/lab/control/ControlRoom";
 import { buildRun, parseCsv, reach, RULE } from "@/components/lab/control/engine";
 import { PRESETS } from "@/components/lab/control/presets";
@@ -44,6 +45,7 @@ export default function ControlRoomPage() {
     <div className="rc lab">
       <main id="main">
         <header className="rc-head cr-head">
+          <LabMotif kind="control" />
           <div className="rc-wrap">
             <nav className="rc-crumb" aria-label="현재 위치">
               <ol>
