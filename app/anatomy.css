@@ -377,22 +377,41 @@
 
 .anat-note-foot { max-width: 880px; padding-bottom: 64px; margin-top: 4px; font-size: var(--fs-xs); color: var(--anat-muted); line-height: 1.6; }
 
-.anat-more { background: #fff; color: var(--text); padding: 88px 0; }
-.anat-more h2 { font-size: var(--fs-2xl); font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
-.anat-more p { margin-top: 12px; max-width: 720px; line-height: 1.8; }
-.anat-more .grid { margin-top: 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.anat-more .grid a {
-  display: block;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: inherit;
-  text-decoration: none;
-  transition: border-color 0.2s, transform 0.2s;
+.anat-more { padding: 24px 0 96px; border-top: 1px solid rgba(255, 255, 255, 0.08); background: radial-gradient(110% 80% at 30% 0%, #111a29 0%, #0b111c 55%, #070b12 100%); }
+.anat-more-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 40px; align-items: end; padding-top: 56px; }
+.anat-more-head .eyebrow { grid-column: 1 / -1; color: var(--anat-hi); }
+.anat-more h2 { font-size: var(--fs-2xl); font-weight: 700; color: var(--anat-ink); letter-spacing: -0.02em; }
+.anat-more-head p { grid-column: 1; max-width: 720px; margin: 4px 0 0; line-height: 1.8; color: var(--anat-muted); }
+.anat-more-count { grid-column: 2 !important; grid-row: 2 / span 2; align-self: end; margin: 0 !important; font-size: 14px; color: var(--anat-muted) !important; white-space: nowrap; }
+.anat-more-count b { font-size: 34px; font-weight: 800; color: var(--anat-hi); font-variant-numeric: tabular-nums; }
+.anat-map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 36px 0 0; padding: 0; list-style: none; }
+.anat-map > li { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--anat-line); border-radius: 10px; background: rgba(255, 255, 255, 0.03); overflow: hidden; transition: border-color 0.2s, transform 0.2s; }
+.anat-map > li:hover { border-color: rgba(245, 196, 0, 0.55); transform: translateY(-2px); }
+.anat-map-img { position: relative; display: block; aspect-ratio: 16 / 9; background: #000; }
+.anat-map-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.anat-map-no { position: absolute; left: 10px; top: 10px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--anat-hi); color: #111; font-size: 13px; font-weight: 800; }
+.anat-map-body { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; }
+.anat-map-body > b { font-size: var(--fs-lg); color: var(--anat-ink); }
+.anat-map-en { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--anat-muted); }
+.anat-map-body p { margin: 4px 0 8px; font-size: var(--fs-sm); line-height: 1.6; color: var(--anat-muted); }
+.anat-map-body ul { display: grid; gap: 6px; margin: auto 0 0; padding: 10px 0 0; list-style: none; border-top: 1px solid var(--anat-line); }
+.anat-map-body ul a { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.06); color: var(--anat-ink); font-size: 13.5px; font-weight: 700; text-decoration: none; transition: background 0.2s, color 0.2s; }
+.anat-map-body ul a em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--anat-hi); font-variant-numeric: tabular-nums; }
+.anat-map-body ul a:hover { background: var(--anat-hi); color: #111; }
+.anat-map-body ul a:hover em { color: #111; }
+.anat-more-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--anat-line); font-size: 14px; }
+.anat-more-links span { color: var(--anat-muted); font-weight: 700; }
+.anat-more-links a { color: var(--anat-ink); font-weight: 700; text-decoration: none; }
+.anat-more-links a:hover { color: var(--anat-hi); }
+@media (max-width: 1100px) {
+  .anat-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.anat-more .grid a:hover { border-color: var(--ink); transform: translateY(-2px); }
-.anat-more .grid b { display: block; font-size: var(--fs-lg); color: var(--ink); }
-.anat-more .grid span { display: block; margin-top: 8px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.6; }
+@media (max-width: 640px) {
+  .anat-more-head { grid-template-columns: minmax(0, 1fr); }
+  .anat-more-count { grid-column: 1 !important; grid-row: auto; }
+  .anat-map { grid-template-columns: minmax(0, 1fr); }
+  .anat-more { padding-bottom: 64px; }
+}
 
 /* ───────── 메인 미리보기 섹션 ───────── */
 .sec-anat { display: flex; align-items: center; }
@@ -453,7 +472,6 @@
   .anat-hot { width: 44px; height: 44px; }
   .anat-hot-dot { width: 26px; height: 26px; font-size: 11px; }
   .anat-lid { left: auto; right: 8px; top: 8px; bottom: auto; min-height: 40px; padding: 0 12px; font-size: 13px; }
-  .anat-more .grid { grid-template-columns: 1fr; }
   .sec-anat h2 { font-size: var(--fs-2xl); }
   .sec-anat-copy p { font-size: var(--fs-sm); }
 }

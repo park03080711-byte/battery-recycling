@@ -43,7 +43,7 @@ export default function ReferencesPage() {
       <div className="container">
         <RefExplorer groups={refGroups} refs={rows} topics={tags} />
 
-        <section className="ref-group">
+        <section id="policy" className="ref-group">
           <h2>정책 자료</h2>
           <p style={{ margin: "16px 0", fontSize: "var(--fs-sm)", color: "var(--muted)" }}>
             아래 자료는 학술 문헌이 아니라 공공기관 발표와 언론 보도입니다. 제도는 개정될 수 있으므로 인용 시점의 최신 내용을 다시 확인해야 합니다.

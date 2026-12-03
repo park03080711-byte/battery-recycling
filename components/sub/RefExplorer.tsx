@@ -3,7 +3,7 @@
 /* 참고문헌 찾기 — 검색(제목 · 저자 · 학술지 · 소속 · DOI · 번호) · 인용한 주제로 거르기 · DOI 복사.
    처음 화면(서버 렌더)은 거르지 않은 전체 목록이라 스크립트가 없어도 그대로 읽힌다.
    조건은 주소(?q= · ?topic=)에 남겨 새로 고치거나 공유해도 같은 결과. */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import HoverLink from "@/components/HoverLink";
 import type { RefGroup, Reference } from "@/data/references";
 import type { TopicTag } from "./refTopics";
@@ -15,6 +15,30 @@ const norm = (s: string) => s.toLowerCase().replace(/[\s·.,:;()\-–/]+/g, "");
 function haystack(r: RefRow) {
   return norm([r.title, r.authors, r.venue, r.affiliation, r.doi, r.pmid, r.extra].filter(Boolean).join(" "));
 }
+
+/* 보기 방식(카드 / 촘촘히)은 이 브라우저에 기억한다 */
+const VIEW_KEY = "rc-ref-view";
+const VIEW_EVENT = "rc-ref-view";
+const viewSub = (cb: () => void) => {
+  window.addEventListener(VIEW_EVENT, cb);
+  return () => window.removeEventListener(VIEW_EVENT, cb);
+};
+const viewSnap = () => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "dense";
+  } catch {
+    return false;
+  }
+};
+const setView = (dense: boolean) => {
+  try {
+    localStorage.setItem(VIEW_KEY, dense ? "dense" : "card");
+  } catch {
+    /* 기억 못 해도 이번 화면은 바뀐다 */
+  }
+  window.dispatchEvent(new Event(VIEW_EVENT));
+};
+const SHORT: Record<string, string> = { international: "해외", domestic: "국내", reuse: "재사용 · 재제조", emerging: "대안 · 가능성" };
 
 async function copyText(text: string) {
   try {
@@ -48,6 +72,7 @@ export default function RefExplorer({
   const [topic, setTopic] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
   const [say, setSay] = useState("");
+  const dense = useSyncExternalStore(viewSub, viewSnap, () => false);
   const timer = useRef<number | undefined>(undefined);
 
   const hay = useMemo(() => new Map(refs.map((r) => [r.id, haystack(r)])), [refs]);
@@ -119,7 +144,7 @@ export default function RefExplorer({
   const curTopic = topic ? tagOf.get(topic) : undefined;
 
   return (
-    <div className="rx">
+    <div className={dense ? "rx is-dense" : "rx"}>
       <form className="rx-bar" role="search" aria-label="참고문헌 찾기" onSubmit={(e) => e.preventDefault()}>
         <div className="rx-bar-in">
           <div className="rx-field rx-q">
@@ -161,6 +186,28 @@ export default function RefExplorer({
               조건 지우기
             </button>
           )}
+        </div>
+        <div className="rx-jump">
+          <nav aria-label="분류로 가기">
+            {groups.map((g) => {
+              const n = shown.filter((r) => r.group === g.id).length;
+              return n ? (
+                <a key={g.id} href={`#${g.id}`}>
+                  {SHORT[g.id] ?? g.title} <b>{n}</b>
+                </a>
+              ) : null;
+            })}
+            <a href="#policy">정책 자료</a>
+            <a href="#terms">용어</a>
+          </nav>
+          <span className="rx-view" role="group" aria-label="보기 방식">
+            <button type="button" aria-pressed={!dense} onClick={() => setView(false)}>
+              카드
+            </button>
+            <button type="button" aria-pressed={dense} onClick={() => setView(true)}>
+              촘촘히
+            </button>
+          </span>
         </div>
       </form>
 

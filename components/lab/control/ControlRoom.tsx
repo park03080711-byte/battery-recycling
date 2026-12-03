@@ -801,7 +801,7 @@ export function ControlRoom({ rows }: { rows: Row[] }) {
             <p className="cr-k">
               온도차 ΔT · 전류<span>가로축 = ESP32가 잰 시각</span>
             </p>
-            <CrChart run={run} view={view} hideScene={masked} />
+            <CrChart run={run} view={view} hideScene={masked} preview={!started && !masked && !noFile} />
           </div>
 
           <div className="cr-side">

@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Pack3D from "@/components/anatomy/Pack3D";
 import Footer from "@/components/Footer";
+import { parts } from "@/data/anatomy";
+import { topicBySlug } from "@/data/topics";
 
 export const metadata: Metadata = {
   title: "배터리팩 해부도",
   description: "파우치형 셀 배터리팩을 3D로 돌려 보고 덮개 · BMS · 모듈 · 셀까지 층층이 분해하고, 볼트 · 용접을 하나씩 풀며 해체 시간을 쌓고, 잘라서 속까지 보는 인터랙티브 해부도.",
 };
+
+const topicsTouched = [...new Set(parts.flatMap((p) => p.detail.topics))];
 
 export default function AnatomyPage() {
   return (
@@ -31,26 +35,53 @@ export default function AnatomyPage() {
         </div>
       </section>
 
-      <section className="anat-more" aria-labelledby="anat-more-title">
-        <div className="container">
-          <h2 id="anat-more-title">왜 구조를 알아야 할까</h2>
-          <p>
-            팩마다 구조와 접합 방식이 달라 해체는 지금도 사람 손에 크게 의존합니다. 어디가 볼트이고 어디가 용접·접착인지, 어떤 데이터가 BMS에 남는지를
-            알아야 재제조로 보낼지, 셀 단위로 재활용할지를 판단할 수 있습니다.
-          </p>
-          <div className="grid">
-            <Link href="/topics/automated-disassembly">
-              <b>07 자동화 해체</b>
-              <span>제각각인 팩을 로봇이 분해하려면 무엇이 필요한가</span>
-            </Link>
-            <Link href="/topics/traceability">
-              <b>09 이력관리</b>
-              <span>BMS 기록과 배터리 여권이 잇는 제조부터 폐기까지</span>
-            </Link>
-            <Link href="/topics/design-for-disassembly">
-              <b>14 분해를 고려한 설계</b>
-              <span>처음부터 뜯기 쉽게 만드는 설계 원칙</span>
-            </Link>
+      <section className="anat-dark anat-more" aria-labelledby="anat-more-title">
+        <div className="anat-wrap">
+          <header className="anat-more-head">
+            <span className="eyebrow">PARTS → TOPICS</span>
+            <h2 id="anat-more-title">왜 구조를 알아야 할까</h2>
+            <p>
+              팩마다 구조와 접합 방식이 달라 해체는 지금도 사람 손에 크게 의존합니다. 어디가 볼트이고 어디가 용접·접착인지, 어떤 데이터가 BMS에 남는지를 알아야 재제조로
+              보낼지, 셀 단위로 재활용할지를 판단할 수 있습니다. 부품마다 이어지는 주제를 모았습니다.
+            </p>
+            <p className="anat-more-count">
+              부품 <b>{parts.length}</b> → 주제 <b>{topicsTouched.length}</b> / 14
+            </p>
+          </header>
+          <ol className="anat-map">
+            {parts.map((p) => (
+              <li key={p.id}>
+                <Link className="anat-map-img" href={`/anatomy?part=${p.id}`} aria-label={`${p.label} 해부도에서 보기`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/anatomy/${p.detail.img}-1200.webp`} width={1200} height={675} alt="" loading="lazy" decoding="async" />
+                  <span className="anat-map-no">{p.no}</span>
+                </Link>
+                <div className="anat-map-body">
+                  <b>{p.label}</b>
+                  <span className="anat-map-en">{p.en}</span>
+                  <p>{p.summary}</p>
+                  <ul aria-label={`${p.label}와 이어지는 주제`}>
+                    {p.detail.topics.map((slug) => {
+                      const t = topicBySlug(slug)!;
+                      return (
+                        <li key={slug}>
+                          <Link href={`/topics/${slug}`}>
+                            <em>{t.no}</em>
+                            {t.title}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="anat-more-links">
+            <span>해체를 더 깊이</span>
+            <Link href="/topics/automated-disassembly">07 자동화 해체 →</Link>
+            <Link href="/topics/traceability">09 이력관리 →</Link>
+            <Link href="/topics/design-for-disassembly">14 분해를 고려한 설계 →</Link>
           </div>
         </div>
       </section>
