@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { lowContrast, wake } from "./contrast";
 
-/* 다크 모드 — 화면 모드 전환 · 범위(아직 맞추지 않은 홈은 밝게) · 글자 대비 */
+/* 다크 모드 — 화면 모드 전환 · 기억 · 인쇄 · 모든 페이지 글자 대비 */
 
 const SLUGS = [
   "remanufacturing",
@@ -20,7 +20,7 @@ const SLUGS = [
   "design-for-disassembly",
 ];
 const LABS = ["/lab", "/lab/ess-monitoring", "/lab/virtual-esp32", "/lab/control-room", "/lab/remaining-life", "/lab/recovery-value"];
-const DARK_PAGES = ["/topics", "/about", "/references", "/anatomy", "/nope-404", ...SLUGS.map((s) => `/topics/${s}`), ...LABS];
+const DARK_PAGES = ["/", "/topics", "/about", "/references", "/anatomy", "/nope-404", ...SLUGS.map((s) => `/topics/${s}`), ...LABS];
 
 const theme = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
 const setPref = (page: Page, p: "dark" | "light" | null) =>
@@ -32,16 +32,15 @@ const setPref = (page: Page, p: "dark" | "light" | null) =>
   }, p);
 
 test.describe("화면 모드 전환", () => {
-  test("자동: 기기 설정을 따르고, 홈은 아직 밝게", async ({ page }) => {
+  test("자동: 기기 설정을 따르고, 설정이 바뀌면 바로 따라간다", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/topics");
     expect(await theme(page)).toBe("dark");
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(13, 19, 32)");
-    await page.goto("/lab");
-    expect(await theme(page)).toBe("dark");
     await page.goto("/");
-    expect(await theme(page)).toBe("light");
+    expect(await theme(page)).toBe("dark");
     await page.emulateMedia({ colorScheme: "light" });
+    await expect.poll(() => theme(page)).toBe("light");
     await page.goto("/about");
     expect(await theme(page)).toBe("light");
   });
@@ -71,15 +70,18 @@ test.describe("화면 모드 전환", () => {
     expect(head).toContain("data-theme");
   });
 
-  test("페이지 이동: 어두운 페이지 → 홈으로 옮기면 밝게, 돌아오면 다시 어둡게", async ({ page }) => {
+  test("페이지 이동: 홈에서 실험실로 옮겨도 고른 모드 그대로", async ({ page, isMobile }) => {
+    test.skip(isMobile, "윗메뉴는 데스크톱에서");
     await setPref(page, "dark");
     await page.goto("/about");
     expect(await theme(page)).toBe("dark");
-    await page.locator(".logo").first().click();
-    await page.waitForURL((u) => u.pathname === "/");
+    await page.locator(".gnb").getByRole("link", { name: "실험실" }).click();
+    await page.waitForURL("**/lab");
+    expect(await theme(page)).toBe("dark");
+    await page.locator(".theme-btn").click(); // 어둡게 → 자동(테스트 기본: 밝게)
     await expect.poll(() => theme(page)).toBe("light");
     await page.goBack();
-    await expect.poll(() => theme(page)).toBe("dark");
+    expect(await theme(page)).toBe("light");
   });
 
   test("인쇄는 늘 밝게", async ({ page }) => {

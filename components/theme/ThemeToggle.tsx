@@ -1,8 +1,7 @@
 "use client";
 /* 헤더의 화면 모드 버튼 — 누를 때마다 자동 → 밝게 → 어둡게 */
 import { useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";
-import { DARK_OFF, THEME_EVENT, readPref, setPref, type ThemePref } from "./theme";
+import { THEME_EVENT, readPref, setPref, type ThemePref } from "./theme";
 
 const NEXT: Record<ThemePref, ThemePref> = { auto: "light", light: "dark", dark: "auto" };
 const NAME: Record<ThemePref, string> = { auto: "자동(기기 설정)", light: "밝게", dark: "어둡게" };
@@ -39,9 +38,7 @@ function Icon({ p }: { p: ThemePref }) {
 
 export function ThemeToggle() {
   const pref = useSyncExternalStore(sub, readPref, () => "auto" as ThemePref);
-  const path = usePathname();
-  const off = new RegExp(DARK_OFF).test(path);
-  const label = `화면 모드: ${NAME[pref]} — 누르면 ${NAME[NEXT[pref]]}${off ? " (이 페이지는 아직 밝게만 보여요)" : ""}`;
+  const label = `화면 모드: ${NAME[pref]} — 누르면 ${NAME[NEXT[pref]]}`;
   return (
     <button type="button" className="theme-btn" data-pref={pref} onClick={() => setPref(NEXT[pref])} aria-label={label} title={label}>
       <Icon p={pref} />
