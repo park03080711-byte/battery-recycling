@@ -137,7 +137,7 @@ function RulChart({ id, n, f, onN }: { id: CellId; n: number; f: ReturnType<type
         <g clipPath="url(#soh-rul-clip)">
           <path d={p(s.slice(n), n)} fill="none" stroke={col} strokeWidth="1.3" opacity="0.3" />
           <path d={p(s.slice(0, n))} fill="none" stroke={col} strokeWidth="2.2" strokeLinejoin="round" />
-          {f.pred !== null && <path d={band} fill="#2f5bd3" opacity="0.1" />}
+          {f.pred !== null && <path d={band} fill="var(--soh-now, #2f5bd3)" opacity="0.1" />}
           <line x1={X(1)} y1={Y(line(1))} x2={X(n)} y2={Y(line(n))} stroke="#172033" strokeWidth="1.4" />
           <line x1={X(n)} y1={Y(line(n))} x2={X(kEnd)} y2={Y(line(kEnd))} stroke="#172033" strokeWidth="1.4" strokeDasharray="6 4" />
         </g>
@@ -148,31 +148,31 @@ function RulChart({ id, n, f, onN }: { id: CellId; n: number; f: ReturnType<type
             예측 {f.pred}회 →
           </text>
         )}
-        {c.eol && <circle cx={X(c.eol)} cy={y70} r="5.5" fill="#fff" stroke={col} strokeWidth="2.5" />}
+        {c.eol && <circle cx={X(c.eol)} cy={y70} r="5.5" fill="var(--rc-panel)" stroke={col} strokeWidth="2.5" />}
         {c.eol && (
           <text x={X(c.eol)} y={y70 - 10} textAnchor="middle" className="soh-ax strong" style={{ fill: col }}>
             실제 {c.eol}
           </text>
         )}
         {f.lo !== null && f.hi !== null && f.lo < XMAX && (
-          <g stroke="#2f5bd3" strokeWidth="1.3">
+          <g stroke="var(--soh-now, #2f5bd3)" strokeWidth="1.3">
             <line x1={X(Math.max(f.lo, 0))} x2={X(Math.min(f.hi, XMAX))} y1={yRange} y2={yRange} />
             <line x1={X(f.lo)} x2={X(f.lo)} y1={yRange - 5} y2={yRange + 5} />
             {f.hi <= XMAX && <line x1={X(f.hi)} x2={X(f.hi)} y1={yRange - 5} y2={yRange + 5} />}
           </g>
         )}
         {f.pred !== null && f.pred <= XMAX && (
-          <text x={Math.min(w - R - 40, X(f.pred))} y={yRange + 16} textAnchor="middle" className="soh-dimt" style={{ fill: "#24547a" }}>
+          <text x={Math.min(w - R - 40, X(f.pred))} y={yRange + 16} textAnchor="middle" className="soh-dimt" style={{ fill: "var(--soh-dim, #24547a)" }}>
             예측 {f.pred}회
           </text>
         )}
         {/* 손잡이 */}
         <g className="soh-handle">
-          <line x1={X(n)} x2={X(n)} y1={T - 8} y2={H - B} stroke="#2f5bd3" strokeWidth="2" />
-          <rect x={X(n) - 7} y={T - 26} width="14" height="22" rx="4" fill="#2f5bd3" />
+          <line x1={X(n)} x2={X(n)} y1={T - 8} y2={H - B} stroke="var(--soh-now, #2f5bd3)" strokeWidth="2" />
+          <rect x={X(n) - 7} y={T - 26} width="14" height="22" rx="4" fill="var(--soh-now, #2f5bd3)" />
           <line x1={X(n) - 2} x2={X(n) - 2} y1={T - 21} y2={T - 9} stroke="#fff" />
           <line x1={X(n) + 2} x2={X(n) + 2} y1={T - 21} y2={T - 9} stroke="#fff" />
-          <text x={X(n) - 12} y={T - 11} textAnchor="end" className="soh-ax strong" style={{ fill: "#2f5bd3" }}>
+          <text x={X(n) - 12} y={T - 11} textAnchor="end" className="soh-ax strong" style={{ fill: "var(--soh-now, #2f5bd3)" }}>
             여기까지 봄
           </text>
         </g>
@@ -224,7 +224,7 @@ function PathChart({ id, n, path, eol }: { id: CellId; n: number; path: { n: num
           </text>
         )}
         <path d={d} fill="none" stroke="#172033" strokeWidth="1.5" />
-        {cur !== null && <circle cx={X(n)} cy={Y(cur)} r="4" fill="#2f5bd3" stroke="#fff" strokeWidth="1.5" />}
+        {cur !== null && <circle cx={X(n)} cy={Y(cur)} r="4" fill="var(--soh-now, #2f5bd3)" stroke="var(--rc-panel)" strokeWidth="1.5" />}
         <text x={L} y={H - 6} className="soh-ax">
           {NMIN}회
         </text>

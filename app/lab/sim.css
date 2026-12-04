@@ -452,3 +452,4 @@ a.lab-btn { display: inline-flex; align-items: center; justify-content: center; 
 @media (prefers-reduced-motion: reduce) {
   .sim-mission.fresh { animation: none; }
 }
+.sim-stage .r3-still.dk { display: none; }

@@ -4,7 +4,8 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import type { Chem, El, ProcId } from "./data";
 
 /** 원소 색 — 뜻이 있는 색: 니켈 초록 · 코발트 블루 · 리튬 불꽃 진홍 · 망간 과망간산 보라 · 구리 · 알루미늄 회청 */
-export const EL_COLOR: Record<El, string> = { Ni: "#3f8a5a", Co: "#2f56c9", Li: "#c8324f", Mn: "#7b4bb8", Cu: "#c0692e", Al: "#7f93ab" };
+/* 원소 색 — CSS 변수 + 밝은 기본값(다크 모드는 app/dark.css가 변수만 바꾼다) */
+export const EL_COLOR: Record<El, string> = { Ni: "var(--el-ni, #3f8a5a)", Co: "var(--el-co, #2f56c9)", Li: "var(--el-li, #c8324f)", Mn: "var(--el-mn, #7b4bb8)", Cu: "var(--el-cu, #c0692e)", Al: "var(--el-al, #7f93ab)" };
 
 type V = { chem: Chem; setChem: (c: Chem) => void; proc: ProcId; setProc: (p: ProcId) => void; ver: number };
 const Ctx = createContext<V | null>(null);

@@ -61,7 +61,7 @@ const LABS = [
       { from: "LAB 01", what: `왕복 지연 ${rttN}개` },
     ],
     href: "/lab/virtual-esp32",
-    img: { src: "/lab/sim-still.webp", w: 1600, h: 1000, pos: "center 45%" },
+    img: { src: "/lab/sim-still.webp", dark: "/lab/sim-still-dark.webp", w: 1600, h: 1000, pos: "center 45%" },
     mark: "sim" as const,
     tag: "모의 · LAB 01 실측으로 맞춤",
     title: "가상 ESP32 실험대",
@@ -83,7 +83,7 @@ const LABS = [
       { from: "LAB 02", what: `모의 시나리오 ${PRESETS.length}가지` },
     ],
     href: "/lab/control-room",
-    img: { src: "/lab/control-still.webp", w: 1160, h: 510, pos: "left top" },
+    img: { src: "/lab/control-still.webp", dark: "/lab/control-still-dark.webp", w: 1160, h: 510, pos: "left top" },
     mark: "measured" as const,
     tag: "실측 기록 재생 · 모의도 가능",
     title: "관제실",
@@ -106,7 +106,7 @@ const LABS = [
       { from: "05", what: "등급 기준 80 · 60 %" },
     ],
     href: "/lab/remaining-life",
-    img: { src: "/lab/soh-still.webp", w: 1200, h: 640, pos: "center 40%" },
+    img: { src: "/lab/soh-still.webp", dark: "/lab/soh-still-dark.webp", w: 1200, h: 640, pos: "center 40%" },
     mark: "public" as const,
     tag: "공개 데이터 · NASA 셀 4개",
     title: "잔존수명 진단실",
@@ -129,7 +129,7 @@ const LABS = [
       { from: "EU", what: "회수 목표 2027 · 2031" },
     ],
     href: "/lab/recovery-value",
-    img: { src: "/lab/value-still.webp", w: 1200, h: 641, pos: "center" },
+    img: { src: "/lab/value-still.webp", dark: "/lab/value-still-dark.webp", w: 1200, h: 641, pos: "center" },
     mark: "public" as const,
     tag: "공개 데이터 · 팩 구성 재계산",
     title: "회수 가치 계산실",
@@ -237,7 +237,12 @@ export default function LabHub() {
                 </div>
                 <Link href={l.href} className="lab-hub-card">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="lab-hub-thumb" src={l.img.src} width={l.img.w} height={l.img.h} alt="" decoding="async" style={{ objectPosition: l.img.pos }} />
+                  <img className={l.img.dark ? "lab-hub-thumb lt" : "lab-hub-thumb"} src={l.img.src} width={l.img.w} height={l.img.h} alt="" decoding="async" style={{ objectPosition: l.img.pos }} />
+                  {/* 다크 모드용 화면 캡처 — 평소엔 숨겨 두어 받지 않는다 */}
+                  {l.img.dark && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="lab-hub-thumb dk" src={l.img.dark} width={l.img.w} height={l.img.h} alt="" loading="lazy" decoding="async" style={{ objectPosition: l.img.pos }} />
+                  )}
                   <Mark kind={l.mark} chip>
                     {l.tag}
                   </Mark>

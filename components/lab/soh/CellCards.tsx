@@ -24,7 +24,7 @@ export function CellGlyph({ c, size = 96 }: { c: Cell; size?: number }) {
       <path d={d} fill={col} fillOpacity="0.1" stroke={col} strokeWidth="1.4" strokeLinejoin="round" />
       {regen.map((e) => {
         const [x, y] = pt(e.cycle - 1, s[e.cycle - 1]);
-        return <circle key={e.cycle} cx={x} cy={y} r="1.9" fill="#fff" stroke={col} strokeWidth="1.2" />;
+        return <circle key={e.cycle} cx={x} cy={y} r="1.9" fill="var(--rc-panel)" stroke={col} strokeWidth="1.2" />;
       })}
       <line x1={h} y1={2} x2={h} y2={9} stroke="#172033" strokeWidth="1" />
     </svg>
@@ -90,13 +90,13 @@ export function GlyphKey() {
     <p className="soh-glyph-key">
       <svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true">
         <circle cx="20" cy="20" r="15" fill="none" stroke="#172033" strokeDasharray="2 2.5" />
-        <path d="M20 3 A17 17 0 0 1 36 14" fill="none" stroke="#5e6678" strokeWidth="1.4" markerEnd="url(#soh-arr)" />
+        <path d="M20 3 A17 17 0 0 1 36 14" fill="none" stroke="var(--rc-sub)" strokeWidth="1.4" markerEnd="url(#soh-arr)" />
         <defs>
           <marker id="soh-arr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M0 0L6 3L0 6Z" fill="#5e6678" />
+            <path d="M0 0L6 3L0 6Z" fill="var(--rc-sub)" />
           </marker>
         </defs>
-        <circle cx="48" cy="20" r="3" fill="#fff" stroke="#5e6678" strokeWidth="1.3" />
+        <circle cx="48" cy="20" r="3" fill="var(--rc-panel)" stroke="var(--rc-sub)" strokeWidth="1.3" />
       </svg>
       <span>
         <b>셀 지문</b> 12시에서 시계 방향으로 한 바퀴가 시험 전체, 바깥으로 갈수록 SOH가 높아요. 점선 고리는 수명 끝(70 %), 흰 점은 쉬고 나서 용량이 다시 오른 회차예요.

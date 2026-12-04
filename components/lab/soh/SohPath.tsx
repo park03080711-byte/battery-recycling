@@ -149,7 +149,7 @@ function SohChart({ id, step }: { id: CellId; step: number }) {
         </text>
         {(step === 0 || !narrow) &&
           GRADES.map((g) => (
-            <text key={g.id} x={w - R - 6} y={Y(g.id === "reman" ? 92 : g.id === "reuse" ? 76 : 55) + 4} textAnchor="end" className="soh-band-t" style={{ fill: g.id === "recycle" ? "#5b6577" : g.c }}>
+            <text key={g.id} x={w - R - 6} y={Y(g.id === "reman" ? 92 : g.id === "reuse" ? 76 : 55) + 4} textAnchor="end" className="soh-band-t" style={{ fill: g.id === "recycle" ? "var(--grade-recycle-t, #5b6577)" : g.c }}>
               {g.name} {g.band}
             </text>
           ))}
@@ -161,7 +161,7 @@ function SohChart({ id, step }: { id: CellId; step: number }) {
 
         {/* 1: 회복 */}
         {step === 1 &&
-          regen.map((e) => <circle key={e.cycle} cx={X(e.cycle)} cy={Y(s[e.cycle - 1])} r="4" fill="#fff" stroke={CELL_COLOR[id]} strokeWidth="2" />)}
+          regen.map((e) => <circle key={e.cycle} cx={X(e.cycle)} cy={Y(s[e.cycle - 1])} r="4" fill="var(--rc-panel)" stroke={CELL_COLOR[id]} strokeWidth="2" />)}
         {step === 1 &&
           big.map((e, i) => {
             const x = X(e.cycle),
@@ -201,7 +201,7 @@ function SohChart({ id, step }: { id: CellId; step: number }) {
             }
             return (
               <g key={x.id}>
-                <circle cx={X(x.eol)} cy={Y(EOL)} r="4.5" fill={CELL_COLOR[x.id]} stroke="#fff" strokeWidth="1.5" />
+                <circle cx={X(x.eol)} cy={Y(EOL)} r="4.5" fill={CELL_COLOR[x.id]} stroke="var(--rc-panel)" strokeWidth="1.5" />
                 <text x={X(x.eol)} y={Y(EOL) + 18 + (x.id === "B0005" ? 13 : 0)} textAnchor="middle" className="soh-ax strong" style={{ fill: CELL_COLOR[x.id] }}>
                   {x.eol}
                 </text>
