@@ -374,7 +374,7 @@
 [data-theme="dark"] .rv-warn { color: #f27c6e; }
 [data-theme="dark"] .rv-tag { background: var(--rc-panel); }
 [data-theme="dark"] .rv-tag-hole { background: var(--rc-bg, #192233); }
-[data-theme="dark"] .rv-tag li.is-got b { color: #bf9743; }
+[data-theme="dark"] .rv-tag li.is-got b { color: #bb9953; }
 [data-theme="dark"] .rv-chems button { background: var(--rc-panel); }
 [data-theme="dark"] .rv-chems button:hover { border-color: #505b6d; }
 [data-theme="dark"] .rv-band i.rest { background: #252e40; }
@@ -388,14 +388,14 @@
 [data-theme="dark"] .rv-sk-el { stroke: var(--rc-panel); }
 [data-theme="dark"] .rv-row-bar .track { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 45%, var(--rc-panel)) 0 1.5px, var(--rc-panel) 1.5px 5px); }
 [data-theme="dark"] .rv-row-v em.zero { color: #f27c6e; }
-[data-theme="dark"] .rv-years button small { color: #bf9743; }
+[data-theme="dark"] .rv-years button small { color: #bb9953; }
 [data-theme="dark"] .rv-worth { background: var(--rc-panel); }
 [data-theme="dark"] .rv-ln-band { fill: #29261c; }
 [data-theme="dark"] .rv-ln circle { stroke: var(--rc-panel); }
-[data-theme="dark"] .rv-ln-name { fill: #979fae; }
+[data-theme="dark"] .rv-ln-name { fill: #99a0ad; }
 [data-theme="dark"] .rv-ln-val { stroke: var(--rc-panel); }
 [data-theme="dark"] .rv-tip { background: var(--rc-panel); }
-[data-theme="dark"] .rv-ptable td small { color: #979fae; }
+[data-theme="dark"] .rv-ptable td small { color: #99a0ad; }
 [data-theme="dark"] .rv-ptable .on { background: #23221d; }
 [data-theme="dark"] .rv-note { background: #1f2122; }
 /* app/lab/remaining-life/soh.css — 46곳 */
@@ -419,7 +419,7 @@
 [data-theme="dark"] .tri-tb > .no { color: #0d1320; }
 [data-theme="dark"] .tri-q button { background: var(--rc-panel); }
 [data-theme="dark"] .tri-q button.done { background: #172030; }
-[data-theme="dark"] .tri .ok { color: #56ae7d; }
+[data-theme="dark"] .tri .ok { color: #5dad80; }
 [data-theme="dark"] .tri .ng { color: #fb7767; }
 [data-theme="dark"] .tri-bench { background: var(--rc-panel); }
 [data-theme="dark"] .tri-tag:hover { background: #192232; }
@@ -435,7 +435,7 @@
 [data-theme="dark"] .tri-led { background: var(--rc-panel); }
 [data-theme="dark"] .tri-led .bar { background: repeating-linear-gradient(90deg, transparent 0 calc(33.33% - 1px), #222a3b calc(33.33% - 1px) 33.33%); }
 [data-theme="dark"] .tri-led i.f { background: repeating-linear-gradient(135deg, #362b17 0 4px, #202122 4px 8px); }
-[data-theme="dark"] .tri-toast .ok b { color: #56ae7d; }
+[data-theme="dark"] .tri-toast .ok b { color: #5dad80; }
 [data-theme="dark"] .tri-toast .ng b { color: #fb7767; }
 [data-theme="dark"] .tri-bin { background: color-mix(in srgb, var(--g) 5%, var(--rc-panel)); }
 [data-theme="dark"] .tri-bin.over { background: color-mix(in srgb, var(--g) 14%, var(--rc-panel)); }
@@ -801,6 +801,7 @@
 }
 /* ── 실험실(.rc.lab) 토큰 ── 실험 노트 모눈 · 판정 단계 바탕 · 관제실 도면지 · 시뮬레이터 알림 */
 [data-theme="dark"] .rc.lab {
+  --tx-k: 100%;
   --lv0-bg: #12301f; --lv1-bg: #33290a; --lv2-bg: #3a2216; --lv3-bg: #3a1a1c;
   --lab-heat: #2a2212;
   --lab-paper: #0d1320;

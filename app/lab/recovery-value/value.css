@@ -31,7 +31,7 @@
 .rv-tag li span { font-size: 12px; font-weight: 700; color: var(--rv-sub); white-space: nowrap; }
 .rv-tag li b { font-family: var(--font-annot); font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--rv-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rv-tag li b small { margin-left: 3px; font-size: 0.5em; font-weight: 700; color: var(--rv-sub); }
-.rv-tag li.is-got b { color: #a57b0d; }
+.rv-tag li.is-got b { color: #886509; }
 .rv-tag figcaption { font-size: 11.5px; color: var(--rv-sub); }
 
 /* 바뀐 칸이 잠깐 빛난다 */
@@ -130,7 +130,7 @@
 .rv-rows { display: grid; gap: 6px; margin: 0; padding: 14px 0 0; list-style: none; border-top: 1px solid var(--rv-line); }
 .rv-rows li { display: grid; grid-template-columns: 96px minmax(0, 520px) 200px; justify-content: start; align-items: center; gap: 14px; min-height: 30px; }
 .rv-row-el { display: inline-flex; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--rv-sub); }
-.rv-row-el b { min-width: 24px; font-size: 18px; font-weight: 800; color: var(--c); }
+.rv-row-el b { min-width: 24px; font-size: 18px; font-weight: 800; color: color-mix(in oklab, var(--c) var(--tx-k, 82%), black); }
 .rv-row-bar { display: block; height: 18px; }
 .rv-row-bar .track { display: block; height: 100%; min-width: 4px; border-radius: 2px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 45%, #fff) 0 1.5px, #fff 1.5px 5px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, #fff); overflow: hidden; transition: width 300ms var(--ease); }
 .rv-row-bar .got { display: block; height: 100%; background: var(--c); transition: width 360ms var(--ease); }
@@ -143,7 +143,7 @@
 
 /* 5. 얼마짜리인가 — 연도 고르기 · 값 세 칸 · 원소별 몫 막대 · 꺾은선 · 시세표 */
 .rv-years button { display: inline-flex; align-items: baseline; gap: 4px; font-family: var(--font-annot); font-variant-numeric: tabular-nums; }
-.rv-years button small { font-family: inherit; font-size: 10.5px; font-weight: 700; color: #a57b0d; }
+.rv-years button small { font-family: inherit; font-size: 10.5px; font-weight: 700; color: #886509; }
 .rv-worth { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 0; margin: 4px 0 14px; border: 1.5px solid var(--rv-ink); border-radius: 8px; overflow: hidden; background: #fff; }
 .rv-worth-cell { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 14px 16px 13px; }
 .rv-worth-cell + .rv-worth-cell { border-left: 1px solid var(--rv-line); }
@@ -155,7 +155,7 @@
 .rv-worth-cell.main b { font-size: clamp(30px, 4vw, 44px); color: #f2c14e; }
 .rv-worth-cell.is-flash { animation: rv-pop 420ms var(--ease); }
 .rv-vbar { display: flex; gap: 2px; height: 34px; overflow: hidden; border-radius: 5px; background: var(--rv-soft); }
-.rv-vbar span { position: relative; display: flex; align-items: center; min-width: 0; background: var(--c); }
+.rv-vbar span { position: relative; display: flex; align-items: center; min-width: 0; background: color-mix(in oklab, var(--c) var(--tx-k, 82%), black); }
 .rv-vbar span.zero { display: none; }
 .rv-vbar em { padding: 0 9px; overflow: hidden; font-style: normal; font-size: 12.5px; font-weight: 800; color: #fff; white-space: nowrap; text-overflow: clip; font-variant-numeric: tabular-nums; }
 .rv-vkey { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--rv-sub); font-variant-numeric: tabular-nums; }
@@ -176,7 +176,7 @@
 .rv-ln.on polyline { stroke: var(--rv-ink); stroke-width: 2.5; }
 .rv-ln circle { fill: var(--rv-ink); stroke: #fff; stroke-width: 2; }
 .rv-ln circle.pin { fill: #d9a21b; }
-.rv-ln-name { font-family: var(--font-annot); font-size: 11.5px; font-weight: 700; fill: #8a93a3; }
+.rv-ln-name { font-family: var(--font-annot); font-size: 11.5px; font-weight: 700; fill: #6c7380; }
 .rv-ln.on .rv-ln-name { font-weight: 800; fill: var(--rv-ink); }
 .rv-ln-val { font-size: 14px; font-weight: 800; fill: var(--rv-ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; font-variant-numeric: tabular-nums; }
 .rv-tip { position: absolute; top: 4px; z-index: 2; display: grid; gap: 2px; min-width: 150px; padding: 8px 10px; transform: translateX(-50%); border: 1px solid var(--rv-line); border-radius: 6px; background: #fff; box-shadow: 0 6px 16px -8px rgba(23, 32, 51, 0.35); font-size: 12px; pointer-events: none; }
@@ -195,7 +195,7 @@
 .rv-ptable tbody th b { font-family: var(--font-annot); }
 .rv-ptable td:first-of-type, .rv-ptable thead th:nth-child(2) { text-align: left; color: var(--rv-sub); }
 .rv-ptable thead th:first-child { text-align: left; font-family: inherit; }
-.rv-ptable td small { display: block; font-size: 10.5px; color: #8a93a3; }
+.rv-ptable td small { display: block; font-size: 10.5px; color: #6c7380; }
 .rv-ptable tr.kg td { font-weight: 700; color: var(--rv-ink); }
 .rv-ptable tr.kg td:first-of-type { font-weight: 600; color: var(--rv-sub); }
 .rv-ptable .on { background: #fbf5e3; }

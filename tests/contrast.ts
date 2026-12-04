@@ -8,14 +8,22 @@ export type Low = { sig: string; text: string; ratio: number; need: number; fg: 
    · 숨긴 글자, 비활성 버튼, 일부러 흐리게 둔 비활성 상태(누적 불투명도 0.9 미만)는 뺀다 */
 export function lowContrast(page: Page): Promise<Low[]> {
   return page.evaluate(() => {
+    // 계산된 색이 oklab() · color-mix() 꼴로 올 수도 있어, 1×1 캔버스에 칠해 sRGB로 읽는다
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 1;
+    const cx2 = cv.getContext("2d", { willReadFrequently: true })!;
+    const memo = new Map<string, number[] | null>();
     const parse = (c: string): number[] | null => {
-      const m = c.match(/rgba?\(([^)]+)\)/);
-      if (!m) return null;
-      const v = m[1]
-        .split(/[,\s/]+/)
-        .filter(Boolean)
-        .map(Number);
-      return [v[0], v[1], v[2], v[3] ?? 1];
+      if (!c || c === "none" || c.startsWith("url(")) return null;
+      if (memo.has(c)) return memo.get(c)!;
+      cx2.clearRect(0, 0, 1, 1);
+      cx2.fillStyle = "rgba(0, 0, 0, 0)";
+      cx2.fillStyle = c;
+      cx2.fillRect(0, 0, 1, 1);
+      const d = cx2.getImageData(0, 0, 1, 1).data;
+      const out = d[3] === 0 ? [0, 0, 0, 0] : [d[0], d[1], d[2], d[3] / 255];
+      memo.set(c, out);
+      return out;
     };
     const lum = ([r, g, b]: number[]) => {
       const f = (x: number) => ((x /= 255) <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
