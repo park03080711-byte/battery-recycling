@@ -1,0 +1,304 @@
+/* ─────────────────────────────────────────────
+   다크 모드 — 남색 밤 (#0d1320)
+   html[data-theme="dark"]일 때만 켜진다. 아직 맞추지 않은 페이지(홈 · 실험실)는
+   components/theme/theme.ts의 DARK_OFF가 늘 light로 두므로 여기 규칙이 닿지 않는다.
+   밝은 모드 값은 각 파일 그대로 — 이 파일은 덮어쓰기만 한다. 인쇄는 늘 밝게.
+   글자 대비는 tests/dark-mode.spec.ts가 페이지마다 4.5:1 이상인지 잰다.
+   ───────────────────────────────────────────── */
+@media screen {
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e8ecf4;
+  --text: #c9d1df;
+  --muted: #97a1b3;
+  --line: #263042;
+  --line-strong: #334057;
+  --bg: #0d1320;
+  --bg-soft: #141c2c;
+  --blue-950: #050a14;
+  --blue-900: #0a1224;
+  --blue: #8fb0ff;
+  --blue-500: #7d9ff5;
+  --blue-100: #1a2540;
+  /* 밝은 모드에서 #fff로 쓰던 면 · 유리 · 옅은 파랑 */
+  --dk-surface: #141c2c;
+  --dk-raised: #1a2336;
+  --dk-glass: rgba(13, 19, 32, 0.94);
+  --dk-tint: #1a2540;
+  --dk-on-accent: #0d1320;
+}
+
+/* ── 공통: 헤더 · 메뉴 · 바닥 ── */
+[data-theme="dark"] .header { background: var(--dk-glass); }
+[data-theme="dark"] .header.is-overlay.is-open,
+[data-theme="dark"] .header.is-open { background: var(--bg); }
+[data-theme="dark"] .mega { background: var(--bg); box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.6); }
+[data-theme="dark"] .mobile-nav { background: var(--bg); }
+[data-theme="dark"] .footer { background: #080c15; border-top: 1px solid var(--line); }
+[data-theme="dark"] .skip-link,
+[data-theme="dark"] .btn-line:hover,
+[data-theme="dark"] .rx-tags a:hover { color: var(--dk-on-accent); }
+[data-theme="dark"] .topic-filter button[aria-pressed="true"] { color: var(--bg); }
+[data-theme="dark"] :focus-visible { outline-color: var(--blue); }
+
+/* ── 주제 모음(/topics) ── */
+[data-theme="dark"] .topic-filter button,
+[data-theme="dark"] .topic-card,
+[data-theme="dark"] .tp-card,
+[data-theme="dark"] .intro-box,
+[data-theme="dark"] .ref-item,
+[data-theme="dark"] .proc { background: var(--dk-surface); }
+[data-theme="dark"] .topic-card .plus { background: rgba(20, 28, 44, 0.88); }
+[data-theme="dark"] .topic-card:hover,
+[data-theme="dark"] .topic-card:focus-within,
+[data-theme="dark"] .tp-card:hover,
+[data-theme="dark"] .tp-card:focus-within { box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--line-strong); }
+[data-theme="dark"] .layer-nav { background: var(--dk-glass); }
+[data-theme="dark"] .layer-nav a[aria-current="location"] b { background: var(--bg); }
+
+/* ── 층 색(--layer, 인라인 지정) ── 진한 층 색은 글자로 쓰면 남색 위에서 어둡다 → 흰색을 섞어 밝게, 옅은 바탕은 층 색을 남색에 섞어 */
+[data-theme="dark"] .tg-head h3 span,
+[data-theme="dark"] .topic-card .no,
+[data-theme="dark"] .layer-nav a[aria-current="location"] b,
+[data-theme="dark"] .tp-card .no,
+[data-theme="dark"] .tp-card .fact b,
+[data-theme="dark"] .page-title .no,
+[data-theme="dark"] .intro-box .coverage b,
+[data-theme="dark"] .step::before,
+[data-theme="dark"] .layer-head .code { color: color-mix(in srgb, var(--layer, #0b3f8c) 45%, #fff); }
+[data-theme="dark"] .topic-card .thumb,
+[data-theme="dark"] .tp-card .thumb { background: color-mix(in srgb, var(--layer) 22%, #141c2c); }
+[data-theme="dark"] .intro-box .coverage b,
+[data-theme="dark"] .note { background: color-mix(in srgb, var(--layer, #0b3f8c) 20%, #141c2c); }
+[data-theme="dark"] .step::before { background: var(--bg); border-color: color-mix(in srgb, var(--layer, #0b3f8c) 60%, #fff); }
+
+/* ── 참고문헌(/references) ── */
+[data-theme="dark"] .rx-bar { background: var(--dk-glass); }
+[data-theme="dark"] .rx-field input,
+[data-theme="dark"] .rx-field select,
+[data-theme="dark"] .rx-reset,
+[data-theme="dark"] .rx-copy { background-color: var(--dk-surface); }
+[data-theme="dark"] .rx-note,
+[data-theme="dark"] .rx-tags a { background: var(--dk-tint); }
+[data-theme="dark"] .rx-copy[data-done] { border-color: #3fbf98; background: #0f2a24; color: #7fe0c0; }
+[data-theme="dark"] .rx-jump nav a:hover { background: #22304c; }
+[data-theme="dark"] .rx-view button[aria-pressed="true"] { background: var(--dk-raised); box-shadow: 0 0 0 1px var(--line-strong); }
+[data-theme="dark"] .rx .ref-stats .is-empty b { color: #6c768a; }
+[data-theme="dark"] .ref-terms dl > div:target { background: var(--dk-tint); box-shadow: inset 3px 0 0 var(--blue); }
+[data-theme="dark"] .term-tip { background: #232d42; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px #334057; }
+[data-theme="dark"] .term-btn:hover,
+[data-theme="dark"] .term-btn[aria-expanded="true"] { text-decoration-color: var(--blue); background: rgba(143, 176, 255, 0.12); }
+
+/* ── 근거 표식 · 표제란 ── 밝은 바탕에 맞춘 진한 글자를 밝은 글자로 */
+[data-theme="dark"] .mk { --mk: #a7b4cc; --mk-ink: #c9d1df; }
+[data-theme="dark"] .mk.chip { background: color-mix(in srgb, var(--mk) 16%, #0d1320); }
+[data-theme="dark"] .mk-paper { --mk: #8fb0ff; --mk-ink: #b4c8ff; }
+[data-theme="dark"] .mk-policy { --mk: #c9d1df; --mk-ink: #dfe4ee; }
+[data-theme="dark"] .mk-company { --mk: #e3aa45; --mk-ink: #f0c77c; }
+[data-theme="dark"] .mk-judgement { --mk: #97a1b3; --mk-ink: #c0c8d6; }
+[data-theme="dark"] .mk-measured { --mk: #4cc98a; --mk-ink: #86e0b2; }
+[data-theme="dark"] .mk-sim { --mk: #a58cf0; --mk-ink: #c7b8fa; }
+[data-theme="dark"] .mk-recalc { --mk: #6aa8de; --mk-ink: #a3cbef; }
+[data-theme="dark"] .mk-assumed { --mk: #e3923a; --mk-ink: #f3bb7c; }
+[data-theme="dark"] .mk-datasheet { --mk: #3cc2b3; --mk-ink: #85e0d5; }
+[data-theme="dark"] .mk-public { --mk: #8d9ab5; --mk-ink: #c0c8d6; }
+[data-theme="dark"] .tblock { border-color: #4a5672; background: rgba(20, 28, 44, 0.86); }
+[data-theme="dark"] .tblock > div { border-color: #334057; }
+[data-theme="dark"] .tblock dt { color: #97a1b3; }
+[data-theme="dark"] .tblock dd { color: #e8ecf4; }
+[data-theme="dark"] .tblock .tb-no { background: #e8ecf4; border-color: #e8ecf4; }
+[data-theme="dark"] .tblock .tb-no dt { color: #4a5672; }
+[data-theme="dark"] .tblock .tb-no dd { color: #0d1320; }
+[data-theme="dark"] .rc figure.rc-panel::after { border-color: rgba(143, 176, 255, 0.3); }
+
+/* ── 자동 생성: scripts/gen-dark-rc.py (rc.css 색 상수 → 다크 값) — 손으로 고치지 말 것 ── */
+[data-theme="dark"] .rc-head { background: linear-gradient(180deg, rgba(13, 19, 32, 0) 30%, var(--ism-color-background) 100%),
+    repeating-linear-gradient(30deg, rgba(91, 124, 250, 0.07) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(150deg, rgba(91, 124, 250, 0.07) 0 1px, transparent 1px 32px),
+    var(--ism-color-background); }
+[data-theme="dark"] .rc-chip b { color: #0d1320; }
+[data-theme="dark"] .rc-facts-inline div { background: rgba(20, 28, 44, 0.8); }
+[data-theme="dark"] .rc-depth { background: rgba(20, 28, 44, 0.7); }
+[data-theme="dark"] .rc-toc a[aria-current="true"] span { color: #0d1320; }
+[data-theme="dark"] .rc-cite a { border: 1px solid #334a80; background: #16203a; }
+[data-theme="dark"] .rc-map-stage { background: radial-gradient(120% 90% at 50% 40%, #141c2c 0%, #0f1627 100%); }
+[data-theme="dark"] .rc-hot em { color: #0d1320; }
+[data-theme="dark"] .rc-hot.on span { color: #0d1320; }
+[data-theme="dark"] .rc-hot.hub.on span { color: #0d1320; }
+[data-theme="dark"] .rc-map-zone { background: rgba(20, 28, 44, 0.9); }
+[data-theme="dark"] .rc-map-zone b { color: #0d1320; }
+[data-theme="dark"] .rc-map-tr { background: rgba(20, 28, 44, 0.92); color: #6fdccf; }
+[data-theme="dark"] .rc-rail { background: #111829; }
+[data-theme="dark"] .rc-rail-mid span { color: #6fdccf; }
+[data-theme="dark"] .rc-rail button[aria-pressed="true"] b { color: #0d1320; }
+[data-theme="dark"] .rc-fork .lane.hydro { box-shadow: inset 0 0 0 1.5px #334a80; }
+[data-theme="dark"] .li-mark { color: #0d1320; }
+[data-theme="dark"] .rc-temp .track i { background: #5b74c8; }
+[data-theme="dark"] .rc-table tbody tr:hover > * { background: #111829; }
+[data-theme="dark"] .rc-reflist li:target { background: #2a2410; }
+[data-theme="dark"] .rc-toc { background: rgba(13, 19, 32, 0.94); }
+[data-theme="dark"] .rm-tier-row b em { color: #0d1320; }
+[data-theme="dark"] .rm-gates-list li > b { color: #0d1320; }
+[data-theme="dark"] .rs-demand-card.ess { box-shadow: inset 0 0 0 1.5px #334a80; }
+[data-theme="dark"] .rs-life-list li.cur { box-shadow: inset 0 0 0 1.5px #334a80; }
+[data-theme="dark"] .up-path.cur { box-shadow: inset 0 0 0 1.5px #334a80; }
+[data-theme="dark"] .up-path.cur .up-path-h b { color: #0d1320; }
+[data-theme="dark"] .up-here { color: #0d1320; }
+[data-theme="dark"] .up-ready-list li > span[aria-hidden] { color: #0d1320; }
+[data-theme="dark"] .sh-knee .kp { fill: var(--rc-panel); stroke: #f0a040; }
+[data-theme="dark"] .sh-knee .lb.strong { fill: #f0b45c; }
+[data-theme="dark"] .t-rm { background: #22305a; color: #a9bcff; }
+[data-theme="dark"] .t-rs { background: #123a35; color: #7fe0d3; }
+[data-theme="dark"] .t-rc { background: #3a2a0c; color: #f3c56b; }
+[data-theme="dark"] .sh-law li.cur { box-shadow: inset 0 0 0 1.5px #334a80; }
+[data-theme="dark"] .sh-law .t em { color: #0d1320; }
+[data-theme="dark"] .sf-run-arrow { stroke: #ff7a45; }
+[data-theme="dark"] .sf-run-nt { fill: var(--rc-panel); }
+[data-theme="dark"] .sf-run-legend b { color: #0d1320; }
+[data-theme="dark"] .sf-loop-box.an { fill: #1d2638; }
+[data-theme="dark"] .sf-loop-box.ca { fill: #33220f; }
+[data-theme="dark"] .sf-loop-a { stroke: #ff7a45; }
+[data-theme="dark"] .sf-reb .lb.strong { fill: #f0b45c; }
+[data-theme="dark"] .sf-reb-zone { fill: #15233d; }
+[data-theme="dark"] .sf-reb-target { stroke: #f0b45c; }
+[data-theme="dark"] .sf-reb-up { stroke: #ff7a45; }
+[data-theme="dark"] .sf-reb-pt { fill: var(--rc-panel); }
+[data-theme="dark"] .sf-reb-gap { stroke: #ff7a45; }
+[data-theme="dark"] .ad-atex-zone { stroke: #ff7a45; }
+[data-theme="dark"] .ad-atex-eq { stroke: #ff7a45; }
+[data-theme="dark"] .ad-atex-src { stroke: var(--rc-panel); }
+[data-theme="dark"] .ad-atex-r { stroke: #ff7a45; }
+[data-theme="dark"] .ad-atex-l { fill: #f0b45c; }
+[data-theme="dark"] .ad-share-bar span { color: #e8ecf4; }
+[data-theme="dark"] .ad-share-b { background: #1d5a52; }
+[data-theme="dark"] .ad-share-c { background: #2a3550; }
+[data-theme="dark"] .ad-gain { border-top: 1px solid var(--rc-line, #2a3550); }
+[data-theme="dark"] .ad-role.robot .ad-role-h { background: #1e2a4a; color: #9db4ff; }
+[data-theme="dark"] .ad-role.human .ad-role-h { background: #33270f; color: #f0b45c; }
+[data-theme="dark"] .bp-lost .ok .bp-tag { background: #10302c; color: #5fd4c4; }
+[data-theme="dark"] .bp-lost .lost .bp-tag { background: #33270f; color: #f0b45c; }
+[data-theme="dark"] .bp-phase .lb.sc { fill: #9db4ff; }
+[data-theme="dark"] .bp-phase .lb.cp { fill: #9db4ff; }
+[data-theme="dark"] .bp-phase-sc { fill: #1e2a4a; }
+[data-theme="dark"] .bp-phase-cp { fill: var(--rc-panel); stroke: #9db4ff; }
+[data-theme="dark"] .tr-pv-card > li.on { box-shadow: var(--rc-sh-1), inset 0 0 0 1.5px #334a80; }
+[data-theme="dark"] .tr-pv-card .n { color: #0d1320; }
+[data-theme="dark"] .tr-pv-card .on .st { background: #10302c; color: #5fd4c4; }
+[data-theme="dark"] .tr-pv-card .off .st { background: #1d2638; }
+[data-theme="dark"] .tr-soh .lb.th { fill: #f0b45c; }
+[data-theme="dark"] .tr-soh .lb.a { fill: #5fd4c4; }
+[data-theme="dark"] .tr-soh .lb.b { fill: #ff8f80; }
+[data-theme="dark"] .tr-soh .lb.rec { fill: #9db4ff; }
+[data-theme="dark"] .tr-soh-pt { fill: var(--rc-panel); }
+[data-theme="dark"] .tr-soh-rec { stroke: var(--rc-panel); }
+[data-theme="dark"] .tr-probes .good { background: #10302c; }
+[data-theme="dark"] .tr-probes .limit { background: #33270f; }
+[data-theme="dark"] .tr-time li.done { box-shadow: inset 0 0 0 1.5px #334a80; }
+[data-theme="dark"] .tr-time .w-KR .who { background: #10302c; color: #5fd4c4; }
+[data-theme="dark"] .tr-time .w-EU .who { background: #1a2540; color: #9db4ff; }
+[data-theme="dark"] .ce-lv-svg .lb.rec { fill: #5fd4c4; }
+[data-theme="dark"] .ce-c.vir { fill: #2a3550; }
+[data-theme="dark"] .ce-c.claim { fill: var(--rc-panel); stroke: #5fd4c4; }
+[data-theme="dark"] .ce-tick { stroke: #5fd4c4; }
+[data-theme="dark"] .ce-tank { fill: #1d2638; }
+[data-theme="dark"] .ce-tank.rec { fill: #134640; }
+[data-theme="dark"] .ce-tank.mix { fill: #1a3a36; }
+[data-theme="dark"] .ce-cert { fill: #33270f; }
+[data-theme="dark"] .ce-lv-key .vir { background: #2a3550; }
+[data-theme="dark"] .ce-lv-key .claim { background: var(--rc-panel); }
+[data-theme="dark"] .ce-lv-sum { border-top: 1px solid var(--rc-line, #263042); }
+[data-theme="dark"] .ce-lv-sum .eu span { background: #1a2540; color: #9db4ff; }
+[data-theme="dark"] .ce-lv-sum .tone-no { color: #ff8f80; }
+[data-theme="dark"] .ce-lv-sum .tone-mid { color: #5fd4c4; }
+[data-theme="dark"] .ce-tg .lb { stroke: var(--rc-panel); }
+[data-theme="dark"] .ce-tg-est { stroke: #e8ecf4; }
+[data-theme="dark"] .lc-phases li > b { color: #0d1320; }
+[data-theme="dark"] .lc-sum .risk { background: #3a1a1c; color: #ff8f80; }
+[data-theme="dark"] .lc-stages li.on { box-shadow: inset 0 0 0 1.5px #334a80; }
+[data-theme="dark"] .lc-stages .n { color: #0d1320; }
+[data-theme="dark"] .lc-stages .on .st { background: #10302c; color: #5fd4c4; }
+[data-theme="dark"] .lc-stages .off .st { background: #1d2638; }
+[data-theme="dark"] .lc-gate .lb { stroke: var(--rc-panel); }
+[data-theme="dark"] .lc-bar.mine { fill: #aab6cc; }
+[data-theme="dark"] .lc-book li { background: var(--rc-panel); }
+[data-theme="dark"] .lc-book li.proc { background: #33270f; color: #f0b45c; }
+[data-theme="dark"] .lc-book li.rec { background: #10302c; color: #5fd4c4; }
+[data-theme="dark"] .lc-book li.minus { background: #1a2540; color: #9db4ff; }
+[data-theme="dark"] .lc-book .none { color: #ff8f80; }
+[data-theme="dark"] .te-eb { background: #33270f; color: #f3c27a; }
+[data-theme="dark"] .te-eb b { color: #f3c27a; }
+[data-theme="dark"] .te-be .lb { stroke: var(--rc-panel); }
+[data-theme="dark"] .te-bar.pyro { fill: #aab6cc; }
+[data-theme="dark"] .te-be .te-plant-t { fill: #ff9a80; }
+[data-theme="dark"] .sc-links .n { color: #0d1320; }
+[data-theme="dark"] .sc-links .kr-strong .kr { background: #10302c; color: #5fd4c4; }
+[data-theme="dark"] .sc-links .kr-weak .kr { background: #3a1a1c; color: #ff8f80; }
+[data-theme="dark"] .sc-links .kr-mid .kr { background: #33270f; color: #f0b45c; }
+[data-theme="dark"] .sc-range .lb { stroke: var(--rc-panel); }
+[data-theme="dark"] .sc-rec li { border-top: 3px solid var(--c, #3a4660); }
+[data-theme="dark"] .df-links .ez-easy .kr { background: #10302c; color: #5fd4c4; }
+[data-theme="dark"] .df-links .ez-mid .kr { background: #33270f; color: #f0b45c; }
+[data-theme="dark"] .df-links .ez-hard .kr { background: #3a1a1c; color: #ff8f80; }
+[data-theme="dark"] .df-bars .lb { stroke: var(--rc-panel); }
+[data-theme="dark"] .df-bar.na { fill: #3a4660; }
+[data-theme="dark"] .df-bar.a0 { fill: #3a4660; }
+[data-theme="dark"] .ab-chips a { background: var(--rc-panel); }
+[data-theme="dark"] .ab-how-t { fill: #8fb0ff; }
+[data-theme="dark"] .ab-how-s { fill: #8fb0ff; }
+[data-theme="dark"] .ab-how .t b { color: #0d1320; }
+[data-theme="dark"] .ab-reel-frame { background: #141c2c; }
+[data-theme="dark"] .ab-reel-now { background: var(--rc-panel); }
+[data-theme="dark"] .ab-reel-big svg { fill: var(--rc-panel); }
+[data-theme="dark"] .ab-reel-btn { color: #0d1320; }
+[data-theme="dark"] .ab-reel-btn svg { fill: var(--rc-panel); }
+[data-theme="dark"] .rc-map-play { color: #0d1320; }
+[data-theme="dark"] .rc-flow-dot { fill: var(--rc-panel); }
+[data-theme="dark"] .nf-links a { background: var(--rc-panel); }
+/* ── 자동 생성 끝 ── */
+
+/* ── 주제 페이지 · 소개(.rc) ── */
+[data-theme="dark"] .rc {
+  --ism-color-background: #0d1320;
+  --ism-color-foreground: #e8ecf4;
+  --ism-color-surface: #1d2638;
+  --ism-color-border: #334057;
+  --ism-color-muted: #5d6a82;
+  --rc-panel: #141c2c;
+  --rc-text: #c9d1df;
+  --rc-sub: #97a1b3;
+  --rc-link: #8fb0ff;
+  --rc-ctl: #5d6a82;
+  --rc-line: #263042;
+  --rc-tint: #1a2540;
+  --rc-sh-1: 0 0 0 1px #263042;
+  --rc-sh-2: 0 0 0 1px #263042, 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+  --rc-sh-3: 0 0 0 1px #334057, 0 24px 48px -16px rgba(0, 0, 0, 0.7);
+}
+[data-theme="dark"] .rc-head {
+  background:
+    linear-gradient(180deg, rgba(13, 19, 32, 0) 30%, var(--ism-color-background) 100%),
+    repeating-linear-gradient(30deg, rgba(143, 176, 255, 0.06) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(150deg, rgba(143, 176, 255, 0.06) 0 1px, transparent 1px 32px),
+    var(--ism-color-background);
+}
+/* 자동 생성이 못 잡는 것: 밝아진 글자색 면 위 흰 숫자 · 아이콘 */
+[data-theme="dark"] .rc-map-step .t-pre { color: #0d1320; }
+[data-theme="dark"] .sf-run-nt { fill: #0d1320; }
+[data-theme="dark"] .ab-reel-btn svg { fill: #0d1320; }
+[data-theme="dark"] .rm-depth-text .hard > span:first-child,
+[data-theme="dark"] .ad-share-bar .ad-share-a { color: #0d1320; }
+/* 소개 · 읽는 법 아이콘(인라인 색) */
+[data-theme="dark"] .ab-how-ico circle[fill="#fff"] { fill: var(--rc-panel); }
+[data-theme="dark"] .ab-how-ico rect[fill="#EEF2FF"] { fill: #1a2540; }
+[data-theme="dark"] .ab-how-ico [stroke="#3B5BDB"] { stroke: #8fb0ff; }
+[data-theme="dark"] .ab-how-ico path[fill="#3B5BDB"] { fill: #8fb0ff; }
+[data-theme="dark"] .ab-chips em { color: color-mix(in srgb, var(--c) 45%, #fff); }
+[data-theme="dark"] .li-mark.lost { color: var(--rc-sub); }
+[data-theme="dark"] .rc-map-play:hover { background: #b4c8ff; }
+/* 공정 지도: 흰 바닥 렌더가 남색 화면에서 눈부시지 않게 조금 낮춘다(색은 그대로) */
+[data-theme="dark"] .rc-map-canvas img,
+[data-theme="dark"] .rc-map-canvas canvas { filter: brightness(0.86); }
+[data-theme="dark"] .rc-map-stage.is-lit .rc-map-canvas > .rc-map-img { filter: saturate(0.35) brightness(0.86); }
+/* 소개: 층 카드의 옅은 바탕(--cs, 인라인)은 층 색을 남색에 살짝 섞어 */
+[data-theme="dark"] .ab-layers > li { background: color-mix(in srgb, var(--c) 16%, #141c2c); }
+}
