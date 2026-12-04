@@ -259,7 +259,13 @@ img, svg { display: block; max-width: 100%; }
 .mega-col a:hover { color: var(--blue); }
 .mega-col a:hover em { color: var(--blue); }
 
-.header-util { display: flex; align-items: center; gap: 18px; }
+.header-util { display: flex; align-items: center; gap: 6px; }
+/* 화면 모드 버튼(자동 · 밝게 · 어둡게) — 아이콘만, 이름은 aria-label */
+.theme-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; transition: background 0.2s; }
+.theme-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.theme-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn[data-pref="dark"] svg path { fill: currentColor; stroke: none; }
+.theme-btn svg .fill { fill: currentColor; stroke: none; }
 .menu-btn {
   width: 44px;
   height: 44px;

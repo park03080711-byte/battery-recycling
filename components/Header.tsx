@@ -7,6 +7,7 @@ import { layers } from "@/data/layers";
 import { topicBySlug, topicsByLayer } from "@/data/topics";
 import { Logo } from "./Icons";
 import HoverLink from "@/components/HoverLink";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const menu = [
   { href: "/about", label: "소개" },
@@ -119,6 +120,7 @@ export default function Header({ refTotal }: { refTotal: number }) {
           </nav>
 
           <div className="header-util">
+            <ThemeToggle />
             <button
               className="menu-btn"
               aria-label={mobileOpen ? "메뉴 닫기" : "전체 메뉴 열기"}
