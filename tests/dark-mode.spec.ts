@@ -121,3 +121,16 @@ test.describe("어둡게: 실험실을 움직인 뒤에도 대비 유지", () =>
       expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
     });
 });
+
+/* 밝은 모드도 같은 기준. 홈 · 해부도는 어두운 구획의 바탕이 그라데이션 · 그림이라 이 측정기가 바탕을 못 읽어 뺀다(어둡게 쪽에서 잰다) */
+test.describe("밝게: 글자 대비 4.5:1 (큰 글자 3:1)", () => {
+  test.skip(({ isMobile }) => isMobile, "데스크톱에서 한 번만 잰다");
+  for (const p of DARK_PAGES.filter((x) => x !== "/" && x !== "/anatomy"))
+    test(p, async ({ page }) => {
+      await setPref(page, "light");
+      await page.goto(p);
+      expect(await theme(page)).toBe("light");
+      await wake(page);
+      expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
+    });
+});

@@ -158,7 +158,7 @@ export function PriceSection() {
         </div>
         <div className="rv-worth-cell">
           <span>가장 값나가는 원소</span>
-          <b style={{ color: EL_COLOR[lead] }}>
+          <b style={{ color: `color-mix(in oklab, ${EL_COLOR[lead]} var(--tx-k, 82%), black)` }}>
             {EL_INFO[lead].ko} {Math.round(leadShare)} %
           </b>
         </div>
@@ -220,7 +220,7 @@ export function PriceSection() {
                 <Fragment key={k}>
                   <tr className="raw">
                     <th scope="row" rowSpan={2}>
-                      <b style={{ color: EL_COLOR[k] }}>{k}</b> {PRICE[k].label}
+                      <b style={{ color: `color-mix(in oklab, ${EL_COLOR[k]} var(--tx-k, 82%), black)` }}>{k}</b> {PRICE[k].label}
                     </th>
                     <td>{PRICE[k].unit}</td>
                     {PRICE[k].v.map((x, i) => (

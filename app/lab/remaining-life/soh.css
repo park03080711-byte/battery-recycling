@@ -164,7 +164,7 @@
 .tri-q button.done { background: #f7f9fc; cursor: default; }
 .tri-q button:disabled { opacity: 1; }
 .tri-q em, .tri-card em, .tri-table .ok, .tri-table .ng { font-style: normal; font-weight: 800; }
-.tri .ok { color: #1f8a57; }
+.tri .ok { color: #1b7d4f; }
 .tri .ng { color: #b3261e; }
 .tri-cellico { flex: none; display: block; }
 
@@ -201,7 +201,7 @@
 .tri-acts button small { font-size: 11.5px; font-weight: 600; opacity: 0.88; }
 .tri-acts button:active:not(:disabled) { transform: scale(0.97); }
 .tri-acts button:disabled { cursor: default; }
-.tri-acts .grade { background: var(--g); }
+.tri-acts .grade { background: color-mix(in oklab, var(--g) var(--tx-k, 82%), black); }
 .tri-acts .grade:hover:not(:disabled) { filter: brightness(1.1); }
 .tri-acts .grade:disabled { opacity: 0.45; }
 .tri-acts .deep { flex-direction: row; gap: 10px; background: #fff; color: var(--soh-ink); border: 1.5px dashed var(--tri-amber); }
@@ -234,14 +234,14 @@
 
 .tri-toast { min-height: 24px; margin: 12px 0 0; font-size: 14px; line-height: 1.6; }
 .tri-toast b { margin-right: 6px; }
-.tri-toast .ok b { color: #1f8a57; }
+.tri-toast .ok b { color: #1b7d4f; }
 .tri-toast .ng b { color: #b3261e; }
 .tri .tri-toast > span { color: var(--soh-ink); }
 
 .tri-bins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
 .tri-bin { min-width: 0; min-height: 150px; padding: 10px 12px; border: 1px solid var(--soh-line); border-top: 4px solid var(--g); border-radius: 4px; background: color-mix(in srgb, var(--g) 5%, #fff); transition: background-color 160ms var(--ease), box-shadow 160ms var(--ease); }
 .tri-bin.over { background: color-mix(in srgb, var(--g) 14%, #fff); box-shadow: inset 0 0 0 2px var(--g); }
-.tri-bin h5 { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--g); }
+.tri-bin h5 { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 15px; font-weight: 800; color: color-mix(in oklab, var(--g) var(--tx-k, 82%), black); }
 .tri-bin h5 span { font-size: 12px; font-weight: 700; color: var(--soh-sub); font-variant-numeric: tabular-nums; }
 .tri-bin ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; perspective: 600px; }
 .tri-empty { margin: 4px 0; font-size: 12.5px; color: var(--soh-sub); }

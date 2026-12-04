@@ -313,7 +313,7 @@ function Ruler({ est, err, real }: { est: number; err: number; real: number | nu
           <rect key={g.id} x={X(Math.max(A, g.min))} y={y - 26} width={X(Math.min(B, g.max)) - X(Math.max(A, g.min))} height="52" fill={g.c} opacity={g.id === "recycle" ? 0.16 : g.id === "reuse" ? 0.12 : 0.1} />
         ))}
         {GRADES.map((g) => (
-          <text key={g.id} x={(X(Math.max(A, g.min)) + X(Math.min(B, g.max))) / 2} y={y - 32} textAnchor="middle" className="tri-bt" style={{ fill: g.id === "recycle" ? "var(--grade-recycle-t, #5b6577)" : g.c }}>
+          <text key={g.id} x={(X(Math.max(A, g.min)) + X(Math.min(B, g.max))) / 2} y={y - 32} textAnchor="middle" className="tri-bt" style={{ fill: g.id === "recycle" ? "var(--grade-recycle-t, #5b6577)" : `color-mix(in oklab, ${g.c} var(--tx-k, 82%), black)` }}>
             {g.name}
           </text>
         ))}

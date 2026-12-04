@@ -149,7 +149,7 @@ function SohChart({ id, step }: { id: CellId; step: number }) {
         </text>
         {(step === 0 || !narrow) &&
           GRADES.map((g) => (
-            <text key={g.id} x={w - R - 6} y={Y(g.id === "reman" ? 92 : g.id === "reuse" ? 76 : 55) + 4} textAnchor="end" className="soh-band-t" style={{ fill: g.id === "recycle" ? "var(--grade-recycle-t, #5b6577)" : g.c }}>
+            <text key={g.id} x={w - R - 6} y={Y(g.id === "reman" ? 92 : g.id === "reuse" ? 76 : 55) + 4} textAnchor="end" className="soh-band-t" style={{ fill: g.id === "recycle" ? "var(--grade-recycle-t, #5b6577)" : `color-mix(in oklab, ${g.c} var(--tx-k, 82%), black)` }}>
               {g.name} {g.band}
             </text>
           ))}
@@ -247,7 +247,7 @@ function GradeStrips({ focus }: { focus: CellId }) {
         let x = 0;
         return (
           <div key={c.id} className={c.id === focus ? "on" : undefined}>
-            <b style={{ color: CELL_COLOR[c.id] }}>{c.id}</b>
+            <b style={{ color: `color-mix(in oklab, ${CELL_COLOR[c.id]} var(--tx-k, 82%), black)` }}>{c.id}</b>
             <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
               {GRADES.map((g) => {
                 const wv = (n[g.id] / total) * 100;
