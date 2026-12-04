@@ -1,13 +1,10 @@
-/* 화면 모드 — 자동(기기 설정) · 밝게 · 어둡게. 고른 값은 이 브라우저에 기억한다.
-   아직 어두운 색을 다 맞추지 않은 페이지(DARK_OFF)는 어떤 설정이어도 밝게 둔다 — 반쯤 어두운 화면을 보이지 않기 위해. */
+/* 화면 모드 — 자동(기기 설정) · 밝게 · 어둡게. 고른 값은 이 브라우저에 기억한다. 인쇄는 늘 밝게(app/dark.css가 화면에만). */
 export type ThemePref = "auto" | "light" | "dark";
 export const THEME_KEY = "rc-theme";
 export const THEME_EVENT = "rc-theme";
-/** 다크 모드 3부 전까지 밝게 고정: 홈 */
-export const DARK_OFF = "^/$";
 
 /** 첫 페인트 전에 <head>에서 실행 — 번쩍임 방지 */
-export const THEME_INIT = `(function(){try{var d=document.documentElement,p=localStorage.getItem('${THEME_KEY}');if(p!=='light'&&p!=='dark')p='auto';var dk=p==='dark'||(p==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);var off=new RegExp('${DARK_OFF}').test(location.pathname);d.setAttribute('data-theme-pref',p);d.setAttribute('data-theme',dk&&!off?'dark':'light');}catch(e){}})();`;
+export const THEME_INIT = `(function(){try{var d=document.documentElement,p=localStorage.getItem('${THEME_KEY}');if(p!=='light'&&p!=='dark')p='auto';var dk=p==='dark'||(p==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme-pref',p);d.setAttribute('data-theme',dk?'dark':'light');}catch(e){}})();`;
 
 export function readPref(): ThemePref {
   try {
@@ -18,13 +15,12 @@ export function readPref(): ThemePref {
   }
 }
 
-export function applyTheme(pathname: string) {
+export function applyTheme() {
   const d = document.documentElement;
   const p = readPref();
   const dk = p === "dark" || (p === "auto" && typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches);
-  const off = new RegExp(DARK_OFF).test(pathname);
   d.setAttribute("data-theme-pref", p);
-  d.setAttribute("data-theme", dk && !off ? "dark" : "light");
+  d.setAttribute("data-theme", dk ? "dark" : "light");
 }
 
 export function setPref(p: ThemePref) {

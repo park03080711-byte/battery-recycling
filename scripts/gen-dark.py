@@ -10,7 +10,7 @@ import math, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "app/dark.css"
-SOURCES = ["app/rc.css", "app/lab/lab.css", "app/lab/sim.css", "app/lab/control-room/control.css", "app/lab/recovery-value/value.css", "app/lab/remaining-life/soh.css"]
+SOURCES = ["app/globals.css", "app/hero.css", "app/rc.css", "app/lab/lab.css", "app/lab/sim.css", "app/lab/control-room/control.css", "app/lab/recovery-value/value.css", "app/lab/remaining-life/soh.css"]
 
 # 글자 · 선(밝은 바탕에 맞춘 진한 색 → 남색 바탕에서 4.5:1 이상인 밝은 색)
 INK = {
@@ -32,7 +32,7 @@ SURF = {
 # 같은 선택자라도 상황이 다른 것: 마스크(흰색 = 보임)는 건드리지 않는다
 SKIP = {".rc-flow-reveal", ".pl-board", ".pl-esp .pl-t, .pl-esp .pl-v", ".pl-esp .pl-s", ".pl-esp .pl-s.dim"}  # 관제실 ESP32 보드: 어두운 판 + 밝은 글자 그대로
 # 밝아진 글자색 · 링크색 면 위의 흰 글자 → 남색 글자
-CHIP_BG = ("var(--ism-color-foreground)", "var(--rc-link)", "var(--soh-ink)", "var(--cr-ink)", "var(--rv-ink)")
+CHIP_BG = ("var(--cta)", "var(--ink)", "var(--ism-color-foreground)", "var(--rc-link)", "var(--soh-ink)", "var(--cr-ink)", "var(--rv-ink)")
 # 큰 남색 면(흰 글자)은 뒤집지 않고 dark.css에서 한 단계 밝은 남색 면으로 둔다
 CHIP_SKIP = {".rv-chems button.on .rv-chem-top"}
 PANEL = (20, 28, 44)
