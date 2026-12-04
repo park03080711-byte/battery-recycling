@@ -29,14 +29,15 @@ export const NASA = raw as unknown as {
 export const CELLS = NASA.cells;
 export const cellById = (id: CellId) => CELLS.find((c) => c.id === id)!;
 
-/* 셀 색 — 등급 색(초록 · 회색)과 겹치지 않게, 색약 검사 통과(dataviz validate_palette) */
-export const CELL_COLOR: Record<CellId, string> = { B0005: "#2f5bd3", B0006: "#c96a00", B0007: "#7b4fc9", B0018: "#c2357a" };
+/* 셀 색 — 등급 색(초록 · 회색)과 겹치지 않게, 색약 검사 통과(dataviz validate_palette)
+   CSS 변수 + 밝은 기본값: 다크 모드는 app/dark.css가 변수만 바꾼다 */
+export const CELL_COLOR: Record<CellId, string> = { B0005: "var(--cell-b0005, #2f5bd3)", B0006: "var(--cell-b0006, #c96a00)", B0007: "var(--cell-b0007, #7b4fc9)", B0018: "var(--cell-b0018, #c2357a)" };
 
 export const EOL = NASA.eolFrac * 100;
 export type GradeId = "reman" | "reuse" | "recycle";
 export const GRADES: { id: GradeId; name: string; min: number; max: number; c: string; band: string }[] = [
-  { id: "reman", name: "재제조", min: 80, max: 200, c: "#0b4f40", band: "80 % 이상" },
-  { id: "reuse", name: "재사용", min: 60, max: 80, c: "#1a8a70", band: "60~80 %" },
+  { id: "reman", name: "재제조", min: 80, max: 200, c: "var(--grade-reman, #0b4f40)", band: "80 % 이상" },
+  { id: "reuse", name: "재사용", min: 60, max: 80, c: "var(--grade-reuse, #1a8a70)", band: "60~80 %" },
   { id: "recycle", name: "재활용", min: -1, max: 60, c: "#8a95a8", band: "60 % 미만" },
 ];
 export const gradeOf = (soh: number): GradeId => (soh >= 80 ? "reman" : soh >= 60 ? "reuse" : "recycle");

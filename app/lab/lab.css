@@ -334,6 +334,7 @@ a.lab-hub-card:hover { box-shadow: var(--rc-sh-3); }
 .lf-col.solo .lf-from::before { content: none; }
 .lf-col.solo .lf-in { grid-auto-flow: column; gap: 4px 16px; }
 .lf-col.solo .lab-hub-card { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: auto auto 1fr auto auto; column-gap: 32px; row-gap: 10px; align-items: start; }
+.lab-hub-thumb.dk { display: none; }
 .lf-col.solo .lab-hub-thumb { grid-row: 1 / -1; width: calc(100% + 26px); height: 100%; min-height: 260px; margin: -24px 0 -24px -26px; border-radius: var(--r-panel) 0 0 var(--r-panel); background: #fff; object-fit: contain; padding: 16px 0 16px 12px; box-sizing: border-box; }
 .lf-col.solo .lab-hub-card > :not(.lab-hub-thumb) { grid-column: 2; }
 .lf-col.solo .lab-hub-card > .mk { justify-self: start; }

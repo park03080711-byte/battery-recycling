@@ -81,7 +81,9 @@ export function SimStage({ state, children }: { state: StageState; children?: Re
 
   return (
     <div ref={box} className={`sim-stage is-${mode}`}>
-      <img src="/lab/sim-still.webp" width={1600} height={1000} alt="" className="r3-still" decoding="async" />
+      <img src="/lab/sim-still.webp" width={1600} height={1000} alt="" className="r3-still lt" decoding="async" />
+      {/* 다크 모드용 정지 화면 — 평소엔 숨겨 두어 받지 않는다 */}
+      <img src="/lab/sim-still-dark.webp" width={1600} height={1000} alt="" className="r3-still dk" loading="lazy" decoding="async" />
       {mode !== "3d" && <span className="sim-still-led" style={{ background: LED_CSS[state.led.color], boxShadow: state.led.color === "off" ? "none" : `0 0 18px 6px ${LED_CSS[state.led.color]}` }} aria-hidden="true" />}
       <canvas ref={canvas} className="r3-gl" aria-label="가상 실험대 3D 장면. 끌어서 돌리고, 휠이나 두 손가락으로 확대할 수 있습니다. 부품을 누르면 이름이 나옵니다." />
       {children}

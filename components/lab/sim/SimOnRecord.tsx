@@ -175,16 +175,16 @@ function OnRecChart({ L, samples }: { L: Loaded; samples: { t: number; dT: numbe
         {[0, 2, 3, 4].filter((v) => v >= yMin && v <= yMax).map((v) => (
           <g key={v}>
             <line x1={padL} x2={w - padR} y1={Y(v)} y2={Y(v)} stroke="#e3e7f0" strokeDasharray={v ? "3 3" : undefined} />
-            <text x={padL - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="#5e6678">
+            <text x={padL - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="var(--rc-sub)">
               {v}
             </text>
           </g>
         ))}
-        <text x={padL} y={top - 2} fontSize="10.5" fill="#5e6678">
+        <text x={padL} y={top - 2} fontSize="10.5" fill="var(--rc-sub)">
           ΔT °C
         </text>
         {heatOn !== null && <line x1={X(heatOn)} x2={X(heatOn)} y1={top} y2={rowY2 + band} stroke="#c98a1c" strokeDasharray="2 3" />}
-        {heatOff !== null && <line x1={X(heatOff)} x2={X(heatOff)} y1={top} y2={rowY2 + band} stroke="#5e6678" strokeDasharray="2 3" />}
+        {heatOff !== null && <line x1={X(heatOff)} x2={X(heatOff)} y1={top} y2={rowY2 + band} stroke="var(--rc-sub)" strokeDasharray="2 3" />}
         {recD.length > 0 && <path d={line(recD.map((r) => ({ t: r.t, v: r.dT })))} fill="none" stroke="#8b93a7" strokeWidth="3" strokeLinejoin="round" />}
         <path d={line(mine.map((s) => ({ t: s.t, v: s.dT })))} fill="none" stroke="#2e6a99" strokeWidth="1.6" strokeLinejoin="round" />
         {L.hasLevel &&
@@ -194,10 +194,10 @@ function OnRecChart({ L, samples }: { L: Loaded; samples: { t: number; dT: numbe
         {runs(samples.map((s) => ({ t: s.t, lv: s.level }))).map((r, i) => (
           <rect key={`b${i}`} x={X(r.a)} y={rowY2} width={Math.max(1, X(r.b) - X(r.a))} height={band} fill={LVC[r.lv]} />
         ))}
-        <text x={padL - 6} y={rowY1 + 11} textAnchor="end" fontSize="10.5" fill="#5e6678">
+        <text x={padL - 6} y={rowY1 + 11} textAnchor="end" fontSize="10.5" fill="var(--rc-sub)">
           장치
         </text>
-        <text x={padL - 6} y={rowY2 + 11} textAnchor="end" fontSize="10.5" fill="#5e6678">
+        <text x={padL - 6} y={rowY2 + 11} textAnchor="end" fontSize="10.5" fill="var(--rc-sub)">
           내 규칙
         </text>
         {!L.hasLevel && (
@@ -206,7 +206,7 @@ function OnRecChart({ L, samples }: { L: Loaded; samples: { t: number; dT: numbe
           </text>
         )}
         {ticks.map((s) => (
-          <text key={s} x={X((heatOn ?? 0) + s)} y={H - 4} textAnchor="middle" fontSize="10.5" fill="#5e6678">
+          <text key={s} x={X((heatOn ?? 0) + s)} y={H - 4} textAnchor="middle" fontSize="10.5" fill="var(--rc-sub)">
             {s}s
           </text>
         ))}

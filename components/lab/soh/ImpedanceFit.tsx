@@ -126,7 +126,7 @@ function Scatter({ held, h }: { held: CellId; h: ReturnType<typeof holdOut> }) {
           ))}
           <line x1={X(RMIN)} y1={Y(ln(RMIN))} x2={X(RMAX)} y2={Y(ln(RMAX))} stroke="#172033" strokeWidth="1.6" />
           {h.test.map((p) => (
-            <circle key={`t${p.k}`} cx={X(p.r)} cy={Y(p.soh)} r="3.6" fill={CELL_COLOR[held]} stroke="#fff" strokeWidth="0.8" />
+            <circle key={`t${p.k}`} cx={X(p.r)} cy={Y(p.soh)} r="3.6" fill={CELL_COLOR[held]} stroke="var(--rc-panel)" strokeWidth="0.8" />
           ))}
         </g>
         {/* ± 치수선 */}
@@ -135,7 +135,7 @@ function Scatter({ held, h }: { held: CellId; h: ReturnType<typeof holdOut> }) {
           <line x1={xr - 5} x2={xr + 5} y1={Y(ln(RMAX) + h.rmse)} y2={Y(ln(RMAX) + h.rmse)} />
           <line x1={xr - 5} x2={xr + 5} y1={Y(ln(RMAX) - h.rmse)} y2={Y(ln(RMAX) - h.rmse)} />
         </g>
-        <text x={xr + 8} y={yc + 4} className="soh-dimt" style={{ fill: "#24547a" }}>
+        <text x={xr + 8} y={yc + 4} className="soh-dimt" style={{ fill: "var(--soh-dim, #24547a)" }}>
           ±{h.rmse.toFixed(1)}
         </text>
         {ticksX.map((v) => (

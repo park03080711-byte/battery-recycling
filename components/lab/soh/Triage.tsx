@@ -313,7 +313,7 @@ function Ruler({ est, err, real }: { est: number; err: number; real: number | nu
           <rect key={g.id} x={X(Math.max(A, g.min))} y={y - 26} width={X(Math.min(B, g.max)) - X(Math.max(A, g.min))} height="52" fill={g.c} opacity={g.id === "recycle" ? 0.16 : g.id === "reuse" ? 0.12 : 0.1} />
         ))}
         {GRADES.map((g) => (
-          <text key={g.id} x={(X(Math.max(A, g.min)) + X(Math.min(B, g.max))) / 2} y={y - 32} textAnchor="middle" className="tri-bt" style={{ fill: g.id === "recycle" ? "#5b6577" : g.c }}>
+          <text key={g.id} x={(X(Math.max(A, g.min)) + X(Math.min(B, g.max))) / 2} y={y - 32} textAnchor="middle" className="tri-bt" style={{ fill: g.id === "recycle" ? "var(--grade-recycle-t, #5b6577)" : g.c }}>
             {g.name}
           </text>
         ))}
@@ -338,13 +338,13 @@ function Ruler({ est, err, real }: { est: number; err: number; real: number | nu
         <text x={X(est)} y={y - 11} textAnchor="middle" className="soh-dimt">
           추정 {est.toFixed(1)}
         </text>
-        <text x={X(est)} y={y + 31} textAnchor="middle" className="soh-dimt" style={{ fill: "#24547a" }}>
+        <text x={X(est)} y={y + 31} textAnchor="middle" className="soh-dimt" style={{ fill: "var(--soh-dim, #24547a)" }}>
           ±{err.toFixed(1)}
         </text>
         {real !== null && (
           <g>
             <path d={`M${X(real)} ${y - 9} l7 9 l-7 9 l-7 -9 Z`} fill="#b0650a" stroke="#fff" strokeWidth="1.5" />
-            <text x={X(real)} y={y - 13} textAnchor="middle" className="soh-dimt" style={{ fill: "#8a4f08" }} dy={Math.abs(real - est) < 8 ? -14 : 0}>
+            <text x={X(real)} y={y - 13} textAnchor="middle" className="soh-dimt" style={{ fill: "var(--soh-amber, #8a4f08)" }} dy={Math.abs(real - est) < 8 ? -14 : 0}>
               실제 {real.toFixed(1)}
             </text>
           </g>
@@ -626,13 +626,13 @@ function PlanChart({ band, mine }: { band: number; mine: ReturnType<typeof myPoi
           </text>
         )}
         <circle cx={X(ALL_FULL_H)} cy={Y(0)} r="7" fill="#b0650a" />
-        <text x={X(ALL_FULL_H) + 10} y={Y(0) - 30} textAnchor="end" className="soh-dimt" style={{ fill: "#8a4f08" }}>
+        <text x={X(ALL_FULL_H) + 10} y={Y(0) - 30} textAnchor="end" className="soh-dimt" style={{ fill: "var(--soh-amber, #8a4f08)" }}>
           전부 용량 시험 · {ALL_FULL_H.toLocaleString()} h
         </text>
         {mine && (
           <g>
             <rect x={X(mine.hours) - 7} y={Y(mine.wrongPct) - 7} width="14" height="14" fill="#fff" stroke="#c96a00" strokeWidth="2.2" transform={`rotate(45 ${X(mine.hours)} ${Y(mine.wrongPct)})`} />
-            <text x={X(mine.hours) + 13} y={Y(mine.wrongPct) + 4} className="soh-dimt" style={{ fill: "#8a4b00" }}>
+            <text x={X(mine.hours) + 13} y={Y(mine.wrongPct) + 4} className="soh-dimt" style={{ fill: "var(--soh-amber, #8a4b00)" }}>
               내 판정
             </text>
           </g>
@@ -648,12 +648,12 @@ function PlanChart({ band, mine }: { band: number; mine: ReturnType<typeof myPoi
               </g>
             )}
             {saved > 0 && (
-              <text x={(X(s.hours) + X(ALL_FULL_H)) / 2} y={yd - 6} textAnchor="middle" className="soh-dimt" style={{ fill: "#0b4f40" }}>
+              <text x={(X(s.hours) + X(ALL_FULL_H)) / 2} y={yd - 6} textAnchor="middle" className="soh-dimt" style={{ fill: "var(--grade-reman, #0b4f40)" }}>
                 {Math.round(saved)} h 절약
               </text>
             )}
             <circle cx={X(s.hours)} cy={Y(s.wrongPct)} r="9" fill="#1a8a70" stroke="#fff" strokeWidth="2.5" />
-            <text x={X(s.hours) + (X(s.hours) > w * 0.45 ? -14 : 14)} y={Y(s.wrongPct) + (X(s.hours) > w * 0.45 ? 24 : -14)} textAnchor={X(s.hours) > w * 0.45 ? "end" : "start"} className="soh-dimt" style={{ fill: "#0b4f40" }}>
+            <text x={X(s.hours) + (X(s.hours) > w * 0.45 ? -14 : 14)} y={Y(s.wrongPct) + (X(s.hours) > w * 0.45 ? 24 : -14)} textAnchor={X(s.hours) > w * 0.45 ? "end" : "start"} className="soh-dimt" style={{ fill: "var(--grade-reman, #0b4f40)" }}>
               ±{band} %p · {Math.round(s.hours)} h · {s.wrongPct.toFixed(1)} %
             </text>
           </g>

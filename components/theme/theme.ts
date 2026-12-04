@@ -3,8 +3,8 @@
 export type ThemePref = "auto" | "light" | "dark";
 export const THEME_KEY = "rc-theme";
 export const THEME_EVENT = "rc-theme";
-/** 다크 모드 2 · 3부 전까지 밝게 고정: 홈, 실험실 */
-export const DARK_OFF = "^/$|^/lab(/|$)";
+/** 다크 모드 3부 전까지 밝게 고정: 홈 */
+export const DARK_OFF = "^/$";
 
 /** 첫 페인트 전에 <head>에서 실행 — 번쩍임 방지 */
 export const THEME_INIT = `(function(){try{var d=document.documentElement,p=localStorage.getItem('${THEME_KEY}');if(p!=='light'&&p!=='dark')p='auto';var dk=p==='dark'||(p==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);var off=new RegExp('${DARK_OFF}').test(location.pathname);d.setAttribute('data-theme-pref',p);d.setAttribute('data-theme',dk&&!off?'dark':'light');}catch(e){}})();`;
