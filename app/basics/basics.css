@@ -14,7 +14,7 @@
 @media print { [data-theme="dark"] .bs { --b-el: #2f55d4; --b-neg: #4a5468; --b-neg-bg: #e9edf4; --b-pos: #7a4fc0; --b-pos-fill: #d9caf2; --b-pos-bg: #f3eefb; --b-ely: #f0f8f8; --b-sep: #b9c3d2; --b-wire: #7b869b; } }
 
 .bs-panel { margin: 24px 0 0; padding: 22px; background: var(--rc-panel); border-radius: var(--r-panel); box-shadow: var(--rc-sh-2); }
-.bs-panel figcaption { margin-top: 16px; font-size: 13px; line-height: 1.65; color: var(--rc-sub); }
+.bs-panel figcaption { margin-top: 16px; font-size: 14px; line-height: 1.65; color: var(--rc-sub); }
 .bs-h3 { margin: 48px 0 12px; font-size: var(--fs-lg); font-weight: 800; color: var(--ism-color-foreground); }
 
 .bs-ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
@@ -386,6 +386,54 @@
 .bs-emg ol li::before { content: counter(e); font-weight: 800; color: var(--rc-sub); }
 .bs-emg .e2 ol li { display: block; padding-left: 20px; text-indent: -20px; font-size: 18px; }
 .bs-emg .e2 ol li::before { display: inline-block; width: 20px; text-indent: 0; }
+
+/* ── 2-2 전압 범위 ── */
+.bs-win { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: stretch; }
+.bs-win .bs-stage { margin-top: 0; }
+.bs-win .ok { fill: var(--b-li); }
+.bs-win .bad { fill: var(--b-red-bg); }
+.bs-win .edge { fill: none; stroke: var(--b-wire); stroke-width: 2; }
+.bs-win .ld { fill: none; stroke: var(--b-wire); stroke-width: 1.5; }
+.bs-win .ld.end { stroke: var(--b-red); stroke-width: 2.5; }
+.bs-win .v { font-weight: 800; }
+.bs-win ul { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.bs-win li > b { display: block; font-size: 17px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-win .over > b, .bs-win .under > b { color: var(--b-red); }
+.bs-win li > span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.75; }
+
+/* ── 4-1 열폭주 ── */
+.bs-tr .loop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 20px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-tr .loop i { font-style: normal; color: var(--b-red); }
+.bs-tr > p { margin-top: 10px; }
+.bs-tr ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; align-items: end; margin-top: 8px; }
+.bs-tr li { padding: 14px 18px 18px; border-top: 4px solid var(--b-red); background: linear-gradient(var(--b-red-bg), var(--b-red-bg)); }
+.bs-tr .s0 { min-height: 150px; } .bs-tr .s1 { min-height: 190px; } .bs-tr .s2 { min-height: 230px; } .bs-tr .s3 { min-height: 270px; }
+.bs-tr .t { display: block; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--ism-color-foreground); }
+.bs-tr h4 { margin: 6px 0 0; font-size: 16px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-tr li p { margin-top: 2px; font-size: 15px; line-height: 1.65; }
+
+/* ── 한 줄 정리 · 마지막 표 ── */
+.bs .bs-key { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 20px; align-items: baseline; max-width: 50em; margin-top: 48px; padding: 18px 22px; border-radius: var(--r-panel); background: var(--rc-tint); }
+.bs-key b { font-size: 15px; font-weight: 800; color: var(--rc-link); }
+.bs-key span { font-size: 18px; font-weight: 700; line-height: 1.65; color: var(--ism-color-foreground); }
+.bs-sum { margin-top: 20px; }
+.bs-sum table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.bs-sum th, .bs-sum td { padding: 16px 24px 16px 0; text-align: left; vertical-align: top; font-size: 16px; line-height: 1.7; border-bottom: 1px solid var(--b-line); }
+.bs-sum thead th { padding-block: 8px; font-size: 14px; font-weight: 700; color: var(--rc-sub); }
+.bs-sum thead th:first-child { width: 14%; }
+.bs-sum tbody th { font-size: 22px; font-weight: 800; line-height: 1.3; color: var(--ism-color-foreground); }
+@media (max-width: 860px) {
+  .bs-win { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .bs-tr ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .bs-tr li { min-height: 0 !important; border-top: 0; border-left: 4px solid var(--b-red); }
+  .bs-tr .loop { font-size: 17px; }
+  .bs .bs-key { grid-template-columns: minmax(0, 1fr); }
+  .bs-sum table, .bs-sum tbody, .bs-sum tr, .bs-sum tbody th, .bs-sum td { display: block; }
+  .bs-sum thead { display: none; }
+  .bs-sum tr { padding: 14px 0; border-bottom: 1px solid var(--b-line); }
+  .bs-sum tbody th, .bs-sum td { padding: 3px 0; border: 0; }
+  .bs-sum td::before { content: attr(data-h); display: block; font-size: 14px; font-weight: 700; color: var(--rc-sub); }
+}
 
 /* ── 다음으로 ── */
 .bs-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }

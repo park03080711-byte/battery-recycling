@@ -45,7 +45,7 @@ export function CRate() {
           </p>
         </div>
       </div>
-      <figcaption>그림 2-2. 막대 길이는 다 쓰는 데 걸리는 시간이에요(시간 = 1 ÷ C-rate). 용량이 늘 같다고 본 계산값이라, 실제로는 전류가 크거나 셀이 늙으면 더 빨리 비어요.</figcaption>
+      <figcaption>그림 2-3. 막대 길이는 다 쓰는 데 걸리는 시간이에요(시간 = 1 ÷ C-rate). 용량이 늘 같다고 본 계산값이라, 실제로는 전류가 크거나 셀이 늙으면 더 빨리 비어요.</figcaption>
     </figure>
   );
 }

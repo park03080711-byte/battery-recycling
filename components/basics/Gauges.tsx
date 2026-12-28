@@ -1,6 +1,6 @@
 "use client";
 
-/* SOC · DOD · SOH — 같은 셀을 막대 하나로. 막대 전체 = 새것 기준 용량(정격), 줄어든 몫은 다시 채울 수 없다 */
+/* SOC · DOD · SOH — 같은 셀을 막대 하나로. 막대 전체 = 정격 용량, 줄어든 몫은 다시 채울 수 없다 */
 import { useState } from "react";
 import Mark from "@/components/Mark";
 import { gauges } from "./load";
@@ -41,7 +41,7 @@ export function Gauges({ caps, rated }: { caps: number[]; rated: number }) {
           <input type="range" min={0} max={100} step={5} value={used} onChange={(e) => setUsed(Number(e.target.value))} />
         </label>
       </div>
-      <div className="bs-tank" role="img" aria-label={`새것 기준 ${rated.toFixed(1)} Ah 가운데 남은 양 ${g.left.toFixed(2)}, 꺼내 쓴 양 ${g.out.toFixed(2)}, 줄어든 용량 ${g.lost.toFixed(2)} Ah`}>
+      <div className="bs-tank" role="img" aria-label={`정격 ${rated.toFixed(1)} Ah 가운데 남은 양 ${g.left.toFixed(2)}, 꺼내 쓴 양 ${g.out.toFixed(2)}, 줄어든 용량 ${g.lost.toFixed(2)} Ah`}>
         <div className="body">
           <i className="left" style={{ width: w(g.left) }} />
           <i className="out" style={{ width: w(g.out) }} />
@@ -51,7 +51,7 @@ export function Gauges({ caps, rated }: { caps: number[]; rated: number }) {
           <span>지금 가득 채운 용량 {now.toFixed(2)} Ah</span>
         </div>
         <div className="full">
-          <span>새것 기준 {rated.toFixed(1)} Ah</span>
+          <span>정격 {rated.toFixed(1)} Ah</span>
         </div>
       </div>
       <ul className="bs-tk">
@@ -90,14 +90,14 @@ export function Gauges({ caps, rated }: { caps: number[]; rated: number }) {
           </dt>
           <dd>{p(g.soh)}</dd>
           <p>
-            새것에 비해 얼마나 담나
+            정격에 비해 얼마나 담나
             <span>
               {now.toFixed(2)} ÷ {rated.toFixed(2)}
             </span>
           </p>
         </div>
       </dl>
-      <figcaption>그림 2-5. 용량은 실험에서 방전할 때마다 잰 기록이고, 꺼내 쓴 양은 직접 정한 값이에요. SOH는 정격 {rated.toFixed(1)} Ah를 기준으로 계산해서 1회째도 100 %가 아니에요.</figcaption>
+      <figcaption>그림 2-6. 용량은 실험에서 방전할 때마다 잰 기록이고, 꺼내 쓴 양은 직접 정한 값이에요. 이 셀은 처음부터 정격 {rated.toFixed(1)} Ah보다 조금 적게 담겨서 1회째도 SOH가 100 %가 아니에요. 매번 1C로 거의 끝까지 비운 시험이라, 휴대폰도 168회 만에 이렇게 된다는 뜻은 아니에요.</figcaption>
     </figure>
   );
 }

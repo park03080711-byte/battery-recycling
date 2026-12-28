@@ -107,7 +107,7 @@ export function LoadDrop() {
         </div>
       </div>
       <figcaption>
-        그림 2-3. 테두리 점은 실제 기록이에요({CD.cell}, {CD.load.i.toFixed(0)} A를 걸자 {CD.load.s}초 안에 {CD.load.v0.toFixed(2)} → {CD.load.v1.toFixed(2)} V). 나머지는 저항이 일정하다고 보고 이은 계산값이라, 실제로는 온도 · 남은 양 · 시간에 따라 달라져요. 세로축은 {V0} V부터예요.
+        그림 2-4. 테두리 점은 실제 기록이에요({CD.cell}, {CD.load.i.toFixed(0)} A를 걸자 {CD.load.s}초 안에 {CD.load.v0.toFixed(2)} → {CD.load.v1.toFixed(2)} V). 나머지는 저항이 일정하다고 보고 이은 계산값이라, 실제로는 온도 · 남은 양 · 시간에 따라 달라져요. 세로축은 {V0} V부터예요.
       </figcaption>
     </figure>
   );
