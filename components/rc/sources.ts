@@ -4,7 +4,7 @@
  *  - 문자 출처: 문헌 목록 밖의 정책 · 기업 · 바탕 보고서 자료 (아래 extraSources)
  */
 export type Level = "paper" | "policy" | "company" | "judgement";
-export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8" | "S1" | "S2" | "S3" | "S4" | "S5" | "S6";
+export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8" | "D9" | "D10" | "D11" | "D12" | "D13" | "S1" | "S2" | "S3" | "S4" | "S5" | "S6";
 export type Src = number | Extra;
 
 export const levelLabel: Record<Level, string> = {
@@ -50,6 +50,11 @@ export const extraSources: Record<Extra, { title: string; note: string; label: s
   D6: { title: "Battery University. BU-409: Charging Lithium-ion. batteryuniversity.com/article/bu-409-charging-lithium-ion", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-409" },
   D7: { title: "Battery University. BU-301a: Types of Battery Cells. batteryuniversity.com/article/types-of-battery-cells", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-301a" },
   D8: { title: "Battery University. BU-302: Series and Parallel Battery Configurations. batteryuniversity.com/article/serial-and-parallel-battery-configurations", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-302" },
+  D9: { title: "E-One Moli Energy. Product Data Sheet, Model INR-18650-P28A. rosebatteries.com/hubfs/INR18650P28A-V2-80093.pdf", note: "제조사 사양서(판매처 게시본) · 곡선은 PDF의 좌표를 옮겨 다시 그림", label: "P28A 사양서" },
+  D10: { title: "Battery University. BU-502: Discharging at High and Low Temperatures. batteryuniversity.com/article/bu-502-discharging-at-high-and-low-temperatures", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-502" },
+  D11: { title: "Battery University. BU-410: Charging at High and Low Temperatures. batteryuniversity.com/article/bu-410-charging-at-high-and-low-temperatures", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-410" },
+  D12: { title: "OpenStax. College Physics for AP Courses 2e, 20.1 Current · 21.2 Electromotive Force: Terminal Voltage. openstax.org/books/college-physics-ap-courses-2e", note: "공개 대학 교재", label: "OpenStax" },
+  D13: { title: "Apple. Why Lithium-ion? apple.com/batteries/why-lithium-ion", note: "제조사 안내 · 충전 사이클 세는 법", label: "Apple" },
   S1: { title: "「연구실 내 배터리 취급·관리 매뉴얼」. 서울대학교 게시본(fam.snu.ac.kr, 2024. 11.)", note: "연구실 안전 매뉴얼 · 문서에 발행 기관 표기가 없으나 과학기술정보통신부 사고 보고 절차를 담고 있음", label: "연구실 매뉴얼" },
   S2: { title: "소방청 (2024. 7. 23.). 스마트폰, 블루투스 헤드셋 등에 쓰이는 ‘리튬이온배터리’, 화재예방 이렇게 하세요! 대한민국 정책브리핑. korea.kr/news/policyNewsView.do?newsId=148931754", note: "정부 안내", label: "소방청" },
   S3: { title: "OSHA (2025. 1.). Lithium-ion Battery Safety. Fact Sheet FS-4480. osha.gov/sites/default/files/publications/OSHA4480.pdf", note: "미국 직업안전보건청 안내", label: "OSHA 2025" },

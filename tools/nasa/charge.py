@@ -40,11 +40,17 @@ b = int(np.where((i < 0.02) & (t > 3600))[0][0]) + 1
 tc, vc, pc, ac, wc = run(chg, a, b)
 on = np.where(np.abs(np.asarray(dis["Current_measured"], float)) > 1)[0]
 _, _, pd, ad, wd = run(dis, int(on[0]), int(on[-1]) + 1)
+# 전류를 걸기 직전과 직후의 단자 전압 — 겉보기 내부 저항 = 떨어진 전압 ÷ 전류
+dv, di, dt_ = (np.asarray(dis[k], float) for k in ("Voltage_measured", "Current_measured", "Time"))
+k0, k1 = int(on[0]) - 1, int(on[0])
+assert abs(di[k0]) < 0.01
+load = {"v0": round(float(dv[k0]), 3), "v1": round(float(dv[k1]), 3), "i": round(float(abs(di[k1])), 3), "s": round(float(dt_[k1] - dt_[k0]))}
 cv = float(tc[np.where(vc >= 4.2)[0][0]])
-out = {"cell": "B0005", "ratedAh": 2.0, "cvAt": round(cv), "charge": {"pts": pc, "ah": ac, "wh": wc}, "discharge": {"pts": pd, "ah": ad, "wh": wd, "capacity": round(float(dis["Capacity"]), 4)}}
+out = {"cell": "B0005", "ratedAh": 2.0, "cvAt": round(cv), "load": load, "charge": {"pts": pc, "ah": ac, "wh": wc}, "discharge": {"pts": pd, "ah": ad, "wh": wd, "capacity": round(float(dis["Capacity"]), 4)}}
 dst = Path(__file__).resolve().parents[2] / "data/basics/charge.json"
 dst.write_text(json.dumps(out, separators=(",", ":")))
 k = min(range(len(pc)), key=lambda q: abs(pc[q][0] - cv))
+print(load, load["v0"] - load["v1"], (load["v0"] - load["v1"]) / load["i"])
 print("CV", cv / 60, "분, 그때", pc[k][3] / ac, "| 충전", pc[-1][0] / 60, ac, wc, "| 방전", pd[-1][0] / 60, ad, out["discharge"]["capacity"], wd, "효율", wd / wc, len(pc), len(pd))
 for f in (0.9, 0.8, 0.5, 0.2, 0.1, 0.05):
     q = min(pd, key=lambda r: abs(1 - r[3] / ad - f)); print(f, q)

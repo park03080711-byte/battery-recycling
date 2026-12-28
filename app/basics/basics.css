@@ -102,10 +102,15 @@
 .bs-volt-r .big { font-size: 24px; font-weight: 700; color: var(--ism-color-foreground); }
 .bs-volt-r .big b { font-size: 60px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
 .bs-volt-r .d { margin-top: 12px; line-height: 1.7; }
-.bs-qa { margin: 0; max-width: 50em; }
-.bs-qa div { padding: 16px 0; border-top: 1px solid var(--b-line); }
-.bs-qa dt { font-size: var(--fs-md); font-weight: 800; color: var(--ism-color-foreground); }
-.bs-qa dd { margin: 4px 0 0; font-size: 16px; line-height: 1.75; }
+.bs-qa { max-width: 50em; border-bottom: 1px solid var(--b-line); }
+.bs-qa details { border-top: 1px solid var(--b-line); }
+.bs-qa summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 10px 0; font-size: var(--fs-md); font-weight: 800; line-height: 1.5; color: var(--ism-color-foreground); cursor: pointer; list-style: none; }
+.bs-qa summary::-webkit-details-marker { display: none; }
+.bs-qa summary::after { content: "+"; flex: none; width: 24px; text-align: center; font-size: 22px; font-weight: 600; line-height: 1; color: var(--rc-link); }
+.bs-qa details[open] summary::after { content: "−"; }
+.bs-qa summary:hover { color: var(--rc-link); }
+.bs-qa .a { padding: 0 40px 18px 0; font-size: 16px; line-height: 1.75; }
+@media print { .bs-qa details::details-content { content-visibility: visible; block-size: auto; } }
 
 @media (max-width: 860px) {
   .bs-say, .bs-volt { grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -175,6 +180,60 @@
   .bs-rate .rows button { grid-template-columns: 48px minmax(0, 1fr) 84px; padding: 0 6px; }
 }
 
+/* 2-3 내부 저항 · 2-4 온도 곡선 · 2-5 용량 지표 */
+.bs { --b-c0: #1f2d5c; --b-c1: #2f55d4; --b-c2: #1d83b8; --b-c3: #128a86; }
+[data-theme="dark"] .bs { --b-c0: #e6ebf5; --b-c1: #8fb0ff; --b-c2: #5fc0ee; --b-c3: #4fd0c4; }
+.bs-load, .bs-cold { margin-top: 8px; }
+.bs-sp .bs-range { flex: 1 1 220px; }
+.bs-load .use { fill: var(--b-el); opacity: 0.13; }
+.bs-load .lost { fill: var(--b-li); }
+.bs-load .t-lost { fill: var(--b-li-ink); font-weight: 800; }
+.bs-load .vline { stroke: var(--b-pos); stroke-width: 2.5; }
+.bs-load .ocv { stroke: var(--ism-color-foreground); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.bs-load .real { fill: none; stroke: var(--ism-color-foreground); stroke-width: 2; }
+.bs-load .now { fill: var(--b-pos); stroke: var(--rc-panel); stroke-width: 2; }
+.bs-scrub.bs-amp { width: calc(100% - 44px); margin-left: 36px; }
+.bs-x { display: flex; gap: 32px; margin: 16px 0 0; }
+.bs-x dt { font-size: 14px; font-weight: 700; color: var(--rc-sub); }
+.bs-x dd { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; color: var(--ism-color-foreground); }
+.bs-x small { font-size: 14px; color: var(--rc-sub); }
+.bs-cold path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.bs-cold .c0 { stroke: var(--b-c0); } .bs-cold .c1 { stroke: var(--b-c1); } .bs-cold .c2 { stroke: var(--b-c2); } .bs-cold .c3 { stroke: var(--b-c3); }
+.bs-cold circle { stroke: var(--rc-panel); stroke-width: 2; }
+.bs-cold .d0, .bs-cold .k0 { fill: var(--b-c0); background: var(--b-c0); } .bs-cold .d1, .bs-cold .k1 { fill: var(--b-c1); background: var(--b-c1); } .bs-cold .d2, .bs-cold .k2 { fill: var(--b-c2); background: var(--b-c2); } .bs-cold .d3, .bs-cold .k3 { fill: var(--b-c3); background: var(--b-c3); }
+.bs-cold .lab { paint-order: stroke; stroke: var(--rc-panel); stroke-width: 6; stroke-linejoin: round; }
+.bs-ct { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.bs-ct th, .bs-ct td { padding: 9px 0; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--b-line); }
+.bs-ct th:first-child { text-align: left; }
+.bs-ct thead th { font-size: 13px; font-weight: 700; color: var(--rc-sub); }
+.bs-ct tbody th { font-weight: 700; color: var(--ism-color-foreground); }
+.bs-ct td { font-weight: 700; color: var(--ism-color-foreground); }
+.bs-ct small { display: inline-block; min-width: 3em; font-size: 13px; font-weight: 600; color: var(--rc-sub); }
+.bs-ct i { display: inline-block; width: 16px; height: 4px; margin-right: 8px; border-radius: 2px; vertical-align: middle; }
+.bs-tank { margin-top: 22px; }
+.bs-tank .body { display: flex; height: 72px; border: 2.5px solid var(--b-wire); border-radius: 8px; overflow: hidden; }
+.bs-tank .left, .bs-tk .left::before { background: var(--b-li); }
+.bs-tank .out, .bs-tk .out::before { background: var(--b-neg-bg); }
+.bs-tank .gone, .bs-tk .gone::before { background: repeating-linear-gradient(135deg, var(--b-sep) 0 2px, transparent 2px 8px); }
+.bs-tank .now, .bs-tank .full { margin-top: 8px; padding-top: 4px; border: solid var(--ism-color-foreground); border-width: 0 0 0; border-top-width: 2px; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--ism-color-foreground); }
+.bs-tank .full { border-color: var(--b-wire); color: var(--rc-sub); }
+.bs-tk { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 14px; }
+.bs-tk li { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bs-tk li::before { content: ""; width: 16px; height: 16px; border: 1.5px solid var(--b-wire); border-radius: 3px; }
+.bs-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--b-line); }
+.bs-g3 dt { font-size: 17px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-g3 dt small { margin-left: 4px; font-size: 14px; font-weight: 600; color: var(--rc-sub); }
+.bs-g3 dd { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; color: var(--ism-color-foreground); }
+.bs-g3 p { font-size: 15px; line-height: 1.6; }
+.bs-g3 span { display: block; font-size: 14px; color: var(--rc-sub); font-variant-numeric: tabular-nums; }
+@media (max-width: 620px) {
+  .bs-g3 { gap: 12px; }
+  .bs-g3 dt small { display: block; margin: 0; }
+  .bs-g3 dd { font-size: 28px; }
+  .bs-g3 p { font-size: 14px; }
+  .bs-qa .a { padding-right: 0; }
+}
+
 /* ── 3. 셀 → 모듈 → 팩 ── */
 .bs-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
 .bs-stack li { position: relative; }
@@ -234,7 +293,7 @@
 .bs-out .k-v dd { color: var(--b-pos); } .bs-out .k-i dd { color: var(--b-el); }
 .bs-out small { font-size: 13px; color: var(--rc-sub); }
 .bs-out p { min-height: 5.1em; font-size: 15px; line-height: 1.7; }
-.bs .bs-qa a:not(.rc-cite a) { color: var(--rc-link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.bs .bs-qa .a a:not(.rc-cite a) { color: var(--rc-link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 860px) {
   .bs-stack { grid-template-columns: minmax(0, 1fr); }
   .bs-stack li + li::before { content: none; }

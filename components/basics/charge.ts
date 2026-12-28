@@ -3,7 +3,7 @@ import raw from "@/data/basics/charge.json";
 
 type Pt = [number, number, number, number];
 type Run = { pts: Pt[]; ah: number; wh: number };
-export const CD = raw as unknown as { cell: string; ratedAh: number; cvAt: number; charge: Run; discharge: Run & { capacity: number } };
+export const CD = raw as unknown as { cell: string; ratedAh: number; cvAt: number; load: { v0: number; v1: number; i: number; s: number }; charge: Run; discharge: Run & { capacity: number } };
 
 export const T_CHG = CD.charge.pts[CD.charge.pts.length - 1][0];
 export const T_DIS = CD.discharge.pts[CD.discharge.pts.length - 1][0];
