@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
-import Mark from "@/components/Mark";
 import Term from "@/components/Term";
 import TitleBlock from "@/components/TitleBlock";
 import { IonCell } from "@/components/basics/IonCell";
@@ -11,6 +10,9 @@ import { CD, CV_FILL, EFF, T_CHG, T_DIS, vAtFill } from "@/components/basics/cha
 import { CellShapes } from "@/components/basics/CellShapes";
 import { PackBuilder } from "@/components/basics/PackBuilder";
 import { CELL_V } from "@/components/basics/pack";
+import { Hazards } from "@/components/basics/Hazards";
+import { Quiz } from "@/components/basics/Quiz";
+import { SafetyCheck } from "@/components/basics/SafetyCheck";
 import { VoltageGap } from "@/components/basics/VoltageGap";
 import { Cite } from "@/components/rc/Cite";
 import { RefsSection } from "@/components/rc/kit";
@@ -18,7 +20,7 @@ import "../basics.css";
 
 export const metadata: Metadata = {
   title: "배터리 기초",
-  description: "리튬이온 배터리는 어떻게 전기를 내고 다시 담을까. 충전 · 방전을 눌러 리튬 이온과 전자가 움직이는 길을 따라가고, 전압이 생기는 이유를 본다.",
+  description: "리튬이온 배터리는 어떻게 전기를 내고 다시 담을까. 충전 · 방전을 눌러 리튬 이온과 전자가 움직이는 길을 따라가고, 실제 셀의 충전 기록 · 직렬과 병렬 · 실습 전 안전 확인표까지 다섯 절로 배운다.",
 };
 
 const pct = (v: number) => Math.round(v * 100);
@@ -29,6 +31,14 @@ const PARTS = [
   { k: "sep", t: "분리막", m: "구멍 뚫린 얇은 필름", d: "두 전극이 닿지 않게 막고, 리튬 이온만 지나가게 해요. 전자는 못 지나가요." },
   { k: "ely", t: "전해액", m: "리튬염을 녹인 용매", d: "리튬 이온이 다니는 길이에요. 전자는 통하지 않아서 바깥으로 돌아가요." },
   { k: "pos", t: "양극", m: "리튬 금속 산화물 + 알루미늄박", d: "리튬이 처음부터 들어 있는 곳이에요. 어떤 재료냐가 전압과 값을 좌우해요." },
+];
+
+const INDEX = [
+  { to: "#h-work", t: "작동원리", d: "리튬과 전자가 가는 길" },
+  { to: "#h-charge", t: "충전과 방전", d: "CC-CV · C-rate" },
+  { to: "#h-pack", t: "셀 → 모듈 → 팩", d: "모양 · 직렬과 병렬" },
+  { to: "#h-safe", t: "안전 수칙", d: "실습 전 확인표 · 사고 대응" },
+  { to: "#h-quiz", t: "확인 문제", d: "다섯 문제" },
 ];
 
 const STACK = [
@@ -68,11 +78,24 @@ export default function BatteryBasicsPage() {
                   rows={[
                     { k: "성격", v: "개념 설명" },
                     { k: "예로 든 셀", v: "흑연 | LiCoO₂" },
-                    { k: "근거", v: <Mark kind="paper" /> },
+                    { k: "근거", v: "논문 · 공개 데이터 · 공식 안내" },
                   ]}
                 />
               </div>
             </div>
+            <nav className="bs-index" aria-label="이 페이지 차례">
+              <ol>
+                {INDEX.map((x, i) => (
+                  <li key={x.to}>
+                    <a href={x.to}>
+                      <i>{i + 1}</i>
+                      <b>{x.t}</b>
+                      <small>{x.d}</small>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
           </div>
         </header>
 
@@ -251,7 +274,126 @@ export default function BatteryBasicsPage() {
             </dl>
           </section>
 
-          <RefsSection papers={[53, 106, 108, 109]} other={["D1", "D4", "D5", "D6", "D7", "D8"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · pack.ts, NASA 기록 처리는 tools/nasa/charge.py에 있습니다." />
+          <section className="rc-sec" aria-labelledby="h-safe">
+            <h2 id="h-safe" className="rc-h2">
+              <span>4</span>안전 수칙
+            </h2>
+            <p>
+              배터리는 꺼 둘 수 없어요. 전원을 뽑아도 안에 에너지가 남아 있어서, 잘못 다루면 스스로 뜨거워지는 <Term id="thermal-runaway">열폭주</Term>로 이어질 수 있어요. 시작은 대개 아래 네 가지예요.{" "}
+              <Cite src={["S3", "S4", 108]} />
+            </p>
+            <Hazards />
+
+            <h3 className="bs-h3">많이 차 있을수록 위험하다</h3>
+            <p>
+              국립소방연구원이 다 쓴 18650 셀을 남은 전압별로 나눠 밖에서 가열했어요. 같은 열을 받아도 남은 에너지에 따라 결과가 갈렸어요. <Cite src={["S6"]} />
+            </p>
+            <div className="bs-vs">
+              <div className="lo">
+                <p className="v">3.45 V</p>
+                <b>열폭주 없음</b>
+                <span>가스가 나오고 전해액이 새는 데서 그쳤어요.</span>
+              </div>
+              <div className="hi">
+                <p className="v">
+                  3.94 V <small>이상</small>
+                </p>
+                <b>불꽃을 낸 열폭주</b>
+                <span>온도가 갑자기 치솟으며 불길이 나왔어요.</span>
+              </div>
+            </div>
+            <p className="bs-go">
+              그렇다고 덜 찬 셀이 안전하다는 뜻은 아니에요. 새어 나온 가스와 전해액도 해로워요. <Link href="/topics/safety">06 안전 관리에서 불보다 위험한 가스와 방전 뒤 전압 반등 보기</Link>
+            </p>
+
+            <h3 className="bs-h3">실습 전 확인표</h3>
+            <SafetyCheck />
+
+            <h3 className="bs-h3">일이 생기면</h3>
+            <div className="bs-emg">
+              <div className="e1">
+                <h4>뜨겁다 · 냄새 · 액체 · 색이 변함</h4>
+                <ol>
+                  <li>충전과 사용을 바로 멈춰요.</li>
+                  <li>만지지 말고 떨어져요.</li>
+                  <li>지도교수나 안전 담당에게 알려요.</li>
+                </ol>
+                <Cite src={["S1"]} />
+              </div>
+              <div className="e2">
+                <h4>부풂 · 연기 · 불꽃</h4>
+                <ol>
+                  <li>
+                    <b>먼저 벗어나 대피해요.</b>
+                  </li>
+                  <li>
+                    밖에서 <b>119</b>에 신고해요.
+                  </li>
+                  <li>다른 사람이 들어가지 못하게 해요.</li>
+                </ol>
+                <Cite src={["S1", "S2"]} />
+              </div>
+              <div className="e3">
+                <h4>눈 · 피부에 전해액이 닿음</h4>
+                <ol>
+                  <li>흐르는 물로 10분 이상 씻어요.</li>
+                  <li>바로 의사에게 보여요.</li>
+                </ol>
+                <Cite src={["S1"]} />
+              </div>
+            </div>
+            <p className="bs-go">
+              왜 끄기보다 대피가 먼저일까요? 국립소방연구원이 방 크기의 공간에서 전기 오토바이 배터리를 태우자, 폭발 뒤 약 40초 만에 앞이 보이지 않았고 1분 안팎에 300 °C를 넘었어요. <Cite src={["S5"]} />
+            </p>
+
+            <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
+            <dl className="bs-qa">
+              <div>
+                <dt>소화기로 끄면 안 되나요?</dt>
+                <dd>
+                  매뉴얼은 막 타기 시작한 때는 분말소화기를, 커진 뒤에는 거리를 두고 많은 물을 쓰라고 해요. 하지만 불길이나 전해액이 뿜어져 나오면 다가가지 말고 신고하라고도 해요. 실습생이라면 끄려 하지 말고
+                  나오세요. <Cite src={["S1"]} />
+                </dd>
+              </div>
+              <div>
+                <dt>우리 실습은 5 V인데 이런 수칙이 필요한가요?</dt>
+                <dd>
+                  <Link href="/lab/ess-monitoring">LAB 01</Link>은 진짜 셀 대신 저항을 써서 열폭주 위험이 없어요. 위 수칙은 실제 셀을 만질 때를 위한 거예요. 전기차 팩은 전압이 수백 V라 교육받은 사람만 열어야 해요.
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="rc-sec" aria-labelledby="h-quiz">
+            <h2 id="h-quiz" className="rc-h2">
+              <span>5</span>확인 문제
+            </h2>
+            <p>고르면 바로 답과 까닭이 나와요.</p>
+            <Quiz />
+            <h3 className="bs-h3">다음으로</h3>
+            <ul className="bs-next">
+              <li>
+                <Link href="/anatomy">
+                  <b>배터리팩 해부도</b>
+                  <span>방금 배운 셀 · 모듈 · 팩을 3D로 분해</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/lab/remaining-life">
+                  <b>LAB 04 잔존수명</b>
+                  <span>2절의 그 셀이 168회 동안 늙는 과정</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/topics">
+                  <b>14개 주제</b>
+                  <span>다 쓴 배터리는 어디로 가나</span>
+                </Link>
+              </li>
+            </ul>
+          </section>
+
+          <RefsSection papers={[53, 106, 108, 109]} other={["D1", "D4", "D5", "D6", "D7", "D8", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · pack.ts, NASA 기록 처리는 tools/nasa/charge.py에 있습니다." />
         </div>
       </main>
       <Footer />

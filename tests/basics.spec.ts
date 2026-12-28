@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { CATHODES, N_ION, arrived, progress } from "../components/basics/ion";
 import { CD, CV_FILL, EFF, T_ALL, at, hms } from "../components/basics/charge";
 import { CELL_AH, CELL_V, pack } from "../components/basics/pack";
+import { QUIZ } from "../components/basics/quizData";
 import { lowContrast, wake } from "./contrast";
 
 test("작동원리 계산: 방전 끝은 모두 양극, 충전 끝은 모두 음극", () => {
@@ -17,7 +18,7 @@ test("작동원리 계산: 방전 끝은 모두 양극, 충전 끝은 모두 음
 test("충전 · 방전 버튼이 양쪽으로 끝까지 움직인다", async ({ page }) => {
   await page.goto("/basics/battery");
   const range = page.getByRole("slider").first();
-  await page.getByRole("button", { name: /^충전/ }).click();
+  await page.getByRole("button", { name: "충전 전기를 넣는다" }).click();
   await expect(page.locator(".bs-eq")).toContainText("→ LiₓC₆");
   await expect(range).toHaveValue("100", { timeout: 15000 });
   await page.getByRole("button", { name: "방전 전기를 쓴다" }).click();
@@ -84,4 +85,23 @@ test("직렬 · 병렬 조작", async ({ page }) => {
   await page.getByRole("button", { name: /^해부도 팩/ }).click();
   await expect(page.locator(".bs-pk .pc")).toHaveCount(192);
   await expect(page.locator(".bs-out .k-v dd")).toHaveText("342 V");
+});
+
+test("차례의 다섯 항목이 모두 절로 이어진다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const to = await page.locator(".bs-index a").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+  expect(to).toHaveLength(5);
+  for (const h of to) await expect(page.locator(h)).toHaveCount(1);
+  for (const q of QUIZ) await expect(page.locator(q.to)).toHaveCount(1);
+});
+
+test("확인표 · 확인 문제", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await page.getByLabel("반지 · 목걸이 같은 금속을 뺐다").check();
+  await expect(page.locator(".bs-chk .n b")).toHaveText("1");
+  for (const [i, q] of QUIZ.entries()) await page.locator(".bs-quiz li").nth(i).getByRole("button").nth(i === 0 ? (q.ok + 1) % 3 : q.ok).click();
+  await expect(page.locator(".bs-quiz .res")).toContainText("5문제 가운데 4문제를 맞았어요");
+  await expect(page.locator(".bs-quiz li").first()).toContainText("고른 답");
+  await wake(page);
+  expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
 });

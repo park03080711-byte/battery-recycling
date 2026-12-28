@@ -4,7 +4,7 @@
  *  - 문자 출처: 문헌 목록 밖의 정책 · 기업 · 바탕 보고서 자료 (아래 extraSources)
  */
 export type Level = "paper" | "policy" | "company" | "judgement";
-export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8";
+export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8" | "S1" | "S2" | "S3" | "S4" | "S5" | "S6";
 export type Src = number | Extra;
 
 export const levelLabel: Record<Level, string> = {
@@ -50,6 +50,12 @@ export const extraSources: Record<Extra, { title: string; note: string; label: s
   D6: { title: "Battery University. BU-409: Charging Lithium-ion. batteryuniversity.com/article/bu-409-charging-lithium-ion", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-409" },
   D7: { title: "Battery University. BU-301a: Types of Battery Cells. batteryuniversity.com/article/types-of-battery-cells", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-301a" },
   D8: { title: "Battery University. BU-302: Series and Parallel Battery Configurations. batteryuniversity.com/article/serial-and-parallel-battery-configurations", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-302" },
+  S1: { title: "「연구실 내 배터리 취급·관리 매뉴얼」. 서울대학교 게시본(fam.snu.ac.kr, 2024. 11.)", note: "연구실 안전 매뉴얼 · 문서에 발행 기관 표기가 없으나 과학기술정보통신부 사고 보고 절차를 담고 있음", label: "연구실 매뉴얼" },
+  S2: { title: "소방청 (2024. 7. 23.). 스마트폰, 블루투스 헤드셋 등에 쓰이는 ‘리튬이온배터리’, 화재예방 이렇게 하세요! 대한민국 정책브리핑. korea.kr/news/policyNewsView.do?newsId=148931754", note: "정부 안내", label: "소방청" },
+  S3: { title: "OSHA (2025. 1.). Lithium-ion Battery Safety. Fact Sheet FS-4480. osha.gov/sites/default/files/publications/OSHA4480.pdf", note: "미국 직업안전보건청 안내", label: "OSHA 2025" },
+  S4: { title: "OSHA (2019. 6. 20.). Preventing Fire and/or Explosion Injury from Small and Wearable Lithium Battery Powered Devices. SHIB 06-20-2019", note: "미국 직업안전보건청 안전 정보", label: "OSHA 2019" },
+  S5: { title: "뉴시스 (2025. 9. 2.). 충격의 배터리 화재 실험…1분만에 온도 300도·40초만에 가시거리 0. newsis.com/view/NISX20250902_0003312266", note: "국립소방연구원 공개 실험 보도", label: "소방연 2025" },
+  S6: { title: "소방청 (2026. 11. 11.). “사용이 끝난 배터리, 남아 있는 에너지에 주의해야” — 국립소방연구원 폐리튬이온배터리 열폭주 실험. korea.kr/briefing/pressReleaseView.do?newsId=156788658", note: "정부 보도자료 · 국립소방연구원 실험", label: "소방연 2026" },
   R: { title: "폐배터리 리사이클링 기술 분석 보고서 (2026.9) — 본 사이트의 바탕 보고서", note: "조사자 정리 · 판단", label: "보고서" },
 };
 
