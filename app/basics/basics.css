@@ -277,6 +277,7 @@
 .bs-step button:disabled { opacity: 0.45; cursor: default; background: none; }
 .bs-cut { min-height: 44px; padding: 6px 18px; border: 1.5px solid var(--rc-ctl); border-radius: var(--r-btn); font-size: 15px; font-weight: 700; color: var(--ism-color-foreground); }
 .bs-cut:hover { background: var(--rc-tint); }
+.bs-pk .wire { fill: none; stroke: var(--b-wire); stroke-width: 3; stroke-linejoin: round; }
 .bs-pk .bus { fill: var(--b-cu); }
 .bs-pk .lead { stroke: var(--b-wire); stroke-width: 3; }
 .bs-pk .pc { cursor: pointer; }

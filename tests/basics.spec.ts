@@ -200,6 +200,23 @@ test("전압 눈금 · 한 줄 정리 · 마지막 표", async ({ page }) => {
   expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "2-4", "2-5", "2-6", "3-1", "3-2", "4-1"]);
 });
 
+test("그림의 도형에 스타일이 빠지지 않는다", async ({ page }) => {
+  // 색을 받지 못한 도형은 기본값(검은 칠 · 선 없음)으로 남아, 다크 테마에서는 아예 보이지 않는다
+  await page.goto("/basics/battery");
+  const bare = await page.locator(".bs svg").evaluateAll((svgs) =>
+    svgs.flatMap((svg) =>
+      [...svg.querySelectorAll("path,line,rect,circle,ellipse,polygon,polyline")]
+        .filter((e) => !e.closest("defs,clipPath,mask,symbol"))
+        .filter((e) => {
+          const c = getComputedStyle(e);
+          return c.stroke === "none" && (c.fill === "rgb(0, 0, 0)" || e.tagName === "line");
+        })
+        .map((e) => `${e.closest("figure")?.querySelector("figcaption")?.textContent?.trim().slice(0, 7) ?? "그림 밖"} ${e.tagName}.${e.getAttribute("class") ?? ""}`),
+    ),
+  );
+  expect(bare).toEqual([]);
+});
+
 test("멀티미터: 눈금과 버튼을 따라 숫자 · 상태 · 확대 그림이 바뀐다", async ({ page }) => {
   await page.goto("/basics/battery");
   const mt = page.locator(".bs-mt");
