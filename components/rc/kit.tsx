@@ -126,7 +126,7 @@ export function TopicHead({ slug, sub, lead, papers, kpis, asOf = "2026년 9월"
   );
 }
 
-export function RefsSection({ slug, papers, other, note }: { slug: string; papers: number[]; other: Extra[]; note?: ReactNode }) {
+export function RefsSection({ slug, papers, other, note }: { slug?: string; papers: number[]; other: Extra[]; note?: ReactNode }) {
   return (
     <section id="rc-refs" className="rc-sec rc-refs" aria-labelledby="h-refs">
       <h2 id="h-refs" className="rc-h2">
@@ -177,9 +177,11 @@ export function RefsSection({ slug, papers, other, note }: { slug: string; paper
       <p className="rc-refs-note">
         {note}
         {note ? " " : ""}전체 목록은 <Link href="/references">참고문헌</Link> 페이지에 있습니다.{" "}
-        <Link href={`/references?topic=${slug}`} prefetch={false}>
-          참고문헌 페이지에서 이 주제 문헌만 보기 →
-        </Link>
+        {slug && (
+          <Link href={`/references?topic=${slug}`} prefetch={false}>
+            참고문헌 페이지에서 이 주제 문헌만 보기 →
+          </Link>
+        )}
       </p>
     </section>
   );

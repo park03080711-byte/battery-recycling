@@ -32,6 +32,7 @@ export default function Footer({ snap = false }: { snap?: boolean }) {
           <div>
             <h2>ARCHIVE</h2>
             <HoverLink href="/about">사이트 소개</HoverLink>
+            <HoverLink href="/basics/battery">배터리 기초</HoverLink>
             <HoverLink href="/topics">주제 한눈에</HoverLink>
             <HoverLink href="/lab">실험실</HoverLink>
             <HoverLink href="/references">참고문헌</HoverLink>
