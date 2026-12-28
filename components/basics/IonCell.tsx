@@ -27,7 +27,7 @@ const SAY: Record<Mode, { ion: string; el: string; en: string; neg: [string, str
 };
 
 export function IonCell() {
-  const [ref, W] = useWidth<HTMLDivElement>(1000);
+  const [ref, W] = useWidth<HTMLDivElement>(1236);
   const [mode, setMode] = useState<Mode>("discharge");
   const [p, setP] = useState(0.62);
   const [playing, setPlaying] = useState(false);

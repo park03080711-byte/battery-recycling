@@ -11,7 +11,6 @@ import { CellShapes } from "@/components/basics/CellShapes";
 import { PackBuilder } from "@/components/basics/PackBuilder";
 import { CELL_V } from "@/components/basics/pack";
 import { Hazards } from "@/components/basics/Hazards";
-import { Quiz } from "@/components/basics/Quiz";
 import { SafetyCheck } from "@/components/basics/SafetyCheck";
 import { VoltageGap } from "@/components/basics/VoltageGap";
 import { Cite } from "@/components/rc/Cite";
@@ -20,7 +19,7 @@ import "../basics.css";
 
 export const metadata: Metadata = {
   title: "배터리 기초",
-  description: "리튬이온 배터리는 어떻게 전기를 내고 다시 담을까. 충전 · 방전을 눌러 리튬 이온과 전자가 움직이는 길을 따라가고, 실제 셀의 충전 기록 · 직렬과 병렬 · 실습 전 안전 확인표까지 다섯 절로 배운다.",
+  description: "리튬이온 배터리는 어떻게 전기를 내고 다시 담을까. 충전 · 방전을 눌러 리튬 이온과 전자가 움직이는 길을 따라가고, 실제 셀의 충전 기록 · 직렬과 병렬 · 실습 전 안전 확인표까지 네 절로 배운다.",
 };
 
 const pct = (v: number) => Math.round(v * 100);
@@ -38,7 +37,6 @@ const INDEX = [
   { to: "#h-charge", t: "충전과 방전", d: "CC-CV · C-rate" },
   { to: "#h-pack", t: "셀 → 모듈 → 팩", d: "모양 · 직렬과 병렬" },
   { to: "#h-safe", t: "안전 수칙", d: "실습 전 확인표 · 사고 대응" },
-  { to: "#h-quiz", t: "확인 문제", d: "다섯 문제" },
 ];
 
 const STACK = [
@@ -364,13 +362,10 @@ export default function BatteryBasicsPage() {
             </dl>
           </section>
 
-          <section className="rc-sec" aria-labelledby="h-quiz">
-            <h2 id="h-quiz" className="rc-h2">
-              <span>5</span>확인 문제
+          <nav className="rc-sec" aria-labelledby="h-next">
+            <h2 id="h-next" className="rc-h2">
+              <span>→</span>다음으로
             </h2>
-            <p>고르면 바로 답과 까닭이 나와요.</p>
-            <Quiz />
-            <h3 className="bs-h3">다음으로</h3>
             <ul className="bs-next">
               <li>
                 <Link href="/anatomy">
@@ -391,7 +386,7 @@ export default function BatteryBasicsPage() {
                 </Link>
               </li>
             </ul>
-          </section>
+          </nav>
 
           <RefsSection papers={[53, 106, 108, 109]} other={["D1", "D4", "D5", "D6", "D7", "D8", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · pack.ts, NASA 기록 처리는 tools/nasa/charge.py에 있습니다." />
         </div>

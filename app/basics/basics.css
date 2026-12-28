@@ -32,7 +32,7 @@
 .bs-seg small { margin-left: 4px; font-size: 12.5px; font-weight: 600; color: var(--rc-sub); }
 .bs-seg button[aria-pressed="true"], .bs-seg button[aria-pressed="true"] small { background: #22304d; border-color: #22304d; color: #fff; }
 
-.bs-stage { margin-top: 20px; min-width: 0; }
+.bs-stage { margin-top: 20px; min-width: 0; overflow: hidden; }
 .bs-stage svg { max-width: none; }
 .bs-stage text { fill: var(--ism-color-foreground); font-weight: 700; }
 .bs-stage .sub { fill: var(--rc-sub); font-weight: 600; }
@@ -233,7 +233,7 @@
 /* ── 차례 ── */
 .bs .rc-h2 { scroll-margin-top: calc(var(--header-h) + 24px); }
 .bs-index { margin-top: 40px; }
-.bs-index ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 20px; }
+.bs-index ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; }
 .bs-index a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; padding: 14px 0; border-top: 2px solid var(--ism-color-foreground); text-decoration: none; }
 .bs-index i { grid-row: 1 / 3; font-style: normal; font-size: 15px; font-weight: 800; color: var(--rc-link); }
 .bs-index b { font-size: 16px; font-weight: 800; line-height: 1.5; color: var(--ism-color-foreground); }
@@ -288,22 +288,7 @@
 .bs-emg .e2 ol li { display: block; padding-left: 20px; text-indent: -20px; font-size: 18px; }
 .bs-emg .e2 ol li::before { display: inline-block; width: 20px; text-indent: 0; }
 
-/* ── 5. 확인 문제 ── */
-.bs-quiz { max-width: 820px; margin-top: 12px; }
-.bs-quiz li { padding: 22px 0 14px; border-top: 1px solid var(--b-line); }
-.bs-quiz h3 { display: flex; gap: 12px; margin: 0; font-size: 18px; font-weight: 800; line-height: 1.5; color: var(--ism-color-foreground); }
-.bs-quiz h3 span { color: var(--rc-link); }
-.bs-quiz .as { display: grid; gap: 8px; margin-top: 12px; }
-.bs-quiz .as button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; padding: 8px 16px; border: 1.5px solid var(--rc-ctl); border-radius: var(--r-btn); background: var(--rc-panel); text-align: left; font-size: 16px; font-weight: 600; color: var(--ism-color-foreground); }
-.bs-quiz .as button:not(:disabled):hover { background: var(--rc-tint); }
-.bs-quiz .as button:disabled { cursor: default; }
-.bs-quiz .as em { flex: none; font-style: normal; font-size: 13px; font-weight: 800; }
-.bs-quiz .is-ok { border-color: #1a7f55; box-shadow: inset 0 0 0 1px #1a7f55; }
-.bs-quiz .is-no { border-color: var(--b-red); border-style: dashed; }
-.bs-quiz .why { min-height: 3.4em; margin-top: 10px; font-size: 15px; line-height: 1.7; }
-.bs-quiz .why a { color: var(--rc-link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.bs-quiz .res { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; min-height: 70px; padding-top: 18px; border-top: 2px solid var(--ism-color-foreground); }
-.bs-quiz .res p { font-size: 18px; font-weight: 800; color: var(--ism-color-foreground); }
+/* ── 다음으로 ── */
 .bs-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .bs-next a { display: block; padding: 14px 0; border-top: 2px solid var(--rc-link); text-decoration: none; }
 .bs-next b { display: block; font-size: 17px; font-weight: 800; color: var(--rc-link); }

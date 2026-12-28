@@ -9,7 +9,7 @@ import { CELL_AH, CELL_V, PRESETS, pack } from "./pack";
 const f = (v: number) => (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1));
 
 export function PackBuilder() {
-  const [ref, W] = useWidth<HTMLDivElement>(1000);
+  const [ref, W] = useWidth<HTMLDivElement>(1236);
   const [s, setS] = useState(4);
   const [p, setP] = useState(2);
   const [cut, setCut] = useState<ReadonlySet<number>>(new Set());

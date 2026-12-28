@@ -20,7 +20,7 @@ const JUMP: { t: string; s: number }[] = [
 ];
 
 export function ChargeCycle() {
-  const [ref, W] = useWidth<HTMLDivElement>(1000);
+  const [ref, W] = useWidth<HTMLDivElement>(1236);
   const [t, setT] = useState(CD.cvAt + 60);
   const n = at(t);
   const nar = W < 620;
