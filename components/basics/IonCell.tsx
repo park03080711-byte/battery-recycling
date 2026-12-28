@@ -44,16 +44,21 @@ export function IonCell() {
       const v = Math.min(1, Math.max(0, pRef.current + dir * d));
       pRef.current = v;
       setP(v);
-      if (v === 0 || v === 1) setPlaying(false);
+      if (v === (dir > 0 ? 1 : 0)) setPlaying(false); // 도착점에서만 멈춘다(출발점은 아님)
     };
     if (still) {
-      const id = window.setInterval(() => move(1 / N_ION), 900);
-      return () => window.clearInterval(id);
+      const step = () => move(1 / N_ION);
+      const first = requestAnimationFrame(step); // 첫 칸은 기다리지 않고 바로
+      const id = window.setInterval(step, 900);
+      return () => {
+        cancelAnimationFrame(first);
+        window.clearInterval(id);
+      };
     }
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      move(Math.min(60, now - last) / FULL_MS);
+      move(Math.min(60, Math.max(0, now - last)) / FULL_MS); // 첫 프레임 시각은 last보다 이를 수 있다
       last = now;
       raf = requestAnimationFrame(tick);
     };
@@ -61,11 +66,11 @@ export function IonCell() {
     return () => cancelAnimationFrame(raf);
   }, [playing, mode]);
 
-  const run = (m: Mode) => {
+  const run = (m: Mode, clicks: number) => {
+    if (clicks > 1) return; // 두 번 누름의 둘째 클릭이 곧바로 멈추지 않게
     if (playing && m === mode) return setPlaying(false);
-    // 이미 끝까지 갔으면 처음부터 다시
-    if (m === "discharge" && pRef.current <= 0) pRef.current = 1;
-    if (m === "charge" && pRef.current >= 1) pRef.current = 0;
+    // 누를 때마다 처음부터 — 방전은 100 %에서, 충전은 0 %에서
+    pRef.current = m === "discharge" ? 1 : 0;
     setP(pRef.current);
     setMode(m);
     setPlaying(true);
@@ -93,7 +98,7 @@ export function IonCell() {
   const ions = Array.from({ length: N_ION }, (_, i) => {
     const k = i < 4 ? 0 : 1;
     const t = progress(i, p);
-    const e = t * t * (3 - 2 * t);
+    const e = 0.6 * t + 0.4 * t * t * (3 - 2 * t); // 누르자마자 움직임이 보이도록 출발을 늦추지 않는다
     // 양극: 분리막 쪽 자리부터 떠난다 · 음극: 깊은 자리부터 찬다
     const x0 = cL + eW * (k === 0 ? 0.14 : 0.38);
     const x1 = aL + eW * (k === 0 ? 0.32 : 0.7);
@@ -127,11 +132,11 @@ export function IonCell() {
     <figure className="rc-panel bs-panel">
       <div className="bs-ctl">
         <div className="bs-btns" role="group" aria-label="움직여 보기">
-          <button type="button" className="is-dis" aria-pressed={dis} onClick={() => run("discharge")}>
+          <button type="button" className="is-dis" aria-pressed={dis} onClick={(e) => run("discharge", e.detail)}>
             {playing && dis ? "멈춤" : "방전"}
             <small>전기를 쓴다</small>
           </button>
-          <button type="button" className="is-chg" aria-pressed={!dis} onClick={() => run("charge")}>
+          <button type="button" className="is-chg" aria-pressed={!dis} onClick={(e) => run("charge", e.detail)}>
             {playing && !dis ? "멈춤" : "충전"}
             <small>전기를 넣는다</small>
           </button>

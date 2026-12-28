@@ -29,7 +29,22 @@ test("움직임 줄이기: 한 칸씩 넘어간다", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/basics/battery");
   await page.getByRole("button", { name: "방전 전기를 쓴다" }).click();
-  await expect(page.getByRole("slider").first()).toHaveValue("50", { timeout: 4000 });
+  await expect(page.getByRole("slider").first()).toHaveValue("88", { timeout: 800 });
+});
+
+test("누르면 언제나 처음부터 바로 움직인다: 충전은 0, 방전은 100에서", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const range = page.getByRole("slider").first();
+  const val = async () => Number(await range.inputValue());
+  for (const from of ["35", "99", "0", "100"]) {
+    for (const [name, chg] of [["충전 전기를 넣는다", true], ["방전 전기를 쓴다", false]] as const) {
+      await range.fill(from);
+      await page.getByRole("button", { name }).dblclick(); // 두 번 눌러도 멈추지 않는다
+      await expect.poll(async () => (chg ? await val() : 100 - (await val())), { intervals: [50] }).toBeGreaterThan(0);
+      expect(chg ? await val() : 100 - (await val())).toBeLessThan(30);
+      await expect(page.locator(".bs-stage .el").first()).toBeVisible();
+    }
+  }
 });
 
 for (const theme of ["light", "dark"])
