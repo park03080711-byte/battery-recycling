@@ -18,6 +18,9 @@ import { LoadDrop } from "@/components/basics/LoadDrop";
 import { ColdCurves } from "@/components/basics/ColdCurves";
 import { Gauges } from "@/components/basics/Gauges";
 import { NASA, cellById } from "@/components/lab/soh/data";
+import { VoltageWindow } from "@/components/basics/VoltageWindow";
+import { Runaway } from "@/components/basics/Runaway";
+import { CATHODES, V_GRAPHITE } from "@/components/basics/ion";
 import { VoltageGap } from "@/components/basics/VoltageGap";
 import { Cite } from "@/components/rc/Cite";
 import { RefsSection } from "@/components/rc/kit";
@@ -44,6 +47,13 @@ const INDEX = [
   { id: "h-charge", t: "충전과 방전", s: "충전·방전" },
   { id: "h-pack", t: "셀 → 모듈 → 팩", s: "셀·팩" },
   { id: "h-safe", t: "안전 수칙", s: "안전" },
+];
+
+/* LAB 01 기준값은 app/lab/ess-monitoring의 판정표(주의 · 경고)와 같다 */
+const SUM = [
+  { t: "전압", a: "한계 안에 있는지, 얼마나 남았는지", b: "전류가 흐르면 낮게 나오고, 가운데가 완만해 남은 양을 정확히 알기 어려워요", c: "4.30 V 아래 주의, 4.0 V 아래 경고" },
+  { t: "전류", a: "드나든 양(SOC)과 셀 안에서 나는 열", b: "센서의 작은 오차도 오래 더하면 커져요", c: "23 mA부터 주의, 27 mA부터 경고" },
+  { t: "온도", a: "열이 쌓이고 있는지, 저항이 커지는 추위인지", b: "겉에서 재므로 셀 속보다 늦게 올라요", c: "처음보다 2 °C 오르면 주의, 3 °C 오르면 경고" },
 ];
 
 const STACK = [
@@ -77,7 +87,7 @@ export default function BatteryBasicsPage() {
                 <p className="rc-tag">배터리는 어떻게 전기를 낼까</p>
               </div>
               <div className="rc-hero-side">
-                <p className="rc-lead">다 쓴 배터리를 이야기하기 전에, 배터리가 무엇이고 어떻게 움직이는지부터 봐요. 리튬이 두 전극 사이를 오가는 것이 충전과 방전의 전부예요.</p>
+                <p className="rc-lead">ESS를 지켜보려면 <b>전압 · 전류 · 온도</b>가 무엇을 말해 주는지 알아야 해요. 그 바탕이 되는 배터리의 원리를 봐요. 충전과 방전은 리튬이 두 전극 사이를 오가는 일이에요.</p>
                 <TitleBlock
                   no="기초 01"
                   rows={[
@@ -121,11 +131,20 @@ export default function BatteryBasicsPage() {
             <p>
               같은 리튬이라도 붙는 재료에 따라 붙는 힘이 달라요. 흑연에는 느슨하게, 양극 재료에는 단단하게 붙어요. 그 차이가 전자를 밀어내는 힘, 곧 전압이 돼요. <Cite src={[108]} />
             </p>
+            <p>
+              높은 곳의 물이 낮은 곳으로 흐르려는 것과 비슷해요. 높이 차이가 전압, 흐르는 물의 양이 전류예요. 전선을 끊으면 전자가 갈 길이 없고, 이온도 전자 없이 혼자 계속 갈 수 없어서 함께 멈춰요. 그래서 스위치를 켰을 때만 전기가 나와요.
+            </p>
             <VoltageGap />
+
+            <p className="bs-key">
+              <b>한 줄 정리</b>
+              <span>리튬이 양극으로 가려는 힘이 전압이고, 이온과 전자의 길이 갈리기 때문에 그 힘을 전기로 꺼내 쓸 수 있어요.</span>
+            </p>
 
             <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
             <Faq
               items={[
+                { q: "전압을 식으로 쓰면 어떻게 되나요?", a: <p>V = −ΔG ÷ (n·F)예요. 리튬이 옮겨 가며 내놓는 에너지(−ΔG)를 옮겨 간 전하량(n·F)으로 나눈 값이에요. 리튬은 하나에 전자 하나라 n = 1이고, 그림 1-2의 3.84 V는 리튬 1몰에 약 {Math.round((CATHODES.lco.v - V_GRAPHITE) * 96.485)} kJ이에요. <Cite src={[108]} /></p> },
                 { q: "방전하면 리튬이 없어지나요?", a: <p>아니요, 자리만 옮겨요. 다만 오래 쓰면 일부가 음극 표면의 막(<Term id="sei">SEI</Term>)에 갇혀 오갈 수 있는 리튬이 줄어요. 이것이 노화의 한 원인이에요.</p> },
                 { q: "100 % 충전하면 양극이 텅 비나요?", a: <p>아니요. LiCoO₂는 리튬을 절반 넘게 남겨 두도록 충전 전압의 위쪽 끝을 정해요. 더 빼면 양극 구조가 불안정해져요. <Cite src={[108]} /></p> },
                 { q: "전류와 전자는 같은 방향으로 흐르나요?", a: <p>반대예요. 전류의 방향은 양전하가 움직이는 쪽으로 약속했는데, 전선 속에서 실제로 움직이는 것은 음전하인 전자예요. 그래서 방전할 때 전자는 음극에서 나와 양극으로, 전류는 양극에서 나와 음극으로 흐른다고 말해요. 멀티미터나 전류 센서의 + 방향은 전류 기준이에요. <Cite src={["D12"]} /></p> },
@@ -161,10 +180,16 @@ export default function BatteryBasicsPage() {
               <li>
                 <b>{pct(EFF)} %</b>
                 <span>
-                  넣은 에너지 {CD.charge.wh.toFixed(2)} Wh 가운데 돌려받은 {CD.discharge.wh.toFixed(2)} Wh의 비율이에요. 충전할 때는 높은 전압으로 넣고 쓸 때는 낮은 전압으로 나오는데, 그 차이는 대부분 열이 돼요.
+                  넣은 에너지 {CD.charge.wh.toFixed(2)} Wh 가운데 돌려받은 {CD.discharge.wh.toFixed(2)} Wh의 비율이에요. 셀 안의 저항 때문에 넣을 때는 전압이 높아지고 쓸 때는 낮아지는데, 그 차이는 대부분 열이 돼요(그림 2-4).
                 </span>
               </li>
             </ul>
+
+            <h3 className="bs-h3">왜 4.2 V와 2.5 V에서 멈출까</h3>
+            <p>
+              셀에는 넘으면 안 되는 전압이 위아래로 정해져 있어요. 이 페이지에 나오는 전압도 모두 이 눈금 위의 한 점이에요.
+            </p>
+            <VoltageWindow />
 
             <h3 className="bs-h3">얼마나 빨리 — C-rate</h3>
             <p>
@@ -198,13 +223,18 @@ export default function BatteryBasicsPage() {
               그릇이 작아지는 과정과 까닭은 <Link href="/lab/remaining-life">LAB 04 잔존수명</Link>에서 이어져요.
             </p>
 
+            <p className="bs-key">
+              <b>한 줄 정리</b>
+              <span>전압은 정해진 범위 안에서만 써요. 그 값은 남은 양 · 전류 · 온도에 따라 함께 움직이므로 전압 하나만 보고 판단할 수 없어요.</span>
+            </p>
+
             <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
             <Faq
               items={[
                 { q: "전류를 두 배로 하면 충전이 두 배 빨라지나요?", a: <p>그렇지 않아요. 4.2 V에 더 일찍 닿을 뿐, 뒤의 정전압 구간이 길어져서 끝나는 시각은 많이 당겨지지 않아요. <Cite src={["D6"]} /></p> },
                 { q: "빨리 충전하면 왜 안 좋다고 하나요?", a: <p>음극이 리튬을 미처 받지 못하면 층 사이로 들어가지 못한 리튬이 표면에 금속으로 쌓여요. 추울 때 더 그래요. 용량이 줄고 노화가 빨라지는 원인이 돼요. <Cite src={[53, 106]} /></p> },
                 { q: "조금 쓰고 충전해도 한 번 쓴 것으로 세나요?", a: <p>쓴 양을 더해서 세요. 첫날 75 %를 쓰고 채운 뒤 다음 날 25 %를 쓰면 합쳐서 100 %, 한 번(1사이클)이에요. <Cite src={["D13"]} /></p> },
-                { q: "추운 날 충전해도 되나요?", a: <p>꺼내 쓰는 것보다 충전이 더 위험해요. 일반 리튬이온 셀은 0 °C 아래에서 충전하면 리튬이 음극 표면에 금속으로 쌓여 성능과 안전이 영구히 나빠져요. 그림 2-4의 셀도 방전은 −40 °C부터, 충전은 0 °C부터만 허용해요. <Cite src={["D11", "D9"]} /></p> },
+                { q: "추운 날 충전해도 되나요?", a: <p>꺼내 쓰는 것보다 충전이 더 위험해요. 일반 리튬이온 셀은 0 °C 아래에서 충전하면 리튬이 음극 표면에 금속으로 쌓여 성능과 안전이 영구히 나빠져요. 그림 2-5의 셀도 방전은 −40 °C부터, 충전은 0 °C부터만 허용해요. <Cite src={["D11", "D9"]} /></p> },
                 { q: "다 찼는데 계속 꽂아 두면 더 들어가나요?", a: <p>더 넣으면 안 돼요. 리튬이온 셀은 넘치는 전기를 받아 줄 곳이 없어서, 다 차면 충전기가 전류를 끊어야 해요. <Cite src={["D6"]} /></p> },
               ]}
             />
@@ -215,7 +245,7 @@ export default function BatteryBasicsPage() {
               <span>3</span>셀 → 모듈 → 팩
             </h2>
             <p>
-              셀 하나는 {CELL_V.toFixed(1)} V쯤이라 전기차나 ESS를 움직이기엔 부족해요. 그래서 셀을 묶어 모듈을, 모듈을 묶어 팩을 만들어요. 아래는 이 사이트 해부도의 예시 팩이에요.
+              셀 하나는 공칭 {CELL_V.toFixed(1)} V쯤이라 전기차나 ESS를 움직이기엔 부족해요. 그래서 셀을 묶어 모듈을, 모듈을 묶어 팩을 만들어요. 아래는 이 사이트 해부도의 예시 팩이에요.
             </p>
             <ol className="bs-stack">
               {STACK.map((x) => (
@@ -235,6 +265,10 @@ export default function BatteryBasicsPage() {
               누르면 해부도로 가요. 해부도의 팩은 정비 중인 모습이라 모듈 8개 자리 가운데 7개만 들어 있어요. <Link href="/anatomy">3D로 층층이 분해해 보기</Link>
             </p>
 
+            <p className="bs-go">
+              팩에 들어가는 <Term id="bms">BMS</Term>는 셀의 전압과 온도, 팩의 전류를 재다가 한계를 벗어나면 전류를 끊는 장치예요. 2절의 4.2 V와 2.5 V를 실제로 지키는 역할이에요. 자세한 내용은 2주차에 다룰 예정이에요.
+            </p>
+
             <h3 className="bs-h3">셀 모양 세 가지</h3>
             <p>속 재료가 같아도 담는 그릇이 달라요. 그릇에 따라 쌓는 법, 식히는 법, 나중에 뜯는 법까지 달라져요.</p>
             <CellShapes />
@@ -244,6 +278,11 @@ export default function BatteryBasicsPage() {
               셀을 한 줄로 이으면(직렬) <b>전압</b>이 더해지고, 나란히 묶으면(병렬) <b>용량</b>이 더해져요. 96S2P는 병렬 2개짜리 묶음을 96개 직렬로 이었다는 뜻이에요. <Cite src={["D8"]} />
             </p>
             <PackBuilder />
+
+            <p className="bs-key">
+              <b>한 줄 정리</b>
+              <span>직렬은 전압을, 병렬은 용량을 키워요. 직렬에서는 가장 약한 셀이 전체를 정하므로 셀마다 지켜봐야 해요.</span>
+            </p>
 
             <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
             <Faq
@@ -266,6 +305,9 @@ export default function BatteryBasicsPage() {
               <Cite src={["S3", "S4", 108]} />
             </p>
             <Hazards />
+
+            <h3 className="bs-h3">왜 스스로 뜨거워질까</h3>
+            <Runaway />
 
             <h3 className="bs-h3">많이 차 있을수록 위험하다</h3>
             <p>
@@ -329,6 +371,11 @@ export default function BatteryBasicsPage() {
               왜 끄기보다 대피가 먼저일까요? 국립소방연구원이 방 크기의 공간에서 전기 오토바이 배터리를 태우자, 폭발 뒤 약 40초 만에 앞이 보이지 않았고 1분 안팎에 300 °C를 넘었어요. <Cite src={["S5"]} />
             </p>
 
+            <p className="bs-key">
+              <b>한 줄 정리</b>
+              <span>생기는 열이 빠져나가는 열보다 많아지면 위험해져요. 그래서 온도 변화를 일찍 알아차리고, 이상하면 먼저 벗어나요.</span>
+            </p>
+
             <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
             <Faq
               items={[
@@ -337,6 +384,40 @@ export default function BatteryBasicsPage() {
                 { q: "우리 실습은 5 V인데 이런 수칙이 필요한가요?", a: <p><Link href="/lab/ess-monitoring">LAB 01</Link>은 진짜 셀 대신 저항을 써서 열폭주 위험이 없어요. 위 수칙은 실제 셀을 만질 때를 위한 거예요. 전기차 팩은 전압이 수백 V라 교육받은 사람만 열어야 해요.</p> },
               ]}
             />
+          </section>
+
+          <section className="rc-sec" aria-labelledby="h-sum">
+            <h2 id="h-sum" className="rc-h2">
+              <span>=</span>세 가지를 재면 알 수 있는 것
+            </h2>
+            <p>
+              우리 과제는 ESP32로 ESS의 상태를 지켜보고 이상을 미리 알리는 일이에요. 재는 값은 셋이고, 앞의 네 절이 그 값을 읽는 법이에요.
+            </p>
+            <div className="bs-sum">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">재는 값</th>
+                    <th scope="col">배터리에서 말해 주는 것</th>
+                    <th scope="col">혼자서는 모르는 것</th>
+                    <th scope="col">LAB 01에서 경보를 낸 기준</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SUM.map((x) => (
+                    <tr key={x.t}>
+                      <th scope="row">{x.t}</th>
+                      <td data-h="말해 주는 것">{x.a}</td>
+                      <td data-h="혼자서는 모르는 것">{x.b}</td>
+                      <td data-h="LAB 01 기준">{x.c}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="bs-go">
+              <Link href="/lab/ess-monitoring">LAB 01</Link>은 실제 배터리 대신 5 V 저항 회로로 했어요. 그래서 경보 기준은 그 회로에 맞춘 값이고, 실제 셀에는 2절의 한계 전압처럼 셀에 맞는 기준을 새로 정해야 해요.
+            </p>
           </section>
 
           <nav className="rc-sec" aria-labelledby="h-next">
@@ -365,7 +446,7 @@ export default function BatteryBasicsPage() {
             </ul>
           </nav>
 
-          <RefsSection papers={[53, 106, 108, 109]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py · tools/molicel/curves.py에 있습니다." />
+          <RefsSection papers={[53, 106, 108, 109, 110, 111]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py · tools/molicel/curves.py에 있습니다." />
         </div>
       </main>
       <Footer />

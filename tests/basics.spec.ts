@@ -188,3 +188,14 @@ for (const theme of ["light", "dark"])
     expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
+
+test("전압 눈금 · 한 줄 정리 · 마지막 표", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await expect(page.locator(".bs-win .v")).toHaveText(["4.2 V", "3.84 V", "3.6 V", "3.56 V", "2.7 V", "2.5 V"]);
+  await expect(page.locator(".bs-key")).toHaveCount(4);
+  await expect(page.locator(".bs-tr ol li")).toHaveCount(4);
+  await expect(page.locator(".bs-sum tbody tr")).toHaveCount(3);
+  // 그림 번호가 빠지거나 겹치지 않는다
+  const nums = await page.locator(".bs figcaption").evaluateAll((els) => els.map((e) => e.textContent!.match(/그림 (\d-\d)/)?.[1]).filter(Boolean));
+  expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "2-4", "2-5", "2-6", "3-1", "3-2", "4-1"]);
+});
