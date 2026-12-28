@@ -313,7 +313,7 @@ export function IonCell() {
           <small>{say.pos[0]}</small>
         </div>
       </div>
-      <figcaption>그림 1. 리튬이온 셀의 작동 개념도. 이온의 개수 · 크기 · 속도는 보기 쉽게 정한 것이에요. 흐린 점은 충전해도 양극에 남는 리튬이에요.</figcaption>
+      <figcaption>그림 1-1. 리튬이온 셀의 작동 개념도. 이온의 개수 · 크기 · 속도는 보기 쉽게 정한 것이에요. 흐린 점은 충전해도 양극에 남는 리튬이에요.</figcaption>
     </figure>
   );
 }

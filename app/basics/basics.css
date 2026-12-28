@@ -111,3 +111,57 @@
   .bs-eq b { font-size: 15.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .bs-volt .v-move { transition: none; } }
+
+/* ── 2. 충전과 방전 ── 전압 = 보라, 전류 = 파랑 */
+.bs-seg button:hover { background: var(--rc-tint); }
+.bs-seg button[aria-pressed="true"]:hover { background: #22304d; }
+.bs-cyc svg { cursor: crosshair; touch-action: pan-y; }
+.bs-cyc .grid line { stroke: var(--b-line); }
+.bs-cyc .grid text { fill: var(--rc-sub); font-weight: 600; }
+.bs-cyc .zn { fill: var(--ism-color-background); }
+.bs-cyc .zn.on { fill: var(--rc-tint); }
+.bs-cyc .ax-v { fill: var(--b-pos); } .bs-cyc .ax-i { fill: var(--b-el); }
+.bs-cyc .v-line { fill: none; stroke: var(--b-pos); stroke-width: 2.5; stroke-linejoin: round; }
+.bs-cyc .i-line { fill: none; stroke: var(--b-el); stroke-width: 2.5; stroke-linejoin: round; }
+.bs-cyc .i-area { fill: var(--b-el); opacity: 0.13; }
+.bs-cyc .cur { stroke: var(--ism-color-foreground); stroke-width: 1.5; }
+.bs-cyc .dot-v { fill: var(--b-pos); stroke: var(--rc-panel); stroke-width: 2; }
+.bs-cyc .dot-i { fill: var(--b-el); stroke: var(--rc-panel); stroke-width: 2; }
+.bs-scrub { display: block; width: calc(100% - 30px); height: 32px; margin: 4px 0 0 30px; accent-color: var(--rc-link); cursor: pointer; }
+.bs-read { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 24px; align-items: center; margin-top: 12px; padding-top: 18px; border-top: 1px solid var(--b-line); }
+.bs-cell { position: relative; width: 64px; height: 92px; border: 2.5px solid var(--b-wire); border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+.bs-cell i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--b-li); opacity: 0.55; }
+.bs-cell b { position: relative; font-size: 16px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-read h4 { margin: 0; font-size: 18px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-read h4 small { margin-left: 6px; font-size: 13px; font-weight: 600; color: var(--rc-sub); }
+.bs-read .say { min-height: 5.6em; }
+.bs-read .say p { margin-top: 4px; font-size: 15px; line-height: 1.7; }
+.bs-read dl { display: flex; gap: 28px; margin: 0; }
+.bs-read dt { font-size: 13px; font-weight: 700; color: var(--rc-sub); }
+.bs-read dd { min-width: 3.6em; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.bs-read .k-v dd { color: var(--b-pos); } .bs-read .k-i dd { color: var(--b-el); }
+.bs-find { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 16px; }
+.bs-find b { display: block; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; color: var(--ism-color-foreground); }
+.bs-find > li > span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.75; }
+.bs-rate { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-top: 18px; }
+.bs-rate .rows { display: grid; }
+.bs-rate .rows button { display: grid; grid-template-columns: 56px minmax(0, 1fr) 96px; gap: 12px; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 6px; text-align: left; font-size: 15px; color: var(--rc-text); }
+.bs-rate .rows button:hover { background: var(--ism-color-background); }
+.bs-rate .rows button[aria-pressed="true"] { background: var(--rc-tint); color: var(--ism-color-foreground); }
+.bs-rate .rows b { font-weight: 800; }
+.bs-rate .rows .tm { text-align: right; font-weight: 600; }
+.bs-rate .rb i { display: block; height: 14px; border-radius: 2px; background: var(--b-sep); }
+.bs-rate .rows button[aria-pressed="true"] .rb i { background: var(--b-el); }
+.bs-rate .out p { font-size: 15px; line-height: 1.8; }
+.bs-rate .out .big { font-size: 24px; font-weight: 700; color: var(--ism-color-foreground); }
+.bs-rate .out .big b { font-size: 60px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+@media (max-width: 860px) {
+  .bs-find, .bs-rate { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 620px) {
+  .bs-read { grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .bs-read dl { grid-column: 1 / -1; }
+  .bs-cell { width: 56px; height: 80px; }
+  .bs-read .say { min-height: 8.6em; }
+  .bs-rate .rows button { grid-template-columns: 48px minmax(0, 1fr) 84px; padding: 0 6px; }
+}

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { CATHODES, N_ION, arrived, progress } from "../components/basics/ion";
+import { CD, CV_FILL, EFF, T_ALL, at, hms } from "../components/basics/charge";
 import { lowContrast, wake } from "./contrast";
 
 test("작동원리 계산: 방전 끝은 모두 양극, 충전 끝은 모두 음극", () => {
@@ -14,11 +15,11 @@ test("작동원리 계산: 방전 끝은 모두 양극, 충전 끝은 모두 음
 
 test("충전 · 방전 버튼이 양쪽으로 끝까지 움직인다", async ({ page }) => {
   await page.goto("/basics/battery");
-  const range = page.getByRole("slider");
+  const range = page.getByRole("slider").first();
   await page.getByRole("button", { name: /^충전/ }).click();
   await expect(page.locator(".bs-eq")).toContainText("→ LiₓC₆");
   await expect(range).toHaveValue("100", { timeout: 15000 });
-  await page.getByRole("button", { name: /^방전/ }).click();
+  await page.getByRole("button", { name: "방전 전기를 쓴다" }).click();
   await expect(page.locator(".bs-eq")).toContainText("→ LiCoO₂");
   await expect(range).toHaveValue("0", { timeout: 15000 });
 });
@@ -26,8 +27,8 @@ test("충전 · 방전 버튼이 양쪽으로 끝까지 움직인다", async ({ 
 test("움직임 줄이기: 한 칸씩 넘어간다", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/basics/battery");
-  await page.getByRole("button", { name: /^방전/ }).click();
-  await expect(page.getByRole("slider")).toHaveValue("50", { timeout: 4000 });
+  await page.getByRole("button", { name: "방전 전기를 쓴다" }).click();
+  await expect(page.getByRole("slider").first()).toHaveValue("50", { timeout: 4000 });
 });
 
 for (const theme of ["light", "dark"])
@@ -39,3 +40,27 @@ for (const theme of ["light", "dark"])
     await wake(page);
     expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
   });
+
+test("충전 · 방전 기록: 원본 용량과 맞고, 4.2 V에서 정전압으로 바뀐다", () => {
+  // 직접 적분한 방전량이 원본 Capacity와 1 % 안
+  expect(Math.abs(CD.discharge.ah / CD.discharge.capacity - 1)).toBeLessThan(0.01);
+  expect(at(CD.cvAt).v).toBeCloseTo(4.2, 1);
+  expect(at(CD.cvAt - 60).phase).toBe("cc");
+  expect(at(CD.cvAt + 60).phase).toBe("cv");
+  expect(CV_FILL).toBeGreaterThan(0.7);
+  expect(CV_FILL).toBeLessThan(0.75);
+  expect(EFF).toBeCloseTo(0.86, 2);
+  expect(at(T_ALL).fill).toBeCloseTo(0, 6);
+  expect(hms(1 / 0.75)).toBe("1시간 20분");
+});
+
+test("충전 곡선 · C-rate 조작", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await page.getByRole("button", { name: "방전", exact: true }).click();
+  await expect(page.locator(".bs-read h4")).toContainText("방전");
+  await expect(page.locator(".bs-read .k-i dd")).toHaveText("2.01 A");
+  await page.getByRole("button", { name: /^100 Ah/ }).click();
+  await page.locator(".bs-rate .rows button", { hasText: "0.5C" }).click();
+  await expect(page.locator(".bs-rate .out")).toContainText("2시간");
+  await expect(page.locator(".bs-rate .out .big")).toHaveText("50 A");
+});

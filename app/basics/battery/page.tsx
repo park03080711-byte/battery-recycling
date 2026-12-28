@@ -5,6 +5,9 @@ import Mark from "@/components/Mark";
 import Term from "@/components/Term";
 import TitleBlock from "@/components/TitleBlock";
 import { IonCell } from "@/components/basics/IonCell";
+import { ChargeCycle } from "@/components/basics/ChargeCycle";
+import { CRate } from "@/components/basics/CRate";
+import { CD, CV_FILL, EFF, T_CHG, T_DIS, vAtFill } from "@/components/basics/charge";
 import { VoltageGap } from "@/components/basics/VoltageGap";
 import { Cite } from "@/components/rc/Cite";
 import { RefsSection } from "@/components/rc/kit";
@@ -14,6 +17,9 @@ export const metadata: Metadata = {
   title: "배터리 기초",
   description: "리튬이온 배터리는 어떻게 전기를 내고 다시 담을까. 충전 · 방전을 눌러 리튬 이온과 전자가 움직이는 길을 따라가고, 전압이 생기는 이유를 본다.",
 };
+
+const pct = (v: number) => Math.round(v * 100);
+const cvMin = Math.round(CD.cvAt / 60);
 
 const PARTS = [
   { k: "neg", t: "음극", m: "흑연 + 구리박", d: "충전할 때 들어온 리튬을 흑연 층 사이에 담아 둬요." },
@@ -113,7 +119,73 @@ export default function BatteryBasicsPage() {
             </dl>
           </section>
 
-          <RefsSection papers={[108]} other={["D4"]} note="그림 속 이온의 자리와 전압 계산은 components/basics/ion.ts에 있습니다." />
+          <section className="rc-sec" aria-labelledby="h-charge">
+            <h2 id="h-charge" className="rc-h2">
+              <span>2</span>충전과 방전
+            </h2>
+            <p>
+              충전기는 처음부터 끝까지 같은 힘으로 밀어 넣지 않아요. 앞에서는 <b>전류</b>를, 뒤에서는 <b>전압</b>을 붙잡아요. 이것을 정전류 · 정전압(CC-CV) 충전이라고 해요. 아래는 실제 셀 하나를 채우고 비운
+              기록이에요. 그래프를 짚어 보세요. <Cite src={["D1"]} />
+            </p>
+            <ChargeCycle />
+
+            <h3 className="bs-h3">기록에서 읽을 수 있는 것</h3>
+            <ul className="bs-find">
+              <li>
+                <b>{pct(CV_FILL)} %</b>
+                <span>
+                  처음 {cvMin}분에 넣은 양이에요. 남은 {100 - pct(CV_FILL)} %를 채우는 데 {Math.round((T_CHG - CD.cvAt) / 60)}분이 더 걸렸어요. 끝으로 갈수록 느린 이유가 정전압 구간이에요.
+                </span>
+              </li>
+              <li>
+                <b>{(vAtFill(0.9) - vAtFill(0.2)).toFixed(1)} V</b>
+                <span>
+                  90 %에서 20 %까지 쓰는 동안 떨어진 전압이에요. 가운데가 이렇게 완만해서 전압만으로는 남은 양(<Term id="soc">SOC</Term>)을 알기 어렵고, 드나든 전류를 함께 세요.
+                </span>
+              </li>
+              <li>
+                <b>{pct(EFF)} %</b>
+                <span>
+                  넣은 에너지 {CD.charge.wh.toFixed(2)} Wh 가운데 돌려받은 {CD.discharge.wh.toFixed(2)} Wh의 비율이에요. 충전할 때는 높은 전압으로 넣고 쓸 때는 낮은 전압으로 나오는데, 그 차이는 대부분 열이 돼요.
+                </span>
+              </li>
+            </ul>
+
+            <h3 className="bs-h3">얼마나 빨리 — C-rate</h3>
+            <p>
+              같은 2 A라도 작은 셀에는 세고 큰 셀에는 약해요. 그래서 전류를 용량에 견줘 말해요. 1시간에 다 쓰는 전류가 1C, 30분이면 2C예요. 위 기록은 정격 2 Ah 셀이라 충전이 0.75C, 방전이 1C예요.{" "}
+              <Cite src={["D5"]} />
+            </p>
+            <CRate />
+            <p className="bs-go">
+              계산대로면 1C는 60분이지만 위 기록에서는 {Math.round(T_DIS / 60)}분 만에 비었어요. 이 셀에서 실제로 나온 용량이 정격 2 Ah보다 적은 {CD.discharge.capacity.toFixed(2)} Ah였기 때문이에요. 셀이 늙으면 이 시간이 더
+              짧아져요. <Link href="/lab/remaining-life">LAB 04에서 168회까지 이어 보기</Link>
+            </p>
+
+            <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
+            <dl className="bs-qa">
+              <div>
+                <dt>전류를 두 배로 하면 충전이 두 배 빨라지나요?</dt>
+                <dd>
+                  그렇지 않아요. 4.2 V에 더 일찍 닿을 뿐, 뒤의 정전압 구간이 길어져서 끝나는 시각은 많이 당겨지지 않아요. <Cite src={["D6"]} />
+                </dd>
+              </div>
+              <div>
+                <dt>빨리 충전하면 왜 안 좋다고 하나요?</dt>
+                <dd>
+                  음극이 리튬을 미처 받지 못하면 층 사이로 들어가지 못한 리튬이 표면에 금속으로 쌓여요. 추울 때 더 그래요. 용량이 줄고 노화가 빨라지는 원인이 돼요. <Cite src={[53, 106]} />
+                </dd>
+              </div>
+              <div>
+                <dt>다 찼는데 계속 꽂아 두면 더 들어가나요?</dt>
+                <dd>
+                  더 넣으면 안 돼요. 리튬이온 셀은 넘치는 전기를 받아 줄 곳이 없어서, 다 차면 충전기가 전류를 끊어야 해요. <Cite src={["D6"]} />
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <RefsSection papers={[53, 106, 108]} other={["D1", "D4", "D5", "D6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts, NASA 기록 처리는 tools/nasa/charge.py에 있습니다." />
         </div>
       </main>
       <Footer />
