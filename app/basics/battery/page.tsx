@@ -13,6 +13,11 @@ import { CELL_V } from "@/components/basics/pack";
 import { Hazards } from "@/components/basics/Hazards";
 import { SafetyCheck } from "@/components/basics/SafetyCheck";
 import { SectionBar } from "@/components/basics/SectionBar";
+import { Faq } from "@/components/basics/Faq";
+import { LoadDrop } from "@/components/basics/LoadDrop";
+import { ColdCurves } from "@/components/basics/ColdCurves";
+import { Gauges } from "@/components/basics/Gauges";
+import { NASA, cellById } from "@/components/lab/soh/data";
 import { VoltageGap } from "@/components/basics/VoltageGap";
 import { Cite } from "@/components/rc/Cite";
 import { RefsSection } from "@/components/rc/kit";
@@ -20,9 +25,10 @@ import "../basics.css";
 
 export const metadata: Metadata = {
   title: "배터리 기초",
-  description: "리튬이온 배터리는 어떻게 전기를 내고 다시 담을까. 충전 · 방전을 눌러 리튬 이온과 전자가 움직이는 길을 따라가고, 실제 셀의 충전 기록 · 직렬과 병렬 · 실습 전 안전 확인표까지 네 절로 배운다.",
+  description: "리튬이온 배터리는 어떻게 전기를 내고 다시 담을까. 충전 · 방전을 눌러 리튬 이온과 전자가 움직이는 길을 따라가고, 실제 셀의 충전 기록 · 내부 저항과 온도 · 직렬과 병렬 · 실습 전 안전 확인표까지 네 절로 배운다.",
 };
 
+const B5 = cellById("B0005");
 const pct = (v: number) => Math.round(v * 100);
 const cvMin = Math.round(CD.cvAt / 60);
 
@@ -118,24 +124,14 @@ export default function BatteryBasicsPage() {
             <VoltageGap />
 
             <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
-            <dl className="bs-qa">
-              <div>
-                <dt>방전하면 리튬이 없어지나요?</dt>
-                <dd>
-                  아니요, 자리만 옮겨요. 다만 오래 쓰면 일부가 음극 표면의 막(<Term id="sei">SEI</Term>)에 갇혀 오갈 수 있는 리튬이 줄어요. 이것이 노화의 한 원인이에요.
-                </dd>
-              </div>
-              <div>
-                <dt>100 % 충전하면 양극이 텅 비나요?</dt>
-                <dd>
-                  아니요. LiCoO₂는 리튬을 절반 넘게 남겨 두도록 충전 전압의 위쪽 끝을 정해요. 더 빼면 양극 구조가 불안정해져요. <Cite src={[108]} />
-                </dd>
-              </div>
-              <div>
-                <dt>충전할 때는 음극과 양극이 뒤바뀌나요?</dt>
-                <dd>이름은 그대로예요. 우리말 음극 · 양극은 전위가 낮은 쪽 · 높은 쪽을 뜻해요. 바뀌는 것은 어느 쪽에서 산화가 일어나느냐예요.</dd>
-              </div>
-            </dl>
+            <Faq
+              items={[
+                { q: "방전하면 리튬이 없어지나요?", a: <p>아니요, 자리만 옮겨요. 다만 오래 쓰면 일부가 음극 표면의 막(<Term id="sei">SEI</Term>)에 갇혀 오갈 수 있는 리튬이 줄어요. 이것이 노화의 한 원인이에요.</p> },
+                { q: "100 % 충전하면 양극이 텅 비나요?", a: <p>아니요. LiCoO₂는 리튬을 절반 넘게 남겨 두도록 충전 전압의 위쪽 끝을 정해요. 더 빼면 양극 구조가 불안정해져요. <Cite src={[108]} /></p> },
+                { q: "전류와 전자는 같은 방향으로 흐르나요?", a: <p>반대예요. 전류의 방향은 양전하가 움직이는 쪽으로 약속했는데, 전선 속에서 실제로 움직이는 것은 음전하인 전자예요. 그래서 방전할 때 전자는 음극에서 나와 양극으로, 전류는 양극에서 나와 음극으로 흐른다고 말해요. 멀티미터나 전류 센서의 + 방향은 전류 기준이에요. <Cite src={["D12"]} /></p> },
+                { q: "충전할 때는 음극과 양극이 뒤바뀌나요?", a: <p>이름은 그대로예요. 우리말 음극 · 양극은 전위가 낮은 쪽 · 높은 쪽을 뜻해요. 바뀌는 것은 어느 쪽에서 산화가 일어나느냐예요.</p> },
+              ]}
+            />
           </section>
 
           <section className="rc-sec" aria-labelledby="h-charge">
@@ -181,27 +177,37 @@ export default function BatteryBasicsPage() {
               짧아져요. <Link href="/lab/remaining-life">LAB 04에서 168회까지 이어 보기</Link>
             </p>
 
+            <h3 className="bs-h3">전류를 많이 쓰면 전압이 떨어진다</h3>
+            <p>
+              셀 안에도 저항이 있어요. 전류가 흐르면 전압의 일부를 셀이 스스로 먹고, 그만큼 열이 나요. 그래서 바깥에서 잰 전압은 전류가 없을 때보다 늘 낮아요. <Cite src={["D12", "D5"]} />
+            </p>
+            <LoadDrop />
+
+            <h3 className="bs-h3">추운 날 빨리 닳는 까닭</h3>
+            <p>
+              추우면 내부 저항이 커져요. 잃어버린 용량은 아니어서, 다시 따뜻해지면 돌아와요. 같은 셀을 온도만 바꿔 꺼내 쓴 곡선이에요. <Cite src={["D10", "D9"]} />
+            </p>
+            <ColdCurves />
+
+            <h3 className="bs-h3">100 %인데 왜 금방 닳을까 — SOC · DOD · SOH</h3>
+            <p>
+              화면의 100 %는 <b>지금 담을 수 있는 만큼</b> 찼다는 뜻이에요. 셀이 늙으면 그 그릇이 작아져요. 남은 양과 그릇의 크기는 따로 봐야 해요. <Cite src={["D5", "D1"]} />
+            </p>
+            <Gauges caps={B5.cap} rated={NASA.ratedAh} />
+            <p className="bs-go">
+              그릇이 작아지는 과정과 까닭은 <Link href="/lab/remaining-life">LAB 04 잔존수명</Link>에서 이어져요.
+            </p>
+
             <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
-            <dl className="bs-qa">
-              <div>
-                <dt>전류를 두 배로 하면 충전이 두 배 빨라지나요?</dt>
-                <dd>
-                  그렇지 않아요. 4.2 V에 더 일찍 닿을 뿐, 뒤의 정전압 구간이 길어져서 끝나는 시각은 많이 당겨지지 않아요. <Cite src={["D6"]} />
-                </dd>
-              </div>
-              <div>
-                <dt>빨리 충전하면 왜 안 좋다고 하나요?</dt>
-                <dd>
-                  음극이 리튬을 미처 받지 못하면 층 사이로 들어가지 못한 리튬이 표면에 금속으로 쌓여요. 추울 때 더 그래요. 용량이 줄고 노화가 빨라지는 원인이 돼요. <Cite src={[53, 106]} />
-                </dd>
-              </div>
-              <div>
-                <dt>다 찼는데 계속 꽂아 두면 더 들어가나요?</dt>
-                <dd>
-                  더 넣으면 안 돼요. 리튬이온 셀은 넘치는 전기를 받아 줄 곳이 없어서, 다 차면 충전기가 전류를 끊어야 해요. <Cite src={["D6"]} />
-                </dd>
-              </div>
-            </dl>
+            <Faq
+              items={[
+                { q: "전류를 두 배로 하면 충전이 두 배 빨라지나요?", a: <p>그렇지 않아요. 4.2 V에 더 일찍 닿을 뿐, 뒤의 정전압 구간이 길어져서 끝나는 시각은 많이 당겨지지 않아요. <Cite src={["D6"]} /></p> },
+                { q: "빨리 충전하면 왜 안 좋다고 하나요?", a: <p>음극이 리튬을 미처 받지 못하면 층 사이로 들어가지 못한 리튬이 표면에 금속으로 쌓여요. 추울 때 더 그래요. 용량이 줄고 노화가 빨라지는 원인이 돼요. <Cite src={[53, 106]} /></p> },
+                { q: "조금 쓰고 충전해도 한 번 쓴 것으로 세나요?", a: <p>쓴 양을 더해서 세요. 첫날 75 %를 쓰고 채운 뒤 다음 날 25 %를 쓰면 합쳐서 100 %, 한 번(1사이클)이에요. <Cite src={["D13"]} /></p> },
+                { q: "추운 날 충전해도 되나요?", a: <p>꺼내 쓰는 것보다 충전이 더 위험해요. 일반 리튬이온 셀은 0 °C 아래에서 충전하면 리튬이 음극 표면에 금속으로 쌓여 성능과 안전이 영구히 나빠져요. 그림 2-4의 셀도 방전은 −40 °C부터, 충전은 0 °C부터만 허용해요. <Cite src={["D11", "D9"]} /></p> },
+                { q: "다 찼는데 계속 꽂아 두면 더 들어가나요?", a: <p>더 넣으면 안 돼요. 리튬이온 셀은 넘치는 전기를 받아 줄 곳이 없어서, 다 차면 충전기가 전류를 끊어야 해요. <Cite src={["D6"]} /></p> },
+              ]}
+            />
           </section>
 
           <section className="rc-sec" aria-labelledby="h-pack">
@@ -240,25 +246,15 @@ export default function BatteryBasicsPage() {
             <PackBuilder />
 
             <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
-            <dl className="bs-qa">
-              <div>
-                <dt>직렬로 이으면 에너지가 더 많아지나요?</dt>
-                <dd>같은 셀 수라면 어떻게 이어도 에너지는 같아요. 위에서 직렬 4개와 병렬 4개를 번갈아 눌러 보세요. 달라지는 것은 전압과 용량의 몫이에요.</dd>
-              </div>
-              <div>
-                <dt>팩의 상태는 셀들의 평균인가요?</dt>
-                <dd>
-                  아니요. 직렬에서는 가장 약한 셀이 정해요. 먼저 비고 먼저 차서 나머지까지 멈추게 하니까요. 그래서 셀을 고르게 맞추는 일이 중요해요. <Cite src={["D8"]} />{" "}
-                  <Link href="/topics/remanufacturing">01 재제조의 셀 밸런싱 그림</Link>
-                </dd>
-              </div>
-              <div>
-                <dt>병렬이면 셀 하나가 고장 나도 안전한가요?</dt>
-                <dd>
-                  고장 방식에 달렸어요. 끊어진 셀은 용량만 줄이지만, 안에서 합선된 셀은 옆 셀의 전기까지 끌어와 불이 날 수 있어요. <Cite src={["D8"]} />
-                </dd>
-              </div>
-            </dl>
+            <Faq
+              items={[
+                { q: "직렬로 이으면 에너지가 더 많아지나요?", a: <p>같은 셀 수라면 어떻게 이어도 에너지는 같아요. 위에서 직렬 4개와 병렬 4개를 번갈아 눌러 보세요. 달라지는 것은 전압과 용량의 몫이에요.</p> },
+                { q: "Ah와 Wh는 어떻게 다른가요?", a: <p>Ah는 꺼낼 수 있는 전기의 양, Wh는 그 전기로 할 수 있는 일의 양이에요. Wh = 전압 × Ah라서, 같은 1 Ah라도 3 V면 3 Wh, 4 V면 4 Wh예요. 전압이 다른 배터리끼리는 Wh로 견줘야 해요. <Cite src={["D5"]} /></p> },
+                { q: "팩의 상태는 셀들의 평균인가요?", a: <p>아니요. 직렬에서는 가장 약한 셀이 정해요. 먼저 비고 먼저 차서 나머지까지 멈추게 하니까요. 그래서 셀을 고르게 맞추는 일이 중요해요. <Cite src={["D8"]} />{" "}
+                  <Link href="/topics/remanufacturing">01 재제조의 셀 밸런싱 그림</Link></p> },
+                { q: "병렬이면 셀 하나가 고장 나도 안전한가요?", a: <p>고장 방식에 달렸어요. 끊어진 셀은 용량만 줄이지만, 안에서 합선된 셀은 옆 셀의 전기까지 끌어와 불이 날 수 있어요. <Cite src={["D8"]} /></p> },
+              ]}
+            />
           </section>
 
           <section className="rc-sec" aria-labelledby="h-safe">
@@ -334,21 +330,13 @@ export default function BatteryBasicsPage() {
             </p>
 
             <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
-            <dl className="bs-qa">
-              <div>
-                <dt>소화기로 끄면 안 되나요?</dt>
-                <dd>
-                  매뉴얼은 막 타기 시작한 때는 분말소화기를, 커진 뒤에는 거리를 두고 많은 물을 쓰라고 해요. 하지만 불길이나 전해액이 뿜어져 나오면 다가가지 말고 신고하라고도 해요. 실습생이라면 끄려 하지 말고
-                  나오세요. <Cite src={["S1"]} />
-                </dd>
-              </div>
-              <div>
-                <dt>우리 실습은 5 V인데 이런 수칙이 필요한가요?</dt>
-                <dd>
-                  <Link href="/lab/ess-monitoring">LAB 01</Link>은 진짜 셀 대신 저항을 써서 열폭주 위험이 없어요. 위 수칙은 실제 셀을 만질 때를 위한 거예요. 전기차 팩은 전압이 수백 V라 교육받은 사람만 열어야 해요.
-                </dd>
-              </div>
-            </dl>
+            <Faq
+              items={[
+                { q: "소화기로 끄면 안 되나요?", a: <p>매뉴얼은 막 타기 시작한 때는 분말소화기를, 커진 뒤에는 거리를 두고 많은 물을 쓰라고 해요. 하지만 불길이나 전해액이 뿜어져 나오면 다가가지 말고 신고하라고도 해요. 실습생이라면 끄려 하지 말고
+                  나오세요. <Cite src={["S1"]} /></p> },
+                { q: "우리 실습은 5 V인데 이런 수칙이 필요한가요?", a: <p><Link href="/lab/ess-monitoring">LAB 01</Link>은 진짜 셀 대신 저항을 써서 열폭주 위험이 없어요. 위 수칙은 실제 셀을 만질 때를 위한 거예요. 전기차 팩은 전압이 수백 V라 교육받은 사람만 열어야 해요.</p> },
+              ]}
+            />
           </section>
 
           <nav className="rc-sec" aria-labelledby="h-next">
@@ -377,7 +365,7 @@ export default function BatteryBasicsPage() {
             </ul>
           </nav>
 
-          <RefsSection papers={[53, 106, 108, 109]} other={["D1", "D4", "D5", "D6", "D7", "D8", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · pack.ts, NASA 기록 처리는 tools/nasa/charge.py에 있습니다." />
+          <RefsSection papers={[53, 106, 108, 109]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py · tools/molicel/curves.py에 있습니다." />
         </div>
       </main>
       <Footer />

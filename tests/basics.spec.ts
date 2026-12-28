@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { CATHODES, N_ION, arrived, progress } from "../components/basics/ion";
 import { CD, CV_FILL, EFF, T_ALL, at, hms } from "../components/basics/charge";
 import { CELL_AH, CELL_V, pack } from "../components/basics/pack";
+import { OCV, R_IN, SETS, drop, gauges, heat, vAt } from "../components/basics/load";
 import { lowContrast, wake } from "./contrast";
 
 test("작동원리 계산: 방전 끝은 모두 양극, 충전 끝은 모두 음극", () => {
@@ -52,7 +53,7 @@ for (const theme of ["light", "dark"])
     await page.addInitScript((t) => localStorage.setItem("rc-theme", t), theme);
     await page.goto("/basics/battery");
     await page.getByRole("button", { name: /LiFePO₄/ }).click();
-    await expect(page.locator(".bs-volt-r .big")).toHaveText("3.3 V");
+    await expect(page.locator(".bs-volt-r .big").first()).toHaveText("3.3 V");
     await wake(page);
     expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
   });
@@ -144,3 +145,46 @@ test("실습 전 확인표", async ({ page }) => {
   await wake(page);
   expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
 });
+
+test("내부 저항 · 온도 곡선 · 용량 지표 계산", () => {
+  expect(OCV - drop(CD.load.i)).toBeCloseTo(CD.load.v1, 6);
+  expect(R_IN).toBeCloseTo(0.104, 3);
+  expect(heat(4) / heat(2)).toBeCloseTo(4, 9);
+  // 추울수록 같은 양을 꺼냈을 때 전압이 낮고 먼저 끝난다
+  const t = SETS.temp;
+  for (let i = 1; i < t.length; i++) {
+    expect(vAt(t[i].c, 1500)!).toBeLessThan(vAt(t[i - 1].c, 1500)!);
+    expect(t[i].c.end).toBeLessThan(t[i - 1].c.end);
+  }
+  expect(vAt(t[3].c, 2500)).toBeNull();
+  const g = gauges(3, 2.4, 0.5);
+  expect([g.soc, g.dod, g.soh].map((v) => Math.round(v * 100))).toEqual([50, 50, 80]);
+  expect(g.left + g.out + g.lost).toBeCloseTo(3, 9);
+});
+
+test("새 그림 조작: 전류 · 온도 · 지표", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await page.getByRole("group", { name: "꺼내는 전류" }).getByRole("button", { name: "4 A" }).click();
+  await expect(page.locator(".bs-load")).toContainText("1 A의 16배");
+  await page.getByRole("slider", { name: "꺼낸 용량" }).fill("2600");
+  await expect(page.locator(".bs-ct tbody tr").nth(3)).toContainText("이미 멈춤");
+  await page.getByRole("button", { name: /^전류를 바꾸면/ }).click();
+  await expect(page.locator(".bs-ct tbody th").nth(3)).toHaveText("30 A");
+  await page.getByRole("slider", { name: /꺼내 쓴 양/ }).fill("0");
+  await expect(page.locator(".bs-g3 dd").first()).toHaveText("100 %");
+  await expect(page.locator(".bs-g3 .soh dd")).toHaveText("66 %");
+});
+
+for (const theme of ["light", "dark"])
+  test(`질문을 펼치면 답이 보이고 대비를 지킨다 (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("rc-theme", t), theme);
+    await page.goto("/basics/battery");
+    const all = page.locator(".bs-qa details");
+    await expect(all.first().locator(".a")).toBeHidden();
+    await all.first().locator("summary").click();
+    await expect(all.first().locator(".a")).toBeVisible();
+    await all.evaluateAll((ds) => ds.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+    await wake(page);
+    expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
