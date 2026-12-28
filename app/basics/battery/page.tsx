@@ -187,7 +187,7 @@ export default function BatteryBasicsPage() {
 
             <h3 className="bs-h3">왜 4.2 V와 2.5 V에서 멈출까</h3>
             <p>
-              셀에는 넘으면 안 되는 전압이 위아래로 정해져 있어요. 이 페이지에 나오는 전압도 모두 이 눈금 위의 한 점이에요.
+              셀에는 넘으면 안 되는 전압이 위아래로 정해져 있어요. 멀티미터로 셀의 +와 −를 재는 장면이에요. 눈금을 움직이거나 숫자를 눌러 보세요. 이 페이지에 나오는 전압이 모두 이 눈금 위에 있어요.
             </p>
             <VoltageWindow />
 
@@ -446,7 +446,7 @@ export default function BatteryBasicsPage() {
             </ul>
           </nav>
 
-          <RefsSection papers={[53, 106, 108, 109, 110, 111]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py · tools/molicel/curves.py에 있습니다." />
+          <RefsSection papers={[53, 106, 108, 109, 110, 111]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py · tools/molicel/curves.py, 멀티미터 장면은 tools/meter에 있습니다." />
         </div>
       </main>
       <Footer />

@@ -191,7 +191,7 @@ for (const theme of ["light", "dark"])
 
 test("전압 눈금 · 한 줄 정리 · 마지막 표", async ({ page }) => {
   await page.goto("/basics/battery");
-  await expect(page.locator(".bs-win .v")).toHaveText(["4.2 V", "3.84 V", "3.6 V", "3.56 V", "2.7 V", "2.5 V"]);
+  await expect(page.locator(".bs-ru li b")).toHaveText(["2.5 V", "2.7 V", "3.56 V", "3.6 V", "3.84 V", "4.2 V"]);
   await expect(page.locator(".bs-key")).toHaveCount(4);
   await expect(page.locator(".bs-tr ol li")).toHaveCount(4);
   await expect(page.locator(".bs-sum tbody tr")).toHaveCount(3);
@@ -199,3 +199,38 @@ test("전압 눈금 · 한 줄 정리 · 마지막 표", async ({ page }) => {
   const nums = await page.locator(".bs figcaption").evaluateAll((els) => els.map((e) => e.textContent!.match(/그림 (\d-\d)/)?.[1]).filter(Boolean));
   expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "2-4", "2-5", "2-6", "3-1", "3-2", "4-1"]);
 });
+
+test("멀티미터: 눈금과 버튼을 따라 숫자 · 상태 · 확대 그림이 바뀐다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const mt = page.locator(".bs-mt");
+  await expect(mt.locator(".pic svg")).toHaveAttribute("data-v", "3.60");
+  await mt.getByRole("button", { name: "과충전" }).click();
+  await expect(mt).toHaveClass(/over/);
+  await expect(mt.locator(".bs-zm")).toContainText("금속 리튬");
+  await mt.getByRole("button", { name: "과방전" }).click();
+  await expect(mt).toHaveClass(/under/);
+  await expect(mt.locator(".bs-zm")).toContainText("녹은 구리");
+  await page.locator(".bs-ru").getByRole("button", { name: /^3\.84 V/ }).click();
+  await expect(mt.locator(".pic svg")).toHaveAttribute("data-v", "3.84");
+  await expect(mt.locator(".say b")).toHaveText("재료로 계산한 평균");
+  // 한계값 자체는 아직 범위 안, 한 칸만 넘어도 바뀐다
+  const r = page.getByRole("slider", { name: "셀 전압" });
+  await r.fill("4.2");
+  await expect(mt).toHaveClass(/in/);
+  await r.fill("4.21");
+  await expect(mt).toHaveClass(/over/);
+  await r.fill("2.49");
+  await expect(mt).toHaveClass(/under/);
+  expect(await mt.locator("img").evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(0);
+});
+
+for (const theme of ["light", "dark"])
+  test(`멀티미터의 위험 상태도 대비를 지킨다 (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("rc-theme", t), theme);
+    await page.goto("/basics/battery");
+    for (const name of ["과충전", "과방전"]) {
+      await page.locator(".bs-mt").getByRole("button", { name }).click();
+      await wake(page);
+      expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
+    }
+  });
