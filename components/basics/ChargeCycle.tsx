@@ -12,6 +12,8 @@ const PH: Record<Phase, { t: string; d: string }> = {
   rest: { t: "충전 끝", d: "전류가 20 mA까지 줄면 다 찬 것으로 보고 멈춰요. 이제 2 A로 꺼내 써요." },
   dis: { t: "방전", d: "2 A로 꺼내요. 처음에 살짝 떨어진 뒤 한동안 완만하다가, 거의 비면 전압이 뚝 떨어져요. 2.7 V 아래로 내려가면 멈춰요." },
 };
+/* 전압이 뚝 떨어지기 시작하는 마지막 5분 */
+const LOW = T_ALL - 300;
 const JUMP: { t: string; s: number }[] = [
   { t: "정전류", s: 1200 },
   { t: "정전압", s: 5400 },
@@ -47,6 +49,7 @@ export function ChargeCycle() {
     setT(Math.round(Math.min(T_ALL, Math.max(0, ((e.clientX - b.left - L) / (W - L - R)) * T_ALL))));
   };
   const say = PH[n.phase];
+  const here = n.phase === "cc" ? "정전류" : n.phase === "cv" ? "정전압" : n.phase === "dis" ? (t >= LOW ? "거의 빔" : "방전") : "";
   const zones = [
     { a: 0, b: CD.cvAt, k: "cc", t: nar ? "CC" : "정전류 CC" },
     { a: CD.cvAt, b: T_CHG, k: "cv", t: "정전압 CV" },
@@ -57,7 +60,7 @@ export function ChargeCycle() {
       <div className="bs-ctl">
         <div className="bs-seg" role="group" aria-label="구간으로 이동">
           {JUMP.map((j) => (
-            <button key={j.t} type="button" onClick={() => setT(j.s)}>
+            <button key={j.t} type="button" aria-pressed={here === j.t} onClick={() => setT(j.s)}>
               {j.t}
             </button>
           ))}

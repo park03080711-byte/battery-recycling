@@ -86,11 +86,40 @@ test("직렬 · 병렬 조작", async ({ page }) => {
   await expect(page.locator(".bs-out .k-v dd")).toHaveText("342 V");
 });
 
-test("차례의 네 항목이 모두 절로 이어진다", async ({ page }) => {
+test("차례 띠: 따라오면서 지금 절을 가리키고, 제목을 가리지 않는다", async ({ page }) => {
   await page.goto("/basics/battery");
-  const to = await page.locator(".bs-index a").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
-  expect(to).toHaveLength(4);
-  for (const h of to) await expect(page.locator(h)).toHaveCount(1);
+  const bar = page.locator(".bs-bar");
+  await expect(bar.locator("a")).toHaveCount(4);
+  for (const id of ["h-pack", "h-safe", "h-charge"]) {
+    await bar.locator(`a[href="#${id}"]`).click();
+    await expect(bar.locator("[aria-current]")).toHaveAttribute("href", `#${id}`);
+    await expect(async () => {
+      const b = (await bar.boundingBox())!;
+      const h = (await page.locator(`#${id}`).boundingBox())!;
+      expect(h.y).toBeGreaterThanOrEqual(b.y + b.height);
+      expect(h.y).toBeLessThan(b.y + b.height + 120);
+    }).toPass();
+  }
+});
+
+test("직렬 단추로 하나씩, 충전 곡선은 지금 구간을 표시", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await page.getByRole("button", { name: "직렬 하나 줄이기" }).click();
+  await expect(page.locator(".bs-pk .pc")).toHaveCount(6);
+  await page.getByRole("button", { name: "병렬 하나 늘리기" }).click();
+  await expect(page.locator(".bs-pk .pc")).toHaveCount(9);
+  const seg = page.getByRole("group", { name: "구간으로 이동" });
+  for (const t of ["정전류", "정전압", "방전", "거의 빔"]) {
+    await seg.getByRole("button", { name: t, exact: true }).click();
+    await expect(seg.locator('[aria-pressed="true"]')).toHaveText(t);
+  }
+});
+
+test("셀 모양은 세 열 · 네 항목 표", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const t = page.getByRole("table", { name: "셀 모양 세 가지 비교" });
+  await expect(t.getByRole("columnheader")).toHaveCount(3);
+  await expect(t.getByRole("rowheader")).toHaveCount(4);
 });
 
 test("실습 전 확인표", async ({ page }) => {

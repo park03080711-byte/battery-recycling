@@ -31,6 +31,13 @@ const ROWS = [
   },
 ] as const;
 
+const ATTRS = [
+  { k: "good", t: "좋은 점" },
+  { k: "bad", t: "약한 점" },
+  { k: "use", t: "쓰이는 곳" },
+  { k: "fill", t: "모듈 부피 가운데 셀" },
+] as const;
+
 function Art({ id }: { id: (typeof ROWS)[number]["id"] }) {
   return (
     <svg viewBox="0 0 220 170" className="bs-shape" aria-hidden="true">
@@ -80,37 +87,45 @@ function Art({ id }: { id: (typeof ROWS)[number]["id"] }) {
 export function CellShapes() {
   return (
     <figure className="bs-shapes">
-      <ul>
-        {ROWS.map((r) => (
-          <li key={r.id}>
-            <Art id={r.id} />
-            <h4>{r.t}</h4>
-            <p className="w">{r.w}</p>
-            <dl>
-              <div>
-                <dt>좋은 점</dt>
-                <dd>{r.good}</dd>
-              </div>
-              <div>
-                <dt>약한 점</dt>
-                <dd>{r.bad}</dd>
-              </div>
-              <div>
-                <dt>쓰이는 곳</dt>
-                <dd>{r.use}</dd>
-              </div>
-              <div className="fill">
-                <dt>
-                  모듈 부피 가운데 셀 <b>{r.fill} %</b>
-                </dt>
-                <dd aria-hidden="true">
-                  <i style={{ width: `${r.fill}%` }} />
-                </dd>
-              </div>
-            </dl>
-          </li>
-        ))}
-      </ul>
+      {/* 좁은 화면에서는 display가 바뀌므로 표 역할을 직접 적는다 */}
+      <table role="table" aria-label="셀 모양 세 가지 비교">
+        <thead role="rowgroup">
+          <tr role="row">
+            <td role="cell" className="x" />
+            {ROWS.map((r) => (
+              <th key={r.id} role="columnheader" scope="col">
+                <Art id={r.id} />
+                <b>{r.t}</b>
+                <small>{r.w}</small>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {ATTRS.map((a) => (
+            <tr key={a.k} role="row" className={`a-${a.k}`}>
+              <th role="rowheader" scope="row">
+                {a.t}
+              </th>
+              {ROWS.map((r) => (
+                <td key={r.id} role="cell">
+                  <em aria-hidden="true">{r.t}</em>
+                  {a.k === "fill" ? (
+                    <span className="bar-w">
+                      <b>{r.fill} %</b>
+                      <span className="bar-t">
+                        <i style={{ width: `${r.fill}%` }} />
+                      </span>
+                    </span>
+                  ) : (
+                    <span>{r[a.k]}</span>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <figcaption>
         그림 3-1. 크기 비율은 실제와 달라요. 특징은 <Cite src={["D7"]} />, 부피 비율은 2020년 논문이 시판 전기차를 조사한 평균이라 요즘 팩과는 다를 수 있어요. 각형과 파우치형은 논문이 한 묶음으로 낸 값이라 숫자가 같아요. <Cite src={[109]} />
       </figcaption>

@@ -12,6 +12,7 @@ import { PackBuilder } from "@/components/basics/PackBuilder";
 import { CELL_V } from "@/components/basics/pack";
 import { Hazards } from "@/components/basics/Hazards";
 import { SafetyCheck } from "@/components/basics/SafetyCheck";
+import { SectionBar } from "@/components/basics/SectionBar";
 import { VoltageGap } from "@/components/basics/VoltageGap";
 import { Cite } from "@/components/rc/Cite";
 import { RefsSection } from "@/components/rc/kit";
@@ -33,10 +34,10 @@ const PARTS = [
 ];
 
 const INDEX = [
-  { to: "#h-work", t: "작동원리", d: "리튬과 전자가 가는 길" },
-  { to: "#h-charge", t: "충전과 방전", d: "CC-CV · C-rate" },
-  { to: "#h-pack", t: "셀 → 모듈 → 팩", d: "모양 · 직렬과 병렬" },
-  { to: "#h-safe", t: "안전 수칙", d: "실습 전 확인표 · 사고 대응" },
+  { id: "h-work", t: "작동원리", s: "원리" },
+  { id: "h-charge", t: "충전과 방전", s: "충전·방전" },
+  { id: "h-pack", t: "셀 → 모듈 → 팩", s: "셀·팩" },
+  { id: "h-safe", t: "안전 수칙", s: "안전" },
 ];
 
 const STACK = [
@@ -81,21 +82,9 @@ export default function BatteryBasicsPage() {
                 />
               </div>
             </div>
-            <nav className="bs-index" aria-label="이 페이지 차례">
-              <ol>
-                {INDEX.map((x, i) => (
-                  <li key={x.to}>
-                    <a href={x.to}>
-                      <i>{i + 1}</i>
-                      <b>{x.t}</b>
-                      <small>{x.d}</small>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
           </div>
         </header>
+        <SectionBar items={INDEX} />
 
         <div className="rc-wrap">
           <section className="rc-sec" aria-labelledby="h-work">

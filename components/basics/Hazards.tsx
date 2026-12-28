@@ -14,7 +14,7 @@ function Art({ id }: { id: (typeof ITEMS)[number]["id"] }) {
     </>
   );
   return (
-    <svg viewBox="0 0 200 124" aria-hidden="true">
+    <svg viewBox={`${id === "short" ? 21 : 38} 0 162 124`} aria-hidden="true">
       {id === "over" && (
         <>
           {cell}

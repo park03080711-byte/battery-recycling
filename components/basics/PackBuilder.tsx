@@ -8,6 +8,26 @@ import { CELL_AH, CELL_V, PRESETS, pack } from "./pack";
 
 const f = (v: number) => (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1));
 
+/* 막대로 크게, −/+ 단추로 하나씩 */
+function Step({ name, k, v, max, on }: { name: string; k: string; v: number; max: number; on: (v: number) => void }) {
+  return (
+    <div className="bs-step">
+      <span>
+        {name} ({k}) <b>{v}개</b>
+      </span>
+      <div>
+        <button type="button" aria-label={`${name} 하나 줄이기`} disabled={v <= 1} onClick={() => on(v - 1)}>
+          −
+        </button>
+        <input type="range" aria-label={`${name} 셀 수`} min={1} max={max} value={v} onChange={(e) => on(Number(e.target.value))} />
+        <button type="button" aria-label={`${name} 하나 늘리기`} disabled={v >= max} onClick={() => on(v + 1)}>
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function PackBuilder() {
   const [ref, W] = useWidth<HTMLDivElement>(1236);
   const [s, setS] = useState(4);
@@ -64,18 +84,8 @@ export function PackBuilder() {
         <Mark kind="recalc">계산값</Mark>
       </div>
       <div className="bs-sp">
-        <label className="bs-range">
-          <span>
-            직렬 (S) <b>{s}개</b>
-          </span>
-          <input type="range" min={1} max={96} value={s} onChange={(e) => set(Number(e.target.value), p)} />
-        </label>
-        <label className="bs-range">
-          <span>
-            병렬 (P) <b>{p}개</b>
-          </span>
-          <input type="range" min={1} max={6} value={p} onChange={(e) => set(s, Number(e.target.value))} />
-        </label>
+        <Step name="직렬" k="S" v={s} max={96} on={(v) => set(v, p)} />
+        <Step name="병렬" k="P" v={p} max={6} on={(v) => set(s, v)} />
         <button type="button" className="bs-cut" onClick={() => (cut.size ? setCut(new Set()) : toggle(Math.floor(s / 2) * p))}>
           {cut.size ? "모두 되돌리기" : "셀 하나 끊어 보기"}
         </button>

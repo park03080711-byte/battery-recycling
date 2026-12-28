@@ -27,7 +27,7 @@ const SAY: Record<Mode, { ion: string; el: string; en: string; neg: [string, str
 };
 
 export function IonCell() {
-  const [ref, W] = useWidth<HTMLDivElement>(1236);
+  const [ref, W] = useWidth<HTMLDivElement>(780);
   const [mode, setMode] = useState<Mode>("discharge");
   const [p, setP] = useState(0.62);
   const [playing, setPlaying] = useState(false);
@@ -73,20 +73,20 @@ export function IonCell() {
 
   /* ── 자리 ── */
   const nar = W < 620;
-  const H = nar ? 380 : 490;
-  const m = nar ? 6 : 40;
+  const H = nar ? 340 : 420;
+  const m = nar ? 6 : 8;
   const wireY = nar ? 34 : 46;
-  const top = nar ? 96 : 138;
+  const top = nar ? 82 : 124;
   const bot = H - (nar ? 52 : 58);
   const cw = nar ? 8 : 14; // 집전체 두께
-  const eW = nar ? W * 0.33 : W * 0.345; // 전극 폭
+  const eW = nar ? W * 0.33 : W * 0.35; // 전극 폭
   const r = nar ? 9 : 14;
   const aL = m + cw,
     aR = aL + eW,
     cR = W - m - cw,
     cL = cR - eW,
     mid = W / 2;
-  const pad = nar ? 14 : 24;
+  const pad = nar ? 12 : 16;
   const layY = Array.from({ length: 5 }, (_, i) => top + pad + ((bot - top - 2 * pad) * i) / 4);
   const rowY = [0, 1, 2, 3].map((i) => (layY[i] + layY[i + 1]) / 2);
   const ORDER = [1, 2, 0, 3];
@@ -154,163 +154,169 @@ export function IonCell() {
         </label>
       </div>
 
-      <div ref={ref} className="bs-stage">
-        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="bs-ion-t" className={dis ? "is-dis" : "is-chg"}>
-          <title id="bs-ion-t">
-            {`리튬이온 셀 개념도. 왼쪽 음극(흑연), 가운데 분리막, 오른쪽 양극(코발트산리튬). ${dis ? "방전: 리튬 이온은 셀 안에서, 전자는 바깥 전선으로 음극에서 양극으로 간다." : "충전: 리튬 이온은 셀 안에서, 전자는 바깥 전선으로 양극에서 음극으로 간다."}`}
-          </title>
-          {/* 전선 */}
-          <path className="wire" d={`M${xa} ${top} V${wireY} H${xc} V${top}`} />
-          {[0.27, 0.73].map((f) => (
-            <path key={f} className="chev" d={chev(xa + across * f, wireY + (nar ? 15 : 20))} />
-          ))}
-          {!nar && (
-            <text className="t-el" x={xa + across * 0.27 + 16 } y={wireY + 26} fontSize={fs}>
-              전자 e⁻
-            </text>
-          )}
-
-          {/* 셀: 전해액 바탕 · 분리막 */}
-          <rect className="elyte" x={m} y={top} width={W - 2 * m} height={bot - top} rx="4" />
-          <rect className="foil-cu" x={m} y={top} width={cw} height={bot - top} />
-          <rect className="foil-al" x={W - m - cw} y={top} width={cw} height={bot - top} />
-          <rect className="neg-bg" x={aL} y={top} width={eW} height={bot - top} />
-          <rect className="pos-bg" x={cL} y={top} width={eW} height={bot - top} />
-          {(() => {
-            const g = r + 5;
-            const edges = [top, ...rowY.flatMap((y) => [y - g, y + g]), bot];
-            return [0, 2, 4, 6, 8].map((i) => <rect key={i} className="sep" x={mid - (nar ? 4 : 7)} y={edges[i]} width={nar ? 8 : 14} height={edges[i + 1] - edges[i]} rx="2" />);
-          })()}
-
-          {/* 음극: 흑연 층 · 탄소 원자 */}
-          {layY.map((y) => (
-            <g key={y} className="c-layer">
-              <line x1={aL + 4} x2={aR - 4} y1={y} y2={y} />
-              {Array.from({ length: nar ? 7 : 13 }, (_, i, n = nar ? 7 : 13) => (
-                <circle key={i} cx={aL + 10 + ((eW - 20) * i) / (n - 1)} cy={y} r={nar ? 2.6 : 4} />
-              ))}
-            </g>
-          ))}
-          {/* 양극: CoO₂ 판(팔면체 띠) */}
-          {layY.map((y) => {
-            const n = nar ? 5 : 9,
-              s = (eW - 8) / n,
-              h = nar ? 6 : 10;
-            return (
-              <g key={y} className="o-layer">
-                {Array.from({ length: n }, (_, i) => {
-                  const x = cL + 4 + s * i;
-                  return <path key={i} d={`M${x} ${y + h} L${x + s * 0.28} ${y - h} H${x + s} L${x + s * 0.72} ${y + h} Z M${x + s * 0.28} ${y - h} L${x + s * 0.72} ${y + h}`} />;
-                })}
-              </g>
-            );
-          })}
-
-          {!nar && (
-            <g className="dir">
-              <path d={`M${mid - 58} ${top - 14} H${mid + 58} ${dis ? `M${mid + 50} ${top - 20} L${mid + 58} ${top - 14} L${mid + 50} ${top - 8}` : `M${mid - 50} ${top - 20} L${mid - 58} ${top - 14} L${mid - 50} ${top - 8}`}`} />
-              <text x={mid} y={top - 22} textAnchor="middle" fontSize={fs}>
-                리튬 이온 Li⁺
-              </text>
-            </g>
-          )}
-
-          {/* 리튬 이온 */}
-          {stay.map((s, i) => (
-            <circle key={i} className="li is-stay" cx={s.x} cy={s.y} r={r * 0.78} />
-          ))}
-          {ions.map((s, i) => {
-            const go = s.t > 0 && s.t < 1;
-            return (
-              <g key={i} className={`li${go ? " is-go" : ""}`} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`}>
-                <circle r={r} />
-                <text textAnchor="middle" y={nar ? 4 : 5} fontSize={nar ? 10.5 : 13}>
-                  Li{nar ? "" : "⁺"}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* 전자 */}
-          {ions.map((s, i) => {
-            if (s.t <= 0 || s.t >= 1) return null;
-            const q = onWire(s.t);
-            return (
-              <g key={i} className="el" transform={`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`}>
-                <circle r={nar ? 7 : 9} />
-                <path d={nar ? "M-3 0H3" : "M-4 0H4"} />
-              </g>
-            );
-          })}
-
-          {/* 전구 / 충전기 */}
-          <g transform={`translate(${mid} ${wireY})`} className={`dev${lit ? " is-lit" : ""}`}>
-            {dis ? (
-              <>
-                {lit && <circle className="glow" r={nar ? 32 : 42} />}
-                <circle className="bulb" r={nar ? 20 : 26} />
-                <path className="fil" d={nar ? "M-20 0H-8L-4 -8L0 6L4 -8L8 0H20" : "M-26 0H-11L-6 -11L0 8L6 -11L11 0H26"} />
-              </>
-            ) : (
-              <>
-                <rect className="chg" x={nar ? -34 : -44} y={nar ? -17 : -21} width={nar ? 68 : 88} height={nar ? 34 : 42} rx="6" />
-                <text textAnchor="middle" y="5" fontSize={fs}>
-                  충전기
-                </text>
-              </>
-            )}
-          </g>
-
-          {/* 이름 */}
-          <g className="nm" fontSize={fs} textAnchor="middle">
-            <text x={aL + eW / 2} y={bot + 22}>
-              음극 (−)
-            </text>
-            <text className="sub" x={aL + eW / 2} y={bot + 41} fontSize="12.5">
-              흑연
-            </text>
-            <text x={mid} y={bot + 22}>
-              분리막
-            </text>
-            <text x={cL + eW / 2} y={bot + 22}>
-              양극 (+)
-            </text>
-            <text className="sub" x={cL + eW / 2} y={bot + 41} fontSize="12.5">
-              코발트산리튬
-            </text>
+      <div className="bs-ion">
+        <div ref={ref} className="bs-stage">
+          <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="bs-ion-t" className={dis ? "is-dis" : "is-chg"}>
+            <title id="bs-ion-t">
+              {`리튬이온 셀 개념도. 왼쪽 음극(흑연), 가운데 분리막, 오른쪽 양극(코발트산리튬). ${dis ? "방전: 리튬 이온은 셀 안에서, 전자는 바깥 전선으로 음극에서 양극으로 간다." : "충전: 리튬 이온은 셀 안에서, 전자는 바깥 전선으로 양극에서 음극으로 간다."}`}
+            </title>
+            {/* 전선 */}
+            <path className="wire" d={`M${xa} ${top} V${wireY} H${xc} V${top}`} />
+            {[0.27, 0.73].map((f) => (
+              <path key={f} className="chev" d={chev(xa + across * f, wireY + (nar ? 15 : 20))} />
+            ))}
             {!nar && (
-              <text className="sub" x={mid} y={bot + 41} fontSize="12.5">
-                사이는 전해액이 채운다
+              <text className="t-el" x={xa + across * 0.27 + 16} y={wireY + 26} fontSize={fs}>
+                전자 e⁻
               </text>
             )}
-          </g>
-        </svg>
-      </div>
 
-      <dl className="bs-say" aria-live="polite">
-        <div className="k-li">
-          <dt>리튬 이온</dt>
-          <dd>{say.ion}</dd>
+            {/* 셀: 전해액 바탕 · 분리막 */}
+            <rect className="elyte" x={m} y={top} width={W - 2 * m} height={bot - top} rx="4" />
+            <rect className="foil-cu" x={m} y={top} width={cw} height={bot - top} />
+            <rect className="foil-al" x={W - m - cw} y={top} width={cw} height={bot - top} />
+            <rect className="neg-bg" x={aL} y={top} width={eW} height={bot - top} />
+            <rect className="pos-bg" x={cL} y={top} width={eW} height={bot - top} />
+            {(() => {
+              const g = r + 5;
+              const edges = [top, ...rowY.flatMap((y) => [y - g, y + g]), bot];
+              return [0, 2, 4, 6, 8].map((i) => <rect key={i} className="sep" x={mid - (nar ? 4 : 7)} y={edges[i]} width={nar ? 8 : 14} height={edges[i + 1] - edges[i]} rx="2" />);
+            })()}
+
+            {/* 음극: 흑연 층 · 탄소 원자 */}
+            {layY.map((y) => (
+              <g key={y} className="c-layer">
+                <line x1={aL + 4} x2={aR - 4} y1={y} y2={y} />
+                {Array.from({ length: nar ? 7 : 13 }, (_, i, n = nar ? 7 : 13) => (
+                  <circle key={i} cx={aL + 10 + ((eW - 20) * i) / (n - 1)} cy={y} r={nar ? 2.6 : 4} />
+                ))}
+              </g>
+            ))}
+            {/* 양극: CoO₂ 판(팔면체 띠) */}
+            {layY.map((y) => {
+              const n = nar ? 5 : 9,
+                s = (eW - 8) / n,
+                h = nar ? 6 : 10;
+              return (
+                <g key={y} className="o-layer">
+                  {Array.from({ length: n }, (_, i) => {
+                    const x = cL + 4 + s * i;
+                    return <path key={i} d={`M${x} ${y + h} L${x + s * 0.28} ${y - h} H${x + s} L${x + s * 0.72} ${y + h} Z M${x + s * 0.28} ${y - h} L${x + s * 0.72} ${y + h}`} />;
+                  })}
+                </g>
+              );
+            })}
+
+            {!nar && (
+              <g className="dir">
+                <path
+                  d={`M${mid - 58} ${top - 14} H${mid + 58} ${dis ? `M${mid + 50} ${top - 20} L${mid + 58} ${top - 14} L${mid + 50} ${top - 8}` : `M${mid - 50} ${top - 20} L${mid - 58} ${top - 14} L${mid - 50} ${top - 8}`}`}
+                />
+                <text x={mid} y={top - 22} textAnchor="middle" fontSize={fs}>
+                  리튬 이온 Li⁺
+                </text>
+              </g>
+            )}
+
+            {/* 리튬 이온 */}
+            {stay.map((s, i) => (
+              <circle key={i} className="li is-stay" cx={s.x} cy={s.y} r={r * 0.78} />
+            ))}
+            {ions.map((s, i) => {
+              const go = s.t > 0 && s.t < 1;
+              return (
+                <g key={i} className={`li${go ? " is-go" : ""}`} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`}>
+                  <circle r={r} />
+                  <text textAnchor="middle" y={nar ? 4 : 5} fontSize={nar ? 10.5 : 13}>
+                    Li{nar ? "" : "⁺"}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* 전자 */}
+            {ions.map((s, i) => {
+              if (s.t <= 0 || s.t >= 1) return null;
+              const q = onWire(s.t);
+              return (
+                <g key={i} className="el" transform={`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`}>
+                  <circle r={nar ? 7 : 9} />
+                  <path d={nar ? "M-3 0H3" : "M-4 0H4"} />
+                </g>
+              );
+            })}
+
+            {/* 전구 / 충전기 */}
+            <g transform={`translate(${mid} ${wireY})`} className={`dev${lit ? " is-lit" : ""}`}>
+              {dis ? (
+                <>
+                  {lit && <circle className="glow" r={nar ? 32 : 42} />}
+                  <circle className="bulb" r={nar ? 20 : 26} />
+                  <path className="fil" d={nar ? "M-20 0H-8L-4 -8L0 6L4 -8L8 0H20" : "M-26 0H-11L-6 -11L0 8L6 -11L11 0H26"} />
+                </>
+              ) : (
+                <>
+                  <rect className="chg" x={nar ? -34 : -44} y={nar ? -17 : -21} width={nar ? 68 : 88} height={nar ? 34 : 42} rx="6" />
+                  <text textAnchor="middle" y="5" fontSize={fs}>
+                    충전기
+                  </text>
+                </>
+              )}
+            </g>
+
+            {/* 이름 */}
+            <g className="nm" fontSize={fs} textAnchor="middle">
+              <text x={aL + eW / 2} y={bot + 22}>
+                음극 (−)
+              </text>
+              <text className="sub" x={aL + eW / 2} y={bot + 41} fontSize="12.5">
+                흑연
+              </text>
+              <text x={mid} y={bot + 22}>
+                분리막
+              </text>
+              <text x={cL + eW / 2} y={bot + 22}>
+                양극 (+)
+              </text>
+              <text className="sub" x={cL + eW / 2} y={bot + 41} fontSize="12.5">
+                코발트산리튬
+              </text>
+              {!nar && (
+                <text className="sub" x={mid} y={bot + 41} fontSize="12.5">
+                  사이는 전해액이 채운다
+                </text>
+              )}
+            </g>
+          </svg>
         </div>
-        <div className="k-el">
-          <dt>전자</dt>
-          <dd>{say.el}</dd>
-        </div>
-        <div className="k-en">
-          <dt>에너지</dt>
-          <dd>{say.en}</dd>
-        </div>
-      </dl>
-      <div className="bs-eq">
-        <div>
-          <span>음극</span>
-          <b>{say.neg[1]}</b>
-          <small>{say.neg[0]}</small>
-        </div>
-        <div>
-          <span>양극</span>
-          <b>{say.pos[1]}</b>
-          <small>{say.pos[0]}</small>
+
+        <div className="bs-ion-r">
+          <dl className="bs-say" aria-live="polite">
+            <div className="k-li">
+              <dt>리튬 이온</dt>
+              <dd>{say.ion}</dd>
+            </div>
+            <div className="k-el">
+              <dt>전자</dt>
+              <dd>{say.el}</dd>
+            </div>
+            <div className="k-en">
+              <dt>에너지</dt>
+              <dd>{say.en}</dd>
+            </div>
+          </dl>
+          <div className="bs-eq">
+            <div>
+              <span>음극</span>
+              <b>{say.neg[1]}</b>
+              <small>{say.neg[0]}</small>
+            </div>
+            <div>
+              <span>양극</span>
+              <b>{say.pos[1]}</b>
+              <small>{say.pos[0]}</small>
+            </div>
+          </div>
         </div>
       </div>
       <figcaption>그림 1-1. 리튬이온 셀의 작동 개념도. 이온의 개수 · 크기 · 속도는 보기 쉽게 정한 것이에요. 흐린 점은 충전해도 양극에 남는 리튬이에요.</figcaption>
