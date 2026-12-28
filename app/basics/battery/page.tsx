@@ -446,7 +446,7 @@ export default function BatteryBasicsPage() {
             </ul>
           </nav>
 
-          <RefsSection papers={[53, 106, 108, 109, 110, 111]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py · tools/molicel/curves.py, 멀티미터 장면은 tools/meter에 있습니다." />
+          <RefsSection papers={[53, 106, 108, 109, 110, 111]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py · tools/molicel/curves.py, 그림 1-1 · 2-2의 장면은 tools/ion · tools/meter에 있습니다." />
         </div>
       </main>
       <Footer />

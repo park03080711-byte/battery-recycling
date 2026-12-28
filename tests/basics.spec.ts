@@ -19,10 +19,10 @@ test("충전 · 방전 버튼이 양쪽으로 끝까지 움직인다", async ({ 
   await page.goto("/basics/battery");
   const range = page.getByRole("slider").first();
   await page.getByRole("button", { name: "충전 전기를 넣는다" }).click();
-  await expect(page.locator(".bs-eq")).toContainText("→ LiₓC₆");
+  await expect(page.locator(".bs-eq")).toContainText("→ LixC6");
   await expect(range).toHaveValue("100", { timeout: 15000 });
   await page.getByRole("button", { name: "방전 전기를 쓴다" }).click();
-  await expect(page.locator(".bs-eq")).toContainText("→ LiCoO₂");
+  await expect(page.locator(".bs-eq")).toContainText("→ LiCoO2");
   await expect(range).toHaveValue("0", { timeout: 15000 });
 });
 
@@ -234,3 +234,29 @@ for (const theme of ["light", "dark"])
       expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
     }
   });
+
+test("그림 1-1: 방전 중에만 전구가 켜지고, 충전이면 충전기로 바뀐다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const lat = page.locator(".bs-lat");
+  const range = page.getByRole("slider").first();
+  const lamp = lat.locator(".lamp");
+  await range.fill("50");
+  await expect(lamp).toHaveCSS("opacity", "1");
+  await range.fill("0"); // 다 쓰면 꺼진다
+  await expect(lamp).toHaveCSS("opacity", "0");
+  await page.getByRole("button", { name: "충전 전기를 넣는다" }).click();
+  await expect(lat).toContainText("충전기");
+  await expect(lamp).toHaveCount(0);
+  // 바탕 그림이 뜨고, 이온은 모두 그림 안에 있다
+  expect(await lat.locator("img").evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(0);
+  const box = (await lat.boundingBox())!;
+  for (const v of ["0", "35", "70", "100"]) {
+    await range.fill(v);
+    for (const b of await lat.locator(".li, .el").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
+      expect(b.left).toBeGreaterThanOrEqual(box.x);
+      expect(b.right).toBeLessThanOrEqual(box.x + box.width);
+    }
+  }
+  // 글꼴에 없는 아래첨자 글자를 쓰지 않는다
+  expect(await page.locator(".bs-eq").textContent()).not.toMatch(/[ₓ₆₁₋]/);
+});
