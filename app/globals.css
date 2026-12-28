@@ -300,6 +300,12 @@ img, svg { display: block; max-width: 100%; }
 .mobile-nav a { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
 .mobile-nav a em { font-style: normal; color: var(--blue); min-width: 24px; }
 
+/* 메뉴가 여덟 개라 창이 좁으면 간격을 줄여 한 줄을 지킨다 */
+.gnb > li > a { white-space: nowrap; }
+@media (max-width: 1360px) {
+  .gnb > li > a { padding: 0 14px; }
+  .gnb > li > a::after { left: 14px; right: 14px; }
+}
 @media (max-width: 1100px) {
   .gnb { display: none; }
   .header-inner { padding: 0 var(--sp-3); }

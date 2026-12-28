@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const menu = [
   { href: "/about", label: "소개" },
+  { href: "/basics/battery", label: "기초" },
   { href: "/anatomy", label: "해부도" },
   { href: "/topics#paths", label: "처리 경로", layer: "paths" },
   { href: "/topics#support", label: "지원 기술", layer: "support" },
@@ -81,6 +82,7 @@ export default function Header({ refTotal }: { refTotal: number }) {
       return m.layer === "evaluation" ? ["evaluation", "design"].includes(currentTopic.layer) : currentTopic.layer === m.layer;
     }
     if (m.href === "/lab") return pathname.startsWith("/lab");
+    if (m.href.startsWith("/basics")) return pathname.startsWith("/basics");
     return pathname === m.href;
   };
 
@@ -164,6 +166,7 @@ export default function Header({ refTotal }: { refTotal: number }) {
       {mobileOpen && (
         <nav className="mobile-nav" aria-label="전체 메뉴">
           <HoverLink href="/about"><em>—</em>소개</HoverLink>
+          <HoverLink href="/basics/battery"><em>—</em>배터리 기초</HoverLink>
           <HoverLink href="/anatomy"><em>—</em>배터리팩 해부도</HoverLink>
           <HoverLink href="/topics"><em>—</em>14개 주제 한눈에</HoverLink>
           {layers.map((l) => (

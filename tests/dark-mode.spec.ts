@@ -20,7 +20,7 @@ const SLUGS = [
   "design-for-disassembly",
 ];
 const LABS = ["/lab", "/lab/ess-monitoring", "/lab/virtual-esp32", "/lab/control-room", "/lab/remaining-life", "/lab/recovery-value"];
-const DARK_PAGES = ["/", "/topics", "/about", "/references", "/anatomy", "/nope-404", ...SLUGS.map((s) => `/topics/${s}`), ...LABS];
+const DARK_PAGES = ["/", "/topics", "/about", "/references", "/anatomy", "/basics/battery", "/nope-404", ...SLUGS.map((s) => `/topics/${s}`), ...LABS];
 
 const theme = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
 const setPref = (page: Page, p: "dark" | "light" | null) =>

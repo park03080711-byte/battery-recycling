@@ -1,0 +1,146 @@
+import { expect, test } from "@playwright/test";
+import { CATHODES, N_ION, arrived, progress } from "../components/basics/ion";
+import { CD, CV_FILL, EFF, T_ALL, at, hms } from "../components/basics/charge";
+import { CELL_AH, CELL_V, pack } from "../components/basics/pack";
+import { lowContrast, wake } from "./contrast";
+
+test("작동원리 계산: 방전 끝은 모두 양극, 충전 끝은 모두 음극", () => {
+  for (let i = 0; i < N_ION; i++) {
+    expect(progress(i, 0)).toBe(0);
+    expect(progress(i, 1)).toBeCloseTo(1, 9);
+  }
+  expect(arrived(0)).toBe(0);
+  expect(CATHODES.lco.cell).toBeCloseTo(3.84, 2);
+  expect(CATHODES.lfp.v - CATHODES.lfp.cell).toBeCloseTo(0.16, 2);
+});
+
+test("충전 · 방전 버튼이 양쪽으로 끝까지 움직인다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const range = page.getByRole("slider").first();
+  await page.getByRole("button", { name: "충전 전기를 넣는다" }).click();
+  await expect(page.locator(".bs-eq")).toContainText("→ LiₓC₆");
+  await expect(range).toHaveValue("100", { timeout: 15000 });
+  await page.getByRole("button", { name: "방전 전기를 쓴다" }).click();
+  await expect(page.locator(".bs-eq")).toContainText("→ LiCoO₂");
+  await expect(range).toHaveValue("0", { timeout: 15000 });
+});
+
+test("움직임 줄이기: 한 칸씩 넘어간다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/basics/battery");
+  await page.getByRole("button", { name: "방전 전기를 쓴다" }).click();
+  await expect(page.getByRole("slider").first()).toHaveValue("88", { timeout: 800 });
+});
+
+test("누르면 언제나 처음부터 바로 움직인다: 충전은 0, 방전은 100에서", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const range = page.getByRole("slider").first();
+  const val = async () => Number(await range.inputValue());
+  for (const from of ["35", "99", "0", "100"]) {
+    for (const [name, chg] of [["충전 전기를 넣는다", true], ["방전 전기를 쓴다", false]] as const) {
+      await range.fill(from);
+      await page.getByRole("button", { name }).dblclick(); // 두 번 눌러도 멈추지 않는다
+      await expect.poll(async () => (chg ? await val() : 100 - (await val())), { intervals: [50] }).toBeGreaterThan(0);
+      expect(chg ? await val() : 100 - (await val())).toBeLessThan(30);
+      await expect(page.locator(".bs-stage .el").first()).toBeVisible();
+    }
+  }
+});
+
+for (const theme of ["light", "dark"])
+  test(`양극을 바꿔도 대비 유지 (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("rc-theme", t), theme);
+    await page.goto("/basics/battery");
+    await page.getByRole("button", { name: /LiFePO₄/ }).click();
+    await expect(page.locator(".bs-volt-r .big")).toHaveText("3.3 V");
+    await wake(page);
+    expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
+  });
+
+test("충전 · 방전 기록: 원본 용량과 맞고, 4.2 V에서 정전압으로 바뀐다", () => {
+  // 직접 적분한 방전량이 원본 Capacity와 1 % 안
+  expect(Math.abs(CD.discharge.ah / CD.discharge.capacity - 1)).toBeLessThan(0.01);
+  expect(at(CD.cvAt).v).toBeCloseTo(4.2, 1);
+  expect(at(CD.cvAt - 60).phase).toBe("cc");
+  expect(at(CD.cvAt + 60).phase).toBe("cv");
+  expect(CV_FILL).toBeGreaterThan(0.7);
+  expect(CV_FILL).toBeLessThan(0.75);
+  expect(EFF).toBeCloseTo(0.86, 2);
+  expect(at(T_ALL).fill).toBeCloseTo(0, 6);
+  expect(hms(1 / 0.75)).toBe("1시간 20분");
+});
+
+test("충전 곡선 · C-rate 조작", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await page.getByRole("button", { name: "방전", exact: true }).click();
+  await expect(page.locator(".bs-read h4")).toContainText("방전");
+  await expect(page.locator(".bs-read .k-i dd")).toHaveText("2.01 A");
+  await page.getByRole("button", { name: /^100 Ah/ }).click();
+  await page.locator(".bs-rate .rows button", { hasText: "0.5C" }).click();
+  await expect(page.locator(".bs-rate .out")).toContainText("2시간");
+  await expect(page.locator(".bs-rate .out .big")).toHaveText("50 A");
+});
+
+test("직렬 · 병렬 계산: 약한 묶음이 용량을 정하고, 묶음이 통째로 끊기면 멈춘다", () => {
+  expect(CELL_V).toBeCloseTo(3.56, 2);
+  expect(pack(4, 1).wh).toBeCloseTo(pack(1, 4).wh, 9);
+  expect(pack(96, 2).v).toBeCloseTo(96 * CELL_V, 9);
+  expect(pack(4, 2, new Set([4])).ah).toBeCloseTo(CELL_AH, 9);
+  expect(pack(4, 2, new Set([4])).v).toBeCloseTo(4 * CELL_V, 9);
+  expect(pack(4, 1, new Set([2])).dead).toBe(true);
+});
+
+test("직렬 · 병렬 조작", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await page.getByRole("button", { name: /^직렬 4/ }).click();
+  await page.getByRole("button", { name: "셀 하나 끊어 보기" }).click();
+  await expect(page.locator(".bs-out .k-v")).toContainText("0.0 V");
+  await page.getByRole("button", { name: "모두 되돌리기" }).click();
+  await page.getByRole("button", { name: /^해부도 팩/ }).click();
+  await expect(page.locator(".bs-pk .pc")).toHaveCount(192);
+  await expect(page.locator(".bs-out .k-v dd")).toHaveText("342 V");
+});
+
+test("차례 띠: 따라오면서 지금 절을 가리키고, 제목을 가리지 않는다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const bar = page.locator(".bs-bar");
+  await expect(bar.locator("a")).toHaveCount(4);
+  for (const id of ["h-pack", "h-safe", "h-charge"]) {
+    await bar.locator(`a[href="#${id}"]`).click();
+    await expect(bar.locator("[aria-current]")).toHaveAttribute("href", `#${id}`);
+    await expect(async () => {
+      const b = (await bar.boundingBox())!;
+      const h = (await page.locator(`#${id}`).boundingBox())!;
+      expect(h.y).toBeGreaterThanOrEqual(b.y + b.height);
+      expect(h.y).toBeLessThan(b.y + b.height + 120);
+    }).toPass();
+  }
+});
+
+test("직렬 단추로 하나씩, 충전 곡선은 지금 구간을 표시", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await page.getByRole("button", { name: "직렬 하나 줄이기" }).click();
+  await expect(page.locator(".bs-pk .pc")).toHaveCount(6);
+  await page.getByRole("button", { name: "병렬 하나 늘리기" }).click();
+  await expect(page.locator(".bs-pk .pc")).toHaveCount(9);
+  const seg = page.getByRole("group", { name: "구간으로 이동" });
+  for (const t of ["정전류", "정전압", "방전", "거의 빔"]) {
+    await seg.getByRole("button", { name: t, exact: true }).click();
+    await expect(seg.locator('[aria-pressed="true"]')).toHaveText(t);
+  }
+});
+
+test("셀 모양은 세 열 · 네 항목 표", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const t = page.getByRole("table", { name: "셀 모양 세 가지 비교" });
+  await expect(t.getByRole("columnheader")).toHaveCount(3);
+  await expect(t.getByRole("rowheader")).toHaveCount(4);
+});
+
+test("실습 전 확인표", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await page.getByLabel("반지 · 목걸이 같은 금속을 뺐다").check();
+  await expect(page.locator(".bs-chk .n b")).toHaveText("1");
+  await wake(page);
+  expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
+});

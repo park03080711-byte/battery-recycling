@@ -7,6 +7,7 @@ const pages = [
   "/",
   "/about",
   "/anatomy",
+  "/basics/battery",
   "/topics",
   "/topics/reuse",
   "/references",
