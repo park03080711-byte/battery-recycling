@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { CATHODES, N_ION, arrived, progress } from "../components/basics/ion";
 import { CD, CV_FILL, EFF, T_ALL, at, hms } from "../components/basics/charge";
+import { CELL_AH, CELL_V, pack } from "../components/basics/pack";
 import { lowContrast, wake } from "./contrast";
 
 test("작동원리 계산: 방전 끝은 모두 양극, 충전 끝은 모두 음극", () => {
@@ -63,4 +64,24 @@ test("충전 곡선 · C-rate 조작", async ({ page }) => {
   await page.locator(".bs-rate .rows button", { hasText: "0.5C" }).click();
   await expect(page.locator(".bs-rate .out")).toContainText("2시간");
   await expect(page.locator(".bs-rate .out .big")).toHaveText("50 A");
+});
+
+test("직렬 · 병렬 계산: 약한 묶음이 용량을 정하고, 묶음이 통째로 끊기면 멈춘다", () => {
+  expect(CELL_V).toBeCloseTo(3.56, 2);
+  expect(pack(4, 1).wh).toBeCloseTo(pack(1, 4).wh, 9);
+  expect(pack(96, 2).v).toBeCloseTo(96 * CELL_V, 9);
+  expect(pack(4, 2, new Set([4])).ah).toBeCloseTo(CELL_AH, 9);
+  expect(pack(4, 2, new Set([4])).v).toBeCloseTo(4 * CELL_V, 9);
+  expect(pack(4, 1, new Set([2])).dead).toBe(true);
+});
+
+test("직렬 · 병렬 조작", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await page.getByRole("button", { name: /^직렬 4/ }).click();
+  await page.getByRole("button", { name: "셀 하나 끊어 보기" }).click();
+  await expect(page.locator(".bs-out .k-v")).toContainText("0.0 V");
+  await page.getByRole("button", { name: "모두 되돌리기" }).click();
+  await page.getByRole("button", { name: /^해부도 팩/ }).click();
+  await expect(page.locator(".bs-pk .pc")).toHaveCount(192);
+  await expect(page.locator(".bs-out .k-v dd")).toHaveText("342 V");
 });

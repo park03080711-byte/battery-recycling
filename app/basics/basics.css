@@ -165,3 +165,67 @@
   .bs-read .say { min-height: 8.6em; }
   .bs-rate .rows button { grid-template-columns: 48px minmax(0, 1fr) 84px; padding: 0 6px; }
 }
+
+/* ── 3. 셀 → 모듈 → 팩 ── */
+.bs-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+.bs-stack li { position: relative; }
+.bs-stack li + li::before { content: "→"; position: absolute; left: -22px; top: 22%; font-size: 20px; font-weight: 800; color: var(--rc-sub); }
+.bs-stack a { display: block; text-decoration: none; }
+.bs-stack img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-btn); }
+.bs-stack a:hover b { color: var(--rc-link); }
+.bs-stack b { display: block; margin-top: 12px; font-size: 19px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-stack small { margin-left: 6px; font-size: 14px; font-weight: 600; color: var(--rc-sub); }
+.bs-stack span { display: block; font-size: 15px; line-height: 1.65; }
+
+.bs-shapes { margin: 20px 0 0; }
+.bs-shapes ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.bs-shapes h4 { margin: 8px 0 0; font-size: 19px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-shapes .w { font-size: 14px; font-weight: 600; color: var(--rc-sub); }
+.bs-shapes li { display: grid; grid-template-rows: subgrid; grid-row: span 7; row-gap: 0; align-content: start; }
+.bs-shapes li dl { display: contents; }
+.bs-shapes .w { padding-bottom: 10px; }
+.bs-shapes dl { margin: 0; }
+.bs-shapes dl > div { padding: 12px 0; border-top: 1px solid var(--b-line); }
+.bs-shapes dt { font-size: 13px; font-weight: 700; color: var(--rc-sub); }
+.bs-shapes dt b { color: var(--ism-color-foreground); }
+.bs-shapes dd { margin: 2px 0 0; font-size: 15px; line-height: 1.7; }
+.bs-shapes .fill dd { height: 12px; margin-top: 8px; border-radius: 2px; background: var(--ism-color-surface); }
+.bs-shapes .fill i { display: block; height: 100%; border-radius: 2px; background: var(--b-li); }
+.bs-shapes figcaption { margin-top: 16px; font-size: 13px; line-height: 1.7; color: var(--rc-sub); }
+.bs-shape { width: 100%; max-width: 250px; height: auto; margin: 0 auto; }
+.bs-shape .shade { fill: rgba(23, 32, 51, 0.14); }
+.bs-shape .f1 { fill: #dfe5ee; } .bs-shape .f2 { fill: #b7c2d2; } .bs-shape .f3 { fill: #8492a8; }
+.bs-shape .hi { fill: #fff; opacity: 0.35; }
+.bs-shape .m1 { fill: #f3d08c; } .bs-shape .m2 { fill: #b98634; } .bs-shape .m3 { fill: #d98f57; }
+[data-theme="dark"] .bs-shape .shade { fill: rgba(0, 0, 0, 0.45); }
+
+.bs-sp { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 32px; margin-top: 18px; }
+.bs-sp .bs-range { flex: 1 1 220px; }
+.bs-cut { min-height: 44px; padding: 6px 18px; border: 1.5px solid var(--rc-ctl); border-radius: var(--r-btn); font-size: 15px; font-weight: 700; color: var(--ism-color-foreground); }
+.bs-cut:hover { background: var(--rc-tint); }
+.bs-pk .bus { fill: var(--b-cu); }
+.bs-pk .lead { stroke: var(--b-wire); stroke-width: 3; }
+.bs-pk .pc { cursor: pointer; }
+.bs-pk .body { fill: var(--b-li); stroke: var(--b-li-line); stroke-width: 1; }
+.bs-pk .tip { fill: var(--b-li-line); }
+.bs-pk .pc text { fill: var(--b-li-ink); font-weight: 800; pointer-events: none; }
+.bs-pk .pc:hover .body { stroke-width: 2.5; }
+.bs-pk .is-cut .body { fill: var(--rc-panel); stroke: #c0392b; stroke-width: 2; stroke-dasharray: 4 3; }
+.bs-pk .is-cut .tip { fill: #c0392b; }
+.bs-pk .is-cut text { fill: var(--ism-color-foreground); }
+.bs-out { display: grid; grid-template-columns: repeat(3, auto) minmax(0, 1fr); gap: 8px 36px; align-items: start; margin: 16px 0 0; padding-top: 18px; border-top: 1px solid var(--b-line); }
+.bs-out dt { font-size: 13px; font-weight: 700; color: var(--rc-sub); }
+.bs-out dd { min-width: 4.6em; margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; white-space: nowrap; color: var(--ism-color-foreground); }
+.bs-out .k-v dd { color: var(--b-pos); } .bs-out .k-i dd { color: var(--b-el); }
+.bs-out small { font-size: 13px; color: var(--rc-sub); }
+.bs-out p { min-height: 5.1em; font-size: 15px; line-height: 1.7; }
+.bs .bs-qa a:not(.rc-cite a) { color: var(--rc-link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 860px) {
+  .bs-stack, .bs-shapes ul { grid-template-columns: minmax(0, 1fr); }
+  .bs-stack li + li::before { content: none; }
+  .bs-shapes ul { gap: 40px; }
+  .bs-shapes li, .bs-shapes li dl { display: block; }
+  .bs-out { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .bs-out dd { min-width: 0; font-size: 21px; }
+  .bs-out p { grid-column: 1 / -1; }
+}

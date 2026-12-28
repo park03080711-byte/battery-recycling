@@ -131,6 +131,7 @@ export const references: Reference[] = [
   { id: 106, group: "reuse", title: "Ageing mechanisms in lithium-ion batteries", authors: "Vetter, Novák, Wagner, Veit, Möller, Besenhard, Winter, Wohlfahrt-Mehrens, Vogler, Hammouche", venue: "Journal of Power Sources 147(1–2): 269–281 (2005)", affiliation: "Paul Scherrer Institut · ZSW · TU Graz 등 유럽 공동 리뷰", doi: "10.1016/j.jpowsour.2005.01.006" },
   { id: 107, group: "reuse", title: "Degradation diagnostics for lithium ion cells", authors: "Birkl, Roberts, McTurk, Bruce, Howey", venue: "Journal of Power Sources 341: 373–386 (2017)", affiliation: "University of Oxford", doi: "10.1016/j.jpowsour.2016.12.011" },
   { id: 108, group: "international", title: "How lithium-ion batteries work conceptually: thermodynamics of Li bonding in idealized electrodes", authors: "Finkelstein, Ricci, Bötticher, Schmidt-Rohr", venue: "Physical Chemistry Chemical Physics 26(36): 24157–24171 (2024)", doi: "10.1039/d4cp00818a", pmid: "39254512" },
+  { id: 109, group: "international", title: "From Cell to Battery System in BEVs: Analysis of System Packing Efficiency and Cell Types", authors: "Löbberding, Wessel, Offermanns, Kehrer, Rother, Heimes, Kampker", venue: "World Electric Vehicle Journal 11(4): 77 (2020)", affiliation: "RWTH Aachen University / Fraunhofer IPT", doi: "10.3390/wevj11040077" },
 ];
 
 export const refById = (id: number) => references.find((r) => r.id === id)!;

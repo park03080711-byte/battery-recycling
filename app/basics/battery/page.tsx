@@ -8,6 +8,9 @@ import { IonCell } from "@/components/basics/IonCell";
 import { ChargeCycle } from "@/components/basics/ChargeCycle";
 import { CRate } from "@/components/basics/CRate";
 import { CD, CV_FILL, EFF, T_CHG, T_DIS, vAtFill } from "@/components/basics/charge";
+import { CellShapes } from "@/components/basics/CellShapes";
+import { PackBuilder } from "@/components/basics/PackBuilder";
+import { CELL_V } from "@/components/basics/pack";
 import { VoltageGap } from "@/components/basics/VoltageGap";
 import { Cite } from "@/components/rc/Cite";
 import { RefsSection } from "@/components/rc/kit";
@@ -26,6 +29,12 @@ const PARTS = [
   { k: "sep", t: "분리막", m: "구멍 뚫린 얇은 필름", d: "두 전극이 닿지 않게 막고, 리튬 이온만 지나가게 해요. 전자는 못 지나가요." },
   { k: "ely", t: "전해액", m: "리튬염을 녹인 용매", d: "리튬 이온이 다니는 길이에요. 전자는 통하지 않아서 바깥으로 돌아가요." },
   { k: "pos", t: "양극", m: "리튬 금속 산화물 + 알루미늄박", d: "리튬이 처음부터 들어 있는 곳이에요. 어떤 재료냐가 전압과 값을 좌우해요." },
+];
+
+const STACK = [
+  { img: "detail_cell", href: "/anatomy?part=cell", t: "셀", n: "1장", d: "에너지가 저장되는 가장 작은 단위" },
+  { img: "detail_module", href: "/anatomy?part=module", t: "모듈", n: "셀 24장", d: "셀을 묶어 눌러 주고, 전압 · 온도를 재는 보드를 단 덩어리" },
+  { img: "pack_open", href: "/anatomy", t: "팩", n: "모듈 8개 · 셀 192장", d: "모듈에 BMS · 차단 장치 · 냉각판 · 케이스를 더한 완성품" },
 ];
 
 export default function BatteryBasicsPage() {
@@ -185,7 +194,64 @@ export default function BatteryBasicsPage() {
             </dl>
           </section>
 
-          <RefsSection papers={[53, 106, 108]} other={["D1", "D4", "D5", "D6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts, NASA 기록 처리는 tools/nasa/charge.py에 있습니다." />
+          <section className="rc-sec" aria-labelledby="h-pack">
+            <h2 id="h-pack" className="rc-h2">
+              <span>3</span>셀 → 모듈 → 팩
+            </h2>
+            <p>
+              셀 하나는 {CELL_V.toFixed(1)} V쯤이라 전기차나 ESS를 움직이기엔 부족해요. 그래서 셀을 묶어 모듈을, 모듈을 묶어 팩을 만들어요. 아래는 이 사이트 해부도의 예시 팩이에요.
+            </p>
+            <ol className="bs-stack">
+              {STACK.map((x) => (
+                <li key={x.t}>
+                  <Link href={x.href}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/anatomy/${x.img}-1200.webp`} alt={`${x.t} 렌더 그림`} width={1200} height={675} loading="lazy" />
+                    <b>
+                      {x.t} <small>{x.n}</small>
+                    </b>
+                    <span>{x.d}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            <p className="bs-go">
+              누르면 해부도로 가요. 해부도의 팩은 정비 중인 모습이라 모듈 8개 자리 가운데 7개만 들어 있어요. <Link href="/anatomy">3D로 층층이 분해해 보기</Link>
+            </p>
+
+            <h3 className="bs-h3">셀 모양 세 가지</h3>
+            <p>속 재료가 같아도 담는 그릇이 달라요. 그릇에 따라 쌓는 법, 식히는 법, 나중에 뜯는 법까지 달라져요.</p>
+            <CellShapes />
+
+            <h3 className="bs-h3">직렬과 병렬</h3>
+            <p>
+              셀을 한 줄로 이으면(직렬) <b>전압</b>이 더해지고, 나란히 묶으면(병렬) <b>용량</b>이 더해져요. 96S2P는 병렬 2개짜리 묶음을 96개 직렬로 이었다는 뜻이에요. <Cite src={["D8"]} />
+            </p>
+            <PackBuilder />
+
+            <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
+            <dl className="bs-qa">
+              <div>
+                <dt>직렬로 이으면 에너지가 더 많아지나요?</dt>
+                <dd>같은 셀 수라면 어떻게 이어도 에너지는 같아요. 위에서 직렬 4개와 병렬 4개를 번갈아 눌러 보세요. 달라지는 것은 전압과 용량의 몫이에요.</dd>
+              </div>
+              <div>
+                <dt>팩의 상태는 셀들의 평균인가요?</dt>
+                <dd>
+                  아니요. 직렬에서는 가장 약한 셀이 정해요. 먼저 비고 먼저 차서 나머지까지 멈추게 하니까요. 그래서 셀을 고르게 맞추는 일이 중요해요. <Cite src={["D8"]} />{" "}
+                  <Link href="/topics/remanufacturing">01 재제조의 셀 밸런싱 그림</Link>
+                </dd>
+              </div>
+              <div>
+                <dt>병렬이면 셀 하나가 고장 나도 안전한가요?</dt>
+                <dd>
+                  고장 방식에 달렸어요. 끊어진 셀은 용량만 줄이지만, 안에서 합선된 셀은 옆 셀의 전기까지 끌어와 불이 날 수 있어요. <Cite src={["D8"]} />
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <RefsSection papers={[53, 106, 108, 109]} other={["D1", "D4", "D5", "D6", "D7", "D8"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · pack.ts, NASA 기록 처리는 tools/nasa/charge.py에 있습니다." />
         </div>
       </main>
       <Footer />

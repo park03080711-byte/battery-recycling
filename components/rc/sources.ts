@@ -4,7 +4,7 @@
  *  - 문자 출처: 문헌 목록 밖의 정책 · 기업 · 바탕 보고서 자료 (아래 extraSources)
  */
 export type Level = "paper" | "policy" | "company" | "judgement";
-export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6";
+export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8";
 export type Src = number | Extra;
 
 export const levelLabel: Record<Level, string> = {
@@ -48,6 +48,8 @@ export const extraSources: Record<Extra, { title: string; note: string; label: s
   D4: { title: "The Royal Swedish Academy of Sciences (2019). Scientific Background on the Nobel Prize in Chemistry 2019: Lithium-Ion Batteries. kva.se/app/uploads/2019/10/scibackkeen19.pdf", note: "노벨위원회 해설 자료", label: "노벨 2019" },
   D5: { title: "MIT Electric Vehicle Team (2008). A Guide to Understanding Battery Specifications. web.mit.edu/evt/summary_battery_specifications.pdf", note: "대학 학생팀 해설 자료 · 용어 정의", label: "MIT EVT" },
   D6: { title: "Battery University. BU-409: Charging Lithium-ion. batteryuniversity.com/article/bu-409-charging-lithium-ion", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-409" },
+  D7: { title: "Battery University. BU-301a: Types of Battery Cells. batteryuniversity.com/article/types-of-battery-cells", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-301a" },
+  D8: { title: "Battery University. BU-302: Series and Parallel Battery Configurations. batteryuniversity.com/article/serial-and-parallel-battery-configurations", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-302" },
   R: { title: "폐배터리 리사이클링 기술 분석 보고서 (2026.9) — 본 사이트의 바탕 보고서", note: "조사자 정리 · 판단", label: "보고서" },
 };
 
