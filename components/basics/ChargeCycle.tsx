@@ -5,12 +5,13 @@ import { useState, type PointerEvent } from "react";
 import Mark from "@/components/Mark";
 import { useWidth } from "@/components/lab/useWidth";
 import { CD, GAP, T_ALL, T_CHG, at, type Phase } from "./charge";
+import { Range } from "./Range";
 
 const PH: Record<Phase, { t: string; d: string }> = {
-  cc: { t: "정전류 (CC)", d: "전류를 1.5 A로 붙잡아 두고 넣어요. 채워질수록 전압이 올라가요." },
-  cv: { t: "정전압 (CV)", d: "4.2 V에 닿으면 전압을 더 올리지 않고 붙잡아요. 셀 속 전압이 차올라 충전기와의 차이가 줄수록 전류도 줄어요." },
-  rest: { t: "충전 끝", d: "전류가 20 mA까지 줄면 다 찬 것으로 보고 멈춰요. 이제 2 A로 꺼내 써요." },
-  dis: { t: "방전", d: "2 A로 꺼내요. 처음에 살짝 떨어진 뒤 한동안 완만하다가, 거의 비면 전압이 뚝 떨어져요. 2.7 V 아래로 내려가면 멈춰요." },
+  cc: { t: "정전류 (CC)", d: "전류를 1.5\u00a0A로 붙잡아 두고 넣어요. 채워질수록 전압이 올라가요." },
+  cv: { t: "정전압 (CV)", d: "4.2\u00a0V에 닿으면 전압을 더 올리지 않고 붙잡아요. 셀 속 전압이 차올라 충전기와의 차이가 줄수록 전류도 줄어요." },
+  rest: { t: "충전 끝", d: "전류가 20\u00a0mA까지 줄면 다 찬 것으로 보고 멈춰요. 이제 2\u00a0A로 꺼내 써요." },
+  dis: { t: "방전", d: "2\u00a0A로 꺼내요. 처음에 살짝 떨어진 뒤 한동안 완만하다가, 거의 비면 전압이 뚝 떨어져요. 2.7\u00a0V 아래로 내려가면 멈춰요." },
 };
 /* 전압이 뚝 떨어지기 시작하는 마지막 5분 */
 const LOW = T_ALL - 300;
@@ -120,7 +121,7 @@ export function ChargeCycle() {
           {n.v !== null && <circle className="dot-v" cx={X(t)} cy={Y(n.v)} r="6" />}
           {n.v !== null && <circle className="dot-i" cx={X(t)} cy={Z(n.i)} r="6" />}
         </svg>
-        <input type="range" className="bs-scrub" min={0} max={T_ALL} step={60} value={t} onChange={(e) => setT(Number(e.target.value))} aria-label="기록의 시각" aria-valuetext={`${say.t}, ${Math.round(n.min)}분, 전압 ${n.v?.toFixed(2) ?? "—"} V, 전류 ${n.i.toFixed(2)} A, 채운 정도 ${Math.round(n.fill * 100)}퍼센트`} />
+        <Range className="bs-scrub" min={0} max={T_ALL} step={60} value={t} onChange={(e) => setT(Number(e.target.value))} aria-label="기록의 시각" aria-valuetext={`${say.t}, ${Math.round(n.min)}분, 전압 ${n.v?.toFixed(2) ?? "—"} V, 전류 ${n.i.toFixed(2)} A, 채운 정도 ${Math.round(n.fill * 100)}퍼센트`} />
       </div>
       <div className="bs-read">
         <div className="bs-cell" aria-hidden="true">
@@ -140,11 +141,11 @@ export function ChargeCycle() {
           </div>
           <div className="k-i">
             <dt>전류</dt>
-            <dd>{n.i.toFixed(2)} A</dd>
+            <dd>{n.i.toFixed(2)}&nbsp;A</dd>
           </div>
         </dl>
       </div>
-      <figcaption>그림 2-1. 정격 2 Ah 셀을 실온에서 한 번 채우고 비운 기록이에요. 60초 간격으로 줄여 그렸고, 충전과 방전 사이 빈칸은 실제로 쉰 시간이 아니에요. 채운 정도는 이번에 드나든 전하량으로 다시 계산한 값이에요.</figcaption>
+      <figcaption>그림 2-1. 정격 2&nbsp;Ah 셀을 실온에서 한 번 채우고 비운 기록이에요. 60초 간격으로 줄여 그렸고, 충전과 방전 사이 빈칸은 실제로 쉰 시간이 아니에요. 채운 정도는 이번에 드나든 전하량으로 다시 계산한 값이에요.</figcaption>
     </figure>
   );
 }

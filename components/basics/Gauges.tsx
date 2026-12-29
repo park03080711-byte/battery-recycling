@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Mark from "@/components/Mark";
 import { gauges } from "./load";
+import { Range } from "./Range";
 
 const p = (v: number) => `${Math.round(v * 100)} %`;
 
@@ -32,13 +33,13 @@ export function Gauges({ caps, rated }: { caps: number[]; rated: number }) {
           <span>
             지금까지 쓴 횟수 <b>{n}회째</b>
           </span>
-          <input type="range" min={1} max={caps.length} value={n} onChange={(e) => setN(Number(e.target.value))} />
+          <Range min={1} max={caps.length} value={n} onChange={(e) => setN(Number(e.target.value))} />
         </label>
         <label className="bs-range">
           <span>
-            가득 채운 뒤 꺼내 쓴 양 <b>{used} %</b>
+            가득 채운 뒤 꺼내 쓴 양 <b>{used}&nbsp;%</b>
           </span>
-          <input type="range" min={0} max={100} step={5} value={used} onChange={(e) => setUsed(Number(e.target.value))} />
+          <Range min={0} max={100} step={5} value={used} onChange={(e) => setUsed(Number(e.target.value))} />
         </label>
       </div>
       <div className="bs-tank" role="img" aria-label={`정격 ${rated.toFixed(1)} Ah 가운데 남은 양 ${g.left.toFixed(2)}, 꺼내 쓴 양 ${g.out.toFixed(2)}, 줄어든 용량 ${g.lost.toFixed(2)} Ah`}>
@@ -48,16 +49,16 @@ export function Gauges({ caps, rated }: { caps: number[]; rated: number }) {
           <i className="gone" style={{ width: w(g.lost) }} />
         </div>
         <div className="now" style={{ width: w(now) }}>
-          <span>지금 가득 채운 용량 {now.toFixed(2)} Ah</span>
+          <span>지금 가득 채운 용량 {now.toFixed(2)}&nbsp;Ah</span>
         </div>
         <div className="full">
-          <span>정격 {rated.toFixed(1)} Ah</span>
+          <span>정격 {rated.toFixed(1)}&nbsp;Ah</span>
         </div>
       </div>
       <ul className="bs-tk">
-        <li className="left">남은 양 {g.left.toFixed(2)} Ah</li>
-        <li className="out">꺼내 쓴 양 {g.out.toFixed(2)} Ah</li>
-        <li className="gone">줄어든 용량 {g.lost.toFixed(2)} Ah</li>
+        <li className="left">남은 양 {g.left.toFixed(2)}&nbsp;Ah</li>
+        <li className="out">꺼내 쓴 양 {g.out.toFixed(2)}&nbsp;Ah</li>
+        <li className="gone">줄어든 용량 {g.lost.toFixed(2)}&nbsp;Ah</li>
       </ul>
       <dl className="bs-g3">
         <div>
@@ -97,7 +98,7 @@ export function Gauges({ caps, rated }: { caps: number[]; rated: number }) {
           </p>
         </div>
       </dl>
-      <figcaption>그림 2-6. 용량은 실험에서 방전할 때마다 잰 기록이고, 꺼내 쓴 양은 직접 정한 값이에요. 이 셀은 처음부터 정격 {rated.toFixed(1)} Ah보다 조금 적게 담겨서 1회째도 SOH가 100 %가 아니에요. 매번 1C로 거의 끝까지 비운 시험이라, 휴대폰도 168회 만에 이렇게 된다는 뜻은 아니에요.</figcaption>
+      <figcaption>그림 2-6. 용량은 실험에서 방전할 때마다 잰 기록이고, 꺼내 쓴 양은 직접 정한 값이에요. 이 셀은 처음부터 정격 {rated.toFixed(1)}&nbsp;Ah보다 조금 적게 담겨서 1회째도 SOH가 100&nbsp;%가 아니에요. 매번 1C로 거의 끝까지 비운 시험이라, 휴대폰도 168회 만에 이렇게 된다는 뜻은 아니에요.</figcaption>
     </figure>
   );
 }

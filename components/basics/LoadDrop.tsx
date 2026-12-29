@@ -6,10 +6,11 @@ import Mark from "@/components/Mark";
 import { useWidth } from "@/components/lab/useWidth";
 import { CD } from "./charge";
 import { OCV, R_IN, drop, heat } from "./load";
+import { Range } from "./Range";
 
 const MAX = 4;
 const V0 = 3.6,
-  V1 = 4.3;
+  V1 = 4.24;
 const PRE = [1, 2, 4];
 const times = (v: number) => `${Number.isInteger(v) ? v : v.toFixed(2).replace(/0$/, "")}배`;
 
@@ -20,7 +21,7 @@ export function LoadDrop() {
   const H = nar ? 260 : 300,
     L = 44,
     R = 14,
-    T = 14,
+    T = 20,
     B = 38;
   const X = (a: number) => L + (a / MAX) * (W - L - R);
   const Y = (v: number) => T + ((V1 - v) / (V1 - V0)) * (H - T - B);
@@ -80,24 +81,24 @@ export function LoadDrop() {
               </text>
             </svg>
           </div>
-          <input type="range" className="bs-scrub bs-amp" min={0} max={MAX} step={0.25} value={i} onChange={(e) => setI(Number(e.target.value))} aria-label="꺼내는 전류" aria-valuetext={`${i} A, 단자 전압 ${v.toFixed(2)} V, 발열 ${heat(i).toFixed(2)} W`} />
+          <Range className="bs-scrub bs-amp" min={0} max={MAX} step={0.25} value={i} onChange={(e) => setI(Number(e.target.value))} aria-label="꺼내는 전류" aria-valuetext={`${i} A, 단자 전압 ${v.toFixed(2)} V, 발열 ${heat(i).toFixed(2)} W`} />
         </div>
         <div className="bs-volt-r">
           <p className="big">
             <b>{v.toFixed(2)}</b> V
           </p>
           <p>
-            {OCV.toFixed(2)} − {i} A × {R_IN.toFixed(3)} Ω
+            {OCV.toFixed(2)} − {i}&nbsp;A × {R_IN.toFixed(3)}&nbsp;Ω
           </p>
           <dl className="bs-x">
             <div>
               <dt>떨어진 전압</dt>
-              <dd>{drop(i).toFixed(2)} V</dd>
+              <dd>{drop(i).toFixed(2)}&nbsp;V</dd>
               <small>{i === 1 ? "기준" : `1 A의 ${times(i)}`}</small>
             </div>
             <div>
               <dt>셀 안 발열</dt>
-              <dd>{heat(i).toFixed(2)} W</dd>
+              <dd>{heat(i).toFixed(2)}&nbsp;W</dd>
               <small>{i === 1 ? "기준" : `1 A의 ${times(i * i)}`}</small>
             </div>
           </dl>
@@ -107,7 +108,7 @@ export function LoadDrop() {
         </div>
       </div>
       <figcaption>
-        그림 2-4. 테두리 점은 실제 기록이에요({CD.cell}, {CD.load.i.toFixed(0)} A를 걸자 {CD.load.s}초 안에 {CD.load.v0.toFixed(2)} → {CD.load.v1.toFixed(2)} V). 나머지는 저항이 일정하다고 보고 이은 계산값이라, 실제로는 온도 · 남은 양 · 시간에 따라 달라져요. 세로축은 {V0} V부터예요.
+        그림 2-4. 테두리 점은 실제 기록이에요({CD.cell}, {CD.load.i.toFixed(0)}&nbsp;A를 걸자 {CD.load.s}초 안에 {CD.load.v0.toFixed(2)} → {CD.load.v1.toFixed(2)}&nbsp;V). 나머지는 저항이 일정하다고 보고 이은 계산값이라, 실제로는 온도 · 남은 양 · 시간에 따라 달라져요. 세로축은 {V0}&nbsp;V부터예요.
       </figcaption>
     </figure>
   );

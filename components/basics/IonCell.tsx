@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { IonStage } from "./IonStage";
 import { N_ION, arrived } from "./ion";
+import { Range } from "./Range";
 
 type Mode = "discharge" | "charge";
 const FULL_MS = 9000;
@@ -117,10 +118,9 @@ export function IonCell() {
         </div>
         <label className="bs-range">
           <span>
-            충전 정도 <b>{Math.round(p * 100)} %</b>
+            충전 정도 <b>{Math.round(p * 100)}&nbsp;%</b>
           </span>
-          <input
-            type="range"
+          <Range
             min={0}
             max={100}
             value={Math.round(p * 100)}
