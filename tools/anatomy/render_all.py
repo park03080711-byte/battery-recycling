@@ -1,4 +1,4 @@
-"""최종 렌더: 전체(닫힘/열림), 부위 마스크, 상세 4장, 좌표 JSON."""
+"""최종 렌더: 전체(닫힘/열림), 부위 마스크, 상세 4장, 모듈 하나, 좌표 JSON."""
 import sys, time, json, os
 sys.path.insert(0, ".")
 import bpy
@@ -7,7 +7,7 @@ import scene as S
 args = dict(a.split("=") for a in sys.argv[1:] if "=" in a)
 W, H = int(args.get("w", 1920)), int(args.get("h", 1080))
 SMP = int(args.get("s", 64))
-only = set(args.get("only", "closed,open,masks,module,bms,cool,cell").split(","))
+only = set(args.get("only", "closed,open,masks,module,bms,cool,cell,one").split(","))
 OUT = args.get("out", "final")
 os.makedirs(OUT, exist_ok=True)
 coords_path = f"{OUT}/coords.json"
@@ -109,4 +109,14 @@ if "cell" in only:
     coords["cell"] = S.project(cam, an)
     json.dump(coords, open(coords_path, "w"), indent=1)
     shot("detail_cell")
+
+# ── 모듈 하나 (배터리 기초 3절) ──
+if "one" in only:
+    S.reset()
+    S.build_module(S.mats(), 0, 0, 0)
+    S.studio()
+    bpy.data.objects["aim"].location = (0, 0, 0.05)
+    bpy.context.scene.camera = S.camera("cam", (0.78, -1.02, 0.72), (-0.02, 0.0, 0.048), 70)
+    S.render_setup(W, H, SMP)
+    shot("one_module")
 log("done")

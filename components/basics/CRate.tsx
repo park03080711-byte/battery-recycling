@@ -38,7 +38,7 @@ export function CRate() {
             <b>{amp(c)}</b> A
           </p>
           <p>
-            {ah} Ah × {c} = {amp(c)} A
+            {ah}&nbsp;Ah × {c} = {amp(c)}&nbsp;A
           </p>
           <p>
             이 전류로 쓰면 <b>{hms(1 / c)}</b> 만에 비어요.

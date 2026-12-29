@@ -5,6 +5,7 @@ import { useState, type PointerEvent } from "react";
 import Mark from "@/components/Mark";
 import { useWidth } from "@/components/lab/useWidth";
 import { SETS, vAt, type CurveSet } from "./load";
+import { Range } from "./Range";
 
 const QMAX = 2900;
 const V1 = 4.2,
@@ -89,7 +90,7 @@ export function ColdCurves() {
               })}
             </svg>
           </div>
-          <input type="range" className="bs-scrub" min={50} max={QMAX} step={50} value={q} onChange={(e) => setQ(Number(e.target.value))} aria-label="꺼낸 용량" aria-valuetext={`${q} mAh`} />
+          <Range className="bs-scrub" min={0} max={QMAX} step={50} value={q} onChange={(e) => setQ(Math.max(50, Number(e.target.value)))} aria-label="꺼낸 용량" aria-valuetext={`${q} mAh`} />
         </div>
         <div className="bs-volt-r">
           <table className="bs-ct">
@@ -123,7 +124,7 @@ export function ColdCurves() {
           </p>
         </div>
       </div>
-      <figcaption>그림 2-5. 제조사 사양서에 실린 곡선의 좌표를 옮겨 다시 그렸어요. 직접 잰 값이 아니에요. 모두 23 °C에서 가득 채운 뒤 꺼냈어요. −40 °C까지 쓰도록 만든 셀을 1C로 쓴 결과라, 다른 셀에서는 추위의 영향이 더 클 수 있어요.</figcaption>
+      <figcaption>그림 2-5. 제조사 사양서에 실린 곡선의 좌표를 옮겨 다시 그렸어요. 직접 잰 값이 아니에요. 모두 23&nbsp;°C에서 가득 채운 뒤 꺼냈어요. −40&nbsp;°C까지 쓰도록 만든 셀을 1C로 쓴 결과라, 다른 셀에서는 추위의 영향이 더 클 수 있어요.</figcaption>
     </figure>
   );
 }

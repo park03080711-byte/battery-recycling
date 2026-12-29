@@ -2,9 +2,9 @@ import sys, os
 from PIL import Image
 src, dst = sys.argv[1], sys.argv[2]
 os.makedirs(dst, exist_ok=True)
-for n in ["pack_closed","pack_open","detail_cell","detail_module","detail_bms","detail_cool"]:
+for n in ["pack_closed","pack_open","detail_cell","detail_module","detail_bms","detail_cool","one_module"]:
     im = Image.open(f"{src}/{n}.png").convert("RGBA")
-    for w in (1920, 1200):
+    for w in ((1200,) if n == "one_module" else (1920, 1200)):
         r = im.resize((w, round(w*im.height/im.width)), Image.LANCZOS)
         r.save(f"{dst}/{n}-{w}.webp", "WEBP", quality=84, method=6)
 for g in ["cell","module","bms","case"]:
