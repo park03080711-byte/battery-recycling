@@ -5,19 +5,14 @@ import Term from "@/components/Term";
 import TitleBlock from "@/components/TitleBlock";
 import { IonCell } from "@/components/basics/IonCell";
 import { ChargeCycle } from "@/components/basics/ChargeCycle";
-import { CRate } from "@/components/basics/CRate";
-import { CD, CV_FILL, EFF, T_CHG, T_DIS, vAtFill } from "@/components/basics/charge";
+import { CD, CV_FILL, EFF, T_CHG, vAtFill } from "@/components/basics/charge";
 import { CellShapes } from "@/components/basics/CellShapes";
-import { PackBuilder } from "@/components/basics/PackBuilder";
 import { CELL_V } from "@/components/basics/pack";
 import { Hazards } from "@/components/basics/Hazards";
 import { SafetyCheck } from "@/components/basics/SafetyCheck";
 import { SectionBar } from "@/components/basics/SectionBar";
 import { Faq } from "@/components/basics/Faq";
 import { LoadDrop } from "@/components/basics/LoadDrop";
-import { ColdCurves } from "@/components/basics/ColdCurves";
-import { Gauges } from "@/components/basics/Gauges";
-import { NASA, cellById } from "@/components/lab/soh/data";
 import { VoltageWindow } from "@/components/basics/VoltageWindow";
 import { Runaway } from "@/components/basics/Runaway";
 import { CATHODES, V_GRAPHITE } from "@/components/basics/ion";
@@ -28,10 +23,9 @@ import "../basics.css";
 
 export const metadata: Metadata = {
   title: "배터리 기초",
-  description: "리튬이온 배터리는 어떻게 전기를 내고 다시 담을까. 충전 · 방전을 눌러 리튬 이온과 전자가 움직이는 길을 따라가고, 실제 셀의 충전 기록 · 내부 저항과 온도 · 직렬과 병렬 · 실습 전 안전 확인표까지 네 절로 배운다.",
+  description: "리튬이온 배터리는 어떻게 전기를 내고 다시 담을까. 충전 · 방전을 눌러 리튬 이온과 전자가 움직이는 길을 따라가고, 실제 셀의 충전 기록 · 지켜야 할 전압 · 셀 모양 · 실습 전 안전 확인표까지 네 절로 배운다.",
 };
 
-const B5 = cellById("B0005");
 const pct = (v: number) => Math.round(v * 100);
 const cvMin = Math.round(CD.cvAt / 60);
 
@@ -146,9 +140,7 @@ export default function BatteryBasicsPage() {
               items={[
                 { q: "전압을 식으로 쓰면 어떻게 되나요?", a: <p>V = −ΔG ÷ (n·F)예요. 리튬이 옮겨 가며 내놓는 에너지(−ΔG)를 옮겨 간 전하량(n·F)으로 나눈 값이에요. 리튬은 하나에 전자 하나라 n = 1이고, 그림 1-2의 3.84&nbsp;V는 리튬 1몰에 약 {Math.round((CATHODES.lco.v - V_GRAPHITE) * 96.485)}&nbsp;kJ이에요. <Cite src={[108]} /></p> },
                 { q: "방전하면 리튬이 없어지나요?", a: <p>아니요, 자리만 옮겨요. 다만 오래 쓰면 일부가 음극 표면의 막(<Term id="sei">SEI</Term>)에 갇혀 오갈 수 있는 리튬이 줄어요. 이것이 노화의 한 원인이에요.</p> },
-                { q: "100\u00a0% 충전하면 양극이 텅 비나요?", a: <p>아니요. LiCoO₂는 리튬을 절반 넘게 남겨 두도록 충전 전압의 위쪽 끝을 정해요. 더 빼면 양극 구조가 불안정해져요. <Cite src={[108]} /></p> },
                 { q: "전류와 전자는 같은 방향으로 흐르나요?", a: <p>반대예요. 전류의 방향은 양전하가 움직이는 쪽으로 약속했는데, 전선 속에서 실제로 움직이는 것은 음전하인 전자예요. 그래서 방전할 때 전자는 음극에서 나와 양극으로, 전류는 양극에서 나와 음극으로 흐른다고 말해요. 멀티미터나 전류 센서의 + 방향은 전류 기준이에요. <Cite src={["D12"]} /></p> },
-                { q: "충전할 때는 음극과 양극이 뒤바뀌나요?", a: <p>이름은 그대로예요. 우리말 음극 · 양극은 전위가 낮은 쪽 · 높은 쪽을 뜻해요. 바뀌는 것은 어느 쪽에서 산화가 일어나느냐예요.</p> },
               ]}
             />
           </section>
@@ -180,7 +172,7 @@ export default function BatteryBasicsPage() {
               <li>
                 <b>{pct(EFF)}&nbsp;%</b>
                 <span>
-                  넣은 에너지 {CD.charge.wh.toFixed(2)}&nbsp;Wh 가운데 돌려받은 {CD.discharge.wh.toFixed(2)}&nbsp;Wh의 비율이에요. 셀 안의 저항 때문에 넣을 때는 전압이 높아지고 쓸 때는 낮아지는데, 그 차이는 대부분 열이 돼요(그림 2-4).
+                  넣은 에너지 {CD.charge.wh.toFixed(2)}&nbsp;Wh 가운데 돌려받은 {CD.discharge.wh.toFixed(2)}&nbsp;Wh의 비율이에요. 셀 안의 저항 때문에 넣을 때는 전압이 높아지고 쓸 때는 낮아지는데, 그 차이는 대부분 열이 돼요(그림 2-3).
                 </span>
               </li>
             </ul>
@@ -191,37 +183,11 @@ export default function BatteryBasicsPage() {
             </p>
             <VoltageWindow />
 
-            <h3 className="bs-h3">얼마나 빨리 — C-rate</h3>
-            <p>
-              같은 2&nbsp;A라도 작은 셀에는 세고 큰 셀에는 약해요. 그래서 전류를 용량에 견줘 말해요. 1시간에 다 쓰는 전류가 1C, 30분이면 2C예요. 위 기록은 정격 2&nbsp;Ah 셀이라 충전이 0.75C, 방전이 1C예요.{" "}
-              <Cite src={["D5"]} />
-            </p>
-            <CRate />
-            <p className="bs-go">
-              계산대로면 1C는 60분이지만 위 기록에서는 {Math.round(T_DIS / 60)}분 만에 비었어요. 이 셀에서 실제로 나온 용량이 정격 2&nbsp;Ah보다 적은 {CD.discharge.capacity.toFixed(2)}&nbsp;Ah였기 때문이에요. 셀이 늙으면 이 시간이 더
-              짧아져요. <Link href="/lab/remaining-life">LAB 04에서 168회까지 이어 보기</Link>
-            </p>
-
             <h3 className="bs-h3">전류를 많이 쓰면 전압이 떨어진다</h3>
             <p>
               셀 안에도 저항이 있어요. 전류가 흐르면 전압의 일부를 셀이 스스로 먹고, 그만큼 열이 나요. 그래서 바깥에서 잰 전압은 전류가 없을 때보다 늘 낮아요. <Cite src={["D12", "D5"]} />
             </p>
             <LoadDrop />
-
-            <h3 className="bs-h3">추운 날 빨리 닳는 까닭</h3>
-            <p>
-              추우면 내부 저항이 커져요. 잃어버린 용량은 아니어서, 다시 따뜻해지면 돌아와요. 같은 셀을 온도만 바꿔 꺼내 쓴 곡선이에요. <Cite src={["D10", "D9"]} />
-            </p>
-            <ColdCurves />
-
-            <h3 className="bs-h3">100&nbsp;%인데 왜 금방 닳을까 — SOC · DOD · SOH</h3>
-            <p>
-              화면의 100&nbsp;%는 <b>지금 담을 수 있는 만큼</b> 찼다는 뜻이에요. 셀이 늙으면 그 그릇이 작아져요. 남은 양과 그릇의 크기는 따로 봐야 해요. <Cite src={["D5", "D1"]} />
-            </p>
-            <Gauges caps={B5.cap} rated={NASA.ratedAh} />
-            <p className="bs-go">
-              그릇이 작아지는 과정과 까닭은 <Link href="/lab/remaining-life">LAB 04 잔존수명</Link>에서 이어져요.
-            </p>
 
             <p className="bs-key">
               <b>한 줄 정리</b>
@@ -233,9 +199,8 @@ export default function BatteryBasicsPage() {
               items={[
                 { q: "전류를 두 배로 하면 충전이 두 배 빨라지나요?", a: <p>그렇지 않아요. 4.2&nbsp;V에 더 일찍 닿을 뿐, 뒤의 정전압 구간이 길어져서 끝나는 시각은 많이 당겨지지 않아요. <Cite src={["D6"]} /></p> },
                 { q: "빨리 충전하면 왜 안 좋다고 하나요?", a: <p>음극이 리튬을 미처 받지 못하면 층 사이로 들어가지 못한 리튬이 표면에 금속으로 쌓여요. 추울 때 더 그래요. 용량이 줄고 노화가 빨라지는 원인이 돼요. <Cite src={[53, 106]} /></p> },
-                { q: "조금 쓰고 충전해도 한 번 쓴 것으로 세나요?", a: <p>쓴 양을 더해서 세요. 첫날 75&nbsp;%를 쓰고 채운 뒤 다음 날 25&nbsp;%를 쓰면 합쳐서 100&nbsp;%, 한 번(1사이클)이에요. <Cite src={["D13"]} /></p> },
-                { q: "추운 날 충전해도 되나요?", a: <p>꺼내 쓰는 것보다 충전이 더 위험해요. 일반 리튬이온 셀은 0&nbsp;°C 아래에서 충전하면 리튬이 음극 표면에 금속으로 쌓여 성능과 안전이 영구히 나빠져요. 그림 2-5의 셀도 방전은 −40&nbsp;°C부터, 충전은 0&nbsp;°C부터만 허용해요. <Cite src={["D11", "D9"]} /></p> },
-                { q: "다 찼는데 계속 꽂아 두면 더 들어가나요?", a: <p>더 넣으면 안 돼요. 리튬이온 셀은 넘치는 전기를 받아 줄 곳이 없어서, 다 차면 충전기가 전류를 끊어야 해요. <Cite src={["D6"]} /></p> },
+                { q: "추운 날에는 무엇이 달라지나요?", a: <p>셀 안의 저항이 커져 전압이 낮게 나오고, 그만큼 일찍 멈춰요. 용량을 잃은 것은 아니어서 따뜻해지면 돌아와요. <Cite src={["D10"]} /> 더 조심할 것은 충전이에요. 일반 리튬이온 셀은 0&nbsp;°C 아래에서 충전하면 리튬이 음극 표면에 금속으로 쌓여 성능과 안전이 영구히 나빠져요. <Cite src={["D11"]} /></p> },
+                { q: "Ah와 Wh는 어떻게 다른가요?", a: <p>Ah는 꺼낼 수 있는 전기의 양, Wh는 그 전기로 할 수 있는 일의 양이에요. Wh = 전압 × Ah라서, 같은 1&nbsp;Ah라도 3&nbsp;V면 3&nbsp;Wh, 4&nbsp;V면 4&nbsp;Wh예요. 전압이 다른 배터리끼리는 Wh로 견줘야 해요. <Cite src={["D5"]} /></p> },
               ]}
             />
           </section>
@@ -245,7 +210,7 @@ export default function BatteryBasicsPage() {
               <span>3</span>셀 → 모듈 → 팩
             </h2>
             <p>
-              셀 하나는 공칭 {CELL_V.toFixed(1)}&nbsp;V쯤이라 전기차나 ESS를 움직이기엔 부족해요. 그래서 셀을 묶어 모듈을, 모듈을 묶어 팩을 만들어요. 아래는 이 사이트 해부도의 예시 팩이에요.
+              셀 하나는 공칭 {CELL_V.toFixed(1)}&nbsp;V쯤이라 전기차나 ESS를 움직이기엔 부족해요. 그래서 셀을 묶어 모듈을, 모듈을 묶어 팩을 만들어요. 한 줄로 이으면(직렬) <b>전압</b>이, 나란히 묶으면(병렬) <b>용량</b>이 커져요. <Cite src={["D8"]} /> 아래는 이 사이트 해부도의 예시 팩이에요.
             </p>
             <ol className="bs-stack">
               {STACK.map((x) => (
@@ -266,34 +231,17 @@ export default function BatteryBasicsPage() {
             </p>
 
             <p className="bs-go">
-              팩에 들어가는 <Term id="bms">BMS</Term>는 셀의 전압과 온도, 팩의 전류를 재다가 한계를 벗어나면 전류를 끊는 장치예요. 2절의 4.2&nbsp;V와 2.5&nbsp;V를 실제로 지키는 역할이에요. 자세한 내용은 2주차에 다룰 예정이에요.
+              팩에 들어가는 <Term id="bms">BMS</Term>는 셀의 전압과 온도, 팩의 전류를 재다가 한계를 벗어나면 전류를 끊는 장치예요. 2절의 4.2&nbsp;V와 2.5&nbsp;V를 실제로 지키는 역할이에요. 직렬에서는 가장 약한 셀이 먼저 한계에 닿아 전체를 멈추게 하므로 셀마다 재요. <Cite src={["D8"]} /> 직렬 · 병렬과 BMS는 2주차에 자세히 다룰 예정이에요.
             </p>
 
             <h3 className="bs-h3">셀 모양 세 가지</h3>
             <p>속 재료가 같아도 담는 그릇이 달라요. 그릇에 따라 쌓는 법, 식히는 법, 나중에 뜯는 법까지 달라져요.</p>
             <CellShapes />
 
-            <h3 className="bs-h3">직렬과 병렬</h3>
-            <p>
-              셀을 한 줄로 이으면(직렬) <b>전압</b>이 더해지고, 나란히 묶으면(병렬) <b>용량</b>이 더해져요. 96S2P는 병렬 2개짜리 묶음을 96개 직렬로 이었다는 뜻이에요. <Cite src={["D8"]} />
-            </p>
-            <PackBuilder />
-
             <p className="bs-key">
               <b>한 줄 정리</b>
-              <span>직렬은 전압을, 병렬은 용량을 키워요. 직렬에서는 가장 약한 셀이 전체를 정하므로 셀마다 지켜봐야 해요.</span>
+              <span>셀을 묶어 모듈을, 모듈을 묶어 팩을 만들어요. 셀의 겉모양이 달라도 속의 층은 같고, 팩이 되어도 셀마다 지켜봐야 해요.</span>
             </p>
-
-            <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
-            <Faq
-              items={[
-                { q: "직렬로 이으면 에너지가 더 많아지나요?", a: <p>같은 셀 수라면 어떻게 이어도 에너지는 같아요. 위에서 직렬 4개와 병렬 4개를 번갈아 눌러 보세요. 달라지는 것은 전압과 용량의 몫이에요.</p> },
-                { q: "Ah와 Wh는 어떻게 다른가요?", a: <p>Ah는 꺼낼 수 있는 전기의 양, Wh는 그 전기로 할 수 있는 일의 양이에요. Wh = 전압 × Ah라서, 같은 1&nbsp;Ah라도 3&nbsp;V면 3&nbsp;Wh, 4&nbsp;V면 4&nbsp;Wh예요. 전압이 다른 배터리끼리는 Wh로 견줘야 해요. <Cite src={["D5"]} /></p> },
-                { q: "팩의 상태는 셀들의 평균인가요?", a: <p>아니요. 직렬에서는 가장 약한 셀이 정해요. 먼저 비고 먼저 차서 나머지까지 멈추게 하니까요. 그래서 셀을 고르게 맞추는 일이 중요해요. <Cite src={["D8"]} />{" "}
-                  <Link href="/topics/remanufacturing">01 재제조의 셀 밸런싱 그림</Link></p> },
-                { q: "병렬이면 셀 하나가 고장 나도 안전한가요?", a: <p>고장 방식에 달렸어요. 끊어진 셀은 용량만 줄이지만, 안에서 합선된 셀은 옆 셀의 전기까지 끌어와 불이 날 수 있어요. <Cite src={["D8"]} /></p> },
-              ]}
-            />
           </section>
 
           <section className="rc-sec" aria-labelledby="h-safe">
@@ -308,27 +256,8 @@ export default function BatteryBasicsPage() {
 
             <h3 className="bs-h3">왜 스스로 뜨거워질까</h3>
             <Runaway />
-
-            <h3 className="bs-h3">많이 차 있을수록 위험하다</h3>
-            <p>
-              국립소방연구원이 다 쓴 18650 셀을 남은 전압별로 나눠 밖에서 가열했어요. 같은 열을 받아도 남은 에너지에 따라 결과가 갈렸어요. <Cite src={["S6"]} />
-            </p>
-            <div className="bs-vs">
-              <div className="lo">
-                <p className="v">3.45&nbsp;V</p>
-                <b>열폭주 없음</b>
-                <span>가스가 나오고 전해액이 새는 데서 그쳤어요.</span>
-              </div>
-              <div className="hi">
-                <p className="v">
-                  3.94&nbsp;V <small>이상</small>
-                </p>
-                <b>불꽃을 낸 열폭주</b>
-                <span>온도가 갑자기 치솟으며 불길이 나왔어요.</span>
-              </div>
-            </div>
             <p className="bs-go">
-              그렇다고 덜 찬 셀이 안전하다는 뜻은 아니에요. 새어 나온 가스와 전해액도 해로워요. <Link href="/topics/safety">06 안전 관리에서 불보다 위험한 가스와 방전 뒤 전압 반등 보기</Link>
+              남은 전기가 많을수록 더 위험해요. 다 쓴 셀을 가열해 본 실험과 불보다 위험한 가스는 <Link href="/topics/safety">06 안전 관리</Link>에서 볼 수 있어요.
             </p>
 
             <h3 className="bs-h3">실습 전 확인표</h3>
@@ -446,7 +375,7 @@ export default function BatteryBasicsPage() {
             </ul>
           </nav>
 
-          <RefsSection papers={[53, 106, 108, 109, 110, 111]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "S1", "S2", "S3", "S4", "S5", "S6"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py · tools/molicel/curves.py, 그림 1-1의 장면은 tools/ion, 2-2는 tools/meter, 1-2 · 3-1 · 3-2와 4절의 그림은 tools/cells, 3절의 셀 · 모듈 · 팩 사진은 tools/anatomy에 있습니다." />
+          <RefsSection fold papers={[53, 106, 108, 109, 110, 111]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "S1", "S2", "S3", "S4", "S5"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py, 그림 1-1의 장면은 tools/ion, 2-2는 tools/meter, 1-2 · 3-1과 4절의 그림은 tools/cells, 3절의 셀 · 모듈 · 팩 사진은 tools/anatomy에 있습니다." />
         </div>
       </main>
       <Footer />

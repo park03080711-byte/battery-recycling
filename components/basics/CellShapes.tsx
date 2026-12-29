@@ -10,7 +10,6 @@ const ROWS = [
     good: "통이 안쪽 압력을 잘 버티고 부풀지 않아요. 만들기 쉽고 값이 싸요.",
     bad: "둥글어서 나란히 놓으면 사이가 비어요. 대신 그 틈으로 식힐 수 있어요.",
     use: "공구 · 노트북 · 전기자전거",
-    fill: 36,
   },
   {
     id: "pri",
@@ -19,7 +18,6 @@ const ROWS = [
     good: "네모나서 빈틈 없이 쌓기 좋아요.",
     bad: "쓰다 보면 부풀어서 눌러 줄 틀이 필요해요. 열을 빼기가 원통형보다 불리해요.",
     use: "전기차 · ESS",
-    fill: 73,
   },
   {
     id: "pou",
@@ -28,7 +26,6 @@ const ROWS = [
     good: "금속 통이 없어 가볍고, 셀 자체의 공간 효율이 가장 높아요.",
     bad: "스스로 버티지 못해 받쳐 줄 틀과 부풀 자리가 필요해요. 습기와 열에 약해요.",
     use: "전기차 · 드론 · ESS",
-    fill: 73,
   },
 ] as const;
 
@@ -36,7 +33,6 @@ const ATTRS = [
   { k: "good", t: "좋은 점" },
   { k: "bad", t: "약한 점" },
   { k: "use", t: "쓰이는 곳" },
-  { k: "fill", t: "모듈 부피 가운데 셀" },
 ] as const;
 
 /* 그림에서 밖 → 안으로 드러나는 차례 */
@@ -97,16 +93,7 @@ export function CellShapes() {
               {ROWS.map((r) => (
                 <td key={r.id} role="cell">
                   <em aria-hidden="true">{r.t}</em>
-                  {a.k === "fill" ? (
-                    <span className="bar-w">
-                      <b>{r.fill}&nbsp;%</b>
-                      <span className="bar-t">
-                        <i style={{ width: `${r.fill}%` }} />
-                      </span>
-                    </span>
-                  ) : (
-                    <span>{r[a.k]}</span>
-                  )}
+                  <span>{r[a.k]}</span>
                 </td>
               ))}
             </tr>
@@ -114,7 +101,7 @@ export function CellShapes() {
         </tbody>
       </table>
       <figcaption>
-        그림 3-1. 속이 보이도록 겉을 열어 그린 개념도예요. 크기 비율과 층의 두께는 실제와 달라요. 특징은 <Cite src={["D7"]} />, 부피 비율은 2020년 논문이 시판 전기차를 조사한 평균이라 요즘 팩과는 다를 수 있어요. 각형과 파우치형은 논문이 한 묶음으로 낸 값이라 숫자가 같아요. <Cite src={[109]} />
+        그림 3-1. 속이 보이도록 겉을 열어 그린 개념도예요. 크기 비율과 층의 두께는 실제와 달라요. 특징은 <Cite src={["D7", 109]} />에서 정리했어요.
       </figcaption>
     </figure>
   );

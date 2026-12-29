@@ -1,7 +1,7 @@
 /**
  * 06 안전 관리 페이지 데이터. 모든 수치는 출처(src)와 근거 수준(level)을 함께 가진다.
  * 55~61번 문헌은 2026년 9월 이 페이지를 보강하며 추가했다(DOI로 실존 · 서지 확인). 60번은 국내 연구.
- * P3 사용후배터리법 · P4 정부 방안(2023.12) · P5 ADR 특수 조항 376 · P6 폐기물관리법 시행규칙(2024.12).
+ * S6 국립소방연구원 폐배터리 열폭주 실험(2026.11, 배터리 기초 페이지에서 옮김) · P3 사용후배터리법 · P4 정부 방안(2023.12) · P5 ADR 특수 조항 376 · P6 폐기물관리법 시행규칙(2024.12).
  */
 import type { MapStep } from "../rc/SystemMap";
 import type { Level, Src } from "../rc/sources";
@@ -128,4 +128,4 @@ export const toc = [
 ];
 
 /** 이 주제 페이지가 인용한 문헌 · 기타 자료 — 페이지 아래 근거 목록과 참고문헌 페이지의 '인용한 주제'가 함께 씀 */
-export const cited = collectCited(facts.flatMap((f) => f.src), stepSrc, ["R", "P3", "P4", "P5", "P6", 14, 26, 55, 56, 57, 58, 59, 60, 61]);
+export const cited = collectCited(facts.flatMap((f) => f.src), stepSrc, ["R", "P3", "P4", "P5", "P6", "S6", 14, 26, 55, 56, 57, 58, 59, 60, 61]);

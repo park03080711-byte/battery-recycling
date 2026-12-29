@@ -1,6 +1,7 @@
 "use client";
 
-/* 온도 · 전류에 따른 방전 곡선 — 제조사 사양서의 곡선 좌표를 옮겨 다시 그렸다 */
+/* 온도 · 전류에 따른 방전 곡선 — 제조사 사양서의 곡선 좌표를 옮겨 다시 그렸다
+   지금은 쓰는 페이지가 없다. 2주차 페이지에 넣으려고 남겨 둔 그림이라, 그림 번호는 그때 새로 붙인다. */
 import { useState, type PointerEvent } from "react";
 import Mark from "@/components/Mark";
 import { useWidth } from "@/components/lab/useWidth";

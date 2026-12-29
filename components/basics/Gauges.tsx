@@ -1,6 +1,7 @@
 "use client";
 
-/* SOC · DOD · SOH — 같은 셀을 막대 하나로. 막대 전체 = 정격 용량, 줄어든 몫은 다시 채울 수 없다 */
+/* SOC · DOD · SOH — 같은 셀을 막대 하나로. 막대 전체 = 정격 용량, 줄어든 몫은 다시 채울 수 없다
+   지금은 쓰는 페이지가 없다. 2주차 페이지에 넣으려고 남겨 둔 그림이라, 그림 번호는 그때 새로 붙인다. */
 import { useState } from "react";
 import Mark from "@/components/Mark";
 import { gauges } from "./load";

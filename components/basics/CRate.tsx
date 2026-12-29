@@ -1,6 +1,7 @@
 "use client";
 
-/* C-rate — 용량에 견준 전류의 크기. 줄을 누르면 그 빠르기의 전류와 시간이 나온다 (시간 = 1 ÷ C-rate, 계산값) */
+/* C-rate — 용량에 견준 전류의 크기. 줄을 누르면 그 빠르기의 전류와 시간이 나온다 (시간 = 1 ÷ C-rate, 계산값)
+   지금은 쓰는 페이지가 없다. 2주차 페이지에 넣으려고 남겨 둔 그림이라, 그림 번호는 그때 새로 붙인다. */
 import { useState } from "react";
 import Mark from "@/components/Mark";
 import { CAPS, RATES, hms } from "./charge";

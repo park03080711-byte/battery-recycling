@@ -1,7 +1,8 @@
 "use client";
 
 /* 직렬 · 병렬을 직접 바꿔 본다. 가로 = 직렬(전압), 세로 = 병렬(용량). 셀을 누르면 끊어진다.
-   셀은 그림 2-2와 같은 18650(tools/cells), 자리 계산은 pack.ts의 place */
+   셀은 그림 2-2와 같은 18650(tools/cells), 자리 계산은 pack.ts의 place
+   지금은 쓰는 페이지가 없다. 2주차 페이지에 넣으려고 남겨 둔 그림이라, 그림 번호는 그때 새로 붙인다. */
 import { useState } from "react";
 import Mark from "@/components/Mark";
 import { useWidth } from "@/components/lab/useWidth";

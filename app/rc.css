@@ -308,7 +308,14 @@
 .rc-reflist span { display: block; margin-top: 2px; font-size: 12px; color: var(--rc-sub); line-height: 1.6; }
 .rc-reflist a { display: inline-block; margin-top: 4px; padding: 4px 0; font-size: 12px; color: var(--rc-link); text-decoration: underline; word-break: break-all; }
 .rc-reflist em { display: block; font-size: 12px; font-style: normal; color: var(--rc-sub); }
-.rc-refs > .rc-refs-note:last-child { margin-top: 20px; }
+.rc-refs > .rc-refs-note:last-child, .rc-refs-fold .rc-refs-note { margin-top: 20px; }
+.rc-refs-fold { margin-top: 16px; }
+.rc-refs-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 10px 20px; border-radius: var(--r-panel); background: var(--rc-panel); box-shadow: var(--rc-sh-1); font-size: var(--fs-md); font-weight: 800; color: var(--ism-color-foreground); cursor: pointer; list-style: none; }
+.rc-refs-fold > summary::-webkit-details-marker { display: none; }
+.rc-refs-fold > summary::after { content: "+"; flex: none; font-size: 22px; font-weight: 600; line-height: 1; color: var(--rc-link); }
+.rc-refs-fold[open] > summary::after { content: "−"; }
+.rc-refs-fold > summary:hover { color: var(--rc-link); }
+@media print { .rc-refs-fold::details-content { content-visibility: visible; block-size: auto; } }
 
 /* 이어 읽기 — 카드가 떠오르는 효과는 안쪽 내용에만(가리키는 영역은 고정) */
 .rc-next { padding: 64px 0 96px; }
@@ -743,6 +750,7 @@ a.rm-tier-row:hover { background: var(--ism-color-background); }
 .sf-loop-a { fill: none; stroke: #C2410C; stroke-width: 2.4; }
 .sf-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .sf-cards .rc-note { margin-top: 0; }
+.sf-cards .wide { grid-column: 1 / -1; }
 .sf-cards .rc-note a, .sf-links a strong { color: var(--rc-link); }
 .sf-cards .rc-note a { font-weight: 700; }
 

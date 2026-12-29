@@ -18,7 +18,7 @@ const at = (v: number) => ((v - LO) / (HI - LO)) * 100;
 type Mark = { v: number; t: string; s: string; d: string; left?: boolean };
 /** 눈금 위의 값(낮은 쪽부터). left = 글자를 눈금 왼쪽에 둔다 */
 export const MARKS: Mark[] = [
-  { v: MIN, t: "2.5\u00a0V", s: "방전 한계", d: "제조사가 정한 방전의 끝이에요(그림 2-5의 셀). 여기까지가 써도 되는 범위예요.", left: true },
+  { v: MIN, t: "2.5\u00a0V", s: "방전 한계", d: "제조사가 정한 방전의 끝이에요(Molicel P28A 셀). 여기까지가 써도 되는 범위예요.", left: true },
   { v: 2.7, t: "2.7\u00a0V", s: "그림 2-1의 방전 끝", d: "그림 2-1의 실험이 방전을 멈춘 전압이에요. 한계보다 조금 위에서 멈췄어요." },
   { v: two(CELL_V), t: `${CELL_V.toFixed(2)} V`, s: "그림 2-1의 평균", d: "2\u00a0A를 쓰는 동안 잰 값의 평균이에요. 저항 때문에 떨어진 전압이 들어 있어 낮게 나와요.", left: true },
   { v: 3.6, t: "3.6\u00a0V", s: "공칭 전압", d: "제조사가 제품에 적는 대표값이에요. 쓰는 동안 실제 전압은 이 값의 위아래로 움직여요." },

@@ -11,6 +11,7 @@ import { DepthPillars } from "./Iso";
 import { Cite, LevelTag } from "./Cite";
 import TitleBlock from "@/components/TitleBlock";
 import { depthLegend, extraSources, type Extra, type Level, type Src } from "./sources";
+import { RefsFold } from "./RefsFold";
 
 export type Kpi = { value: string; unit?: string; label: string; detail: string; level: Level; src: Src[]; icon: ReactNode };
 
@@ -126,13 +127,10 @@ export function TopicHead({ slug, sub, lead, papers, kpis, asOf = "2026년 9월"
   );
 }
 
-export function RefsSection({ slug, papers, other, note }: { slug?: string; papers: number[]; other: Extra[]; note?: ReactNode }) {
-  return (
-    <section id="rc-refs" className="rc-sec rc-refs" aria-labelledby="h-refs">
-      <h2 id="h-refs" className="rc-h2">
-        <span>※</span>이 페이지의 근거
-      </h2>
-      <p className="rc-refs-note">본문의 번호를 누르면 여기로 옵니다. 학술 문헌은 DOI · PMID로 실존과 서지를 확인했습니다.</p>
+/** fold = 목록을 접어 둔다(인용을 누르면 저절로 펼쳐진다) */
+export function RefsSection({ slug, papers, other, note, fold }: { slug?: string; papers: number[]; other: Extra[]; note?: ReactNode; fold?: boolean }) {
+  const lists = (
+    <>
       <h3>학술 문헌 {papers.length}편</h3>
       <ol className="rc-reflist">
         {papers.map((id) => {
@@ -174,9 +172,25 @@ export function RefsSection({ slug, papers, other, note }: { slug?: string; pape
           </ol>
         </>
       )}
+    </>
+  );
+  return (
+    <section id="rc-refs" className="rc-sec rc-refs" aria-labelledby="h-refs">
+      <h2 id="h-refs" className="rc-h2">
+        <span>※</span>이 페이지의 근거
+      </h2>
+      <p className="rc-refs-note">본문의 번호를 누르면 여기로 옵니다. 학술 문헌은 DOI · PMID로 실존과 서지를 확인했습니다.</p>
+      {fold ? (
+        <RefsFold label={`근거 ${papers.length + other.length}건 펼쳐 보기`}>
+          {lists}
+          {note && <p className="rc-refs-note">{note}</p>}
+        </RefsFold>
+      ) : (
+        lists
+      )}
       <p className="rc-refs-note">
-        {note}
-        {note ? " " : ""}전체 목록은 <Link href="/references">참고문헌</Link> 페이지에 있습니다.{" "}
+        {!fold && note}
+        {!fold && note ? " " : ""}전체 목록은 <Link href="/references">참고문헌</Link> 페이지에 있습니다.{" "}
         {slug && (
           <Link href={`/references?topic=${slug}`} prefetch={false}>
             참고문헌 페이지에서 이 주제 문헌만 보기 →
