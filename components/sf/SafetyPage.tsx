@@ -59,6 +59,13 @@ export default function SafetyPage() {
                 <figcaption id="sf-why-cap">그림 1. 열폭주 개념도(왼쪽)와 셀 안의 자기 증폭 고리(오른쪽). 수치가 없는 개념 그림입니다.</figcaption>
               </figure>
               <div className="sf-cards">
+                <aside className="rc-note wide" aria-label="남은 전기와 위험">
+                  <h3>많이 남아 있을수록 더 위험하다</h3>
+                  <p>
+                    국립소방연구원이 다 쓴 18650 셀을 남은 전압별로 나눠 밖에서 가열했습니다. 3.45&nbsp;V 셀은 가스가 나오고 전해액이 새는 데서 그쳤지만, 3.94&nbsp;V 이상에서는 온도가 갑자기
+                    치솟으며 불꽃을 낸 열폭주로 이어졌습니다. 방전이 첫 단계인 이유입니다. 다만 덜 찬 셀에서 새어 나온 가스와 전해액도 해롭습니다. <Cite src={["S6"]} />
+                  </p>
+                </aside>
                 <aside className="rc-note" aria-label="독성 가스">
                   <h3>불보다 가스가 더 위험할 수 있다</h3>
                   <p>

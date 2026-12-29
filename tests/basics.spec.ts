@@ -71,15 +71,11 @@ test("충전 · 방전 기록: 원본 용량과 맞고, 4.2 V에서 정전압으
   expect(hms(1 / 0.75)).toBe("1시간 20분");
 });
 
-test("충전 곡선 · C-rate 조작", async ({ page }) => {
+test("충전 곡선 조작", async ({ page }) => {
   await page.goto("/basics/battery");
   await page.getByRole("button", { name: "방전", exact: true }).click();
   await expect(page.locator(".bs-read h4")).toContainText("방전");
   await expect(page.locator(".bs-read .k-i dd")).toHaveText("2.01 A");
-  await page.getByRole("button", { name: /^100 Ah/ }).click();
-  await page.locator(".bs-rate .rows button", { hasText: "0.5C" }).click();
-  await expect(page.locator(".bs-rate .out")).toContainText("2시간");
-  await expect(page.locator(".bs-rate .out .big")).toHaveText("50 A");
 });
 
 test("직렬 · 병렬 계산: 약한 묶음이 용량을 정하고, 묶음이 통째로 끊기면 멈춘다", () => {
@@ -116,30 +112,6 @@ test("그림 3-2의 자리: 셀이 겹치거나 밖으로 나가지 않고, 막�
   expect(wrong).toEqual([]);
 });
 
-test("직렬 · 병렬 조작", async ({ page }) => {
-  await page.goto("/basics/battery");
-  await page.getByRole("button", { name: /^직렬 4/ }).click();
-  await page.getByRole("button", { name: "셀 하나 끊어 보기" }).click();
-  await expect(page.locator(".bs-out .k-v")).toContainText("0.0 V");
-  await page.getByRole("button", { name: "모두 되돌리기" }).click();
-  await page.getByRole("button", { name: /^해부도 팩/ }).click();
-  await expect(page.locator(".bs-pk .pc")).toHaveCount(192);
-  await expect(page.locator(".bs-out .k-v dd")).toHaveText("342 V");
-});
-
-for (const theme of ["light", "dark"])
-  test(`셀 묶음의 글자도 대비를 지킨다: 끊긴 셀, 모듈 이름 (${theme})`, async ({ page }) => {
-    await page.addInitScript((t) => localStorage.setItem("rc-theme", t), theme);
-    await page.goto("/basics/battery");
-    for (const pick of [/^셀 하나 1S1P/, /^해부도 팩/]) {
-      await page.getByRole("button", { name: pick }).click();
-      await page.getByRole("button", { name: "셀 하나 끊어 보기" }).click();
-      await expect(page.locator(".bs-pk .is-cut")).toHaveCount(1);
-      await wake(page);
-      expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
-    }
-  });
-
 test("차례 띠: 따라오면서 지금 절을 가리키고, 제목을 가리지 않는다", async ({ page }) => {
   await page.goto("/basics/battery");
   const bar = page.locator(".bs-bar");
@@ -156,12 +128,8 @@ test("차례 띠: 따라오면서 지금 절을 가리키고, 제목을 가리�
   }
 });
 
-test("직렬 단추로 하나씩, 충전 곡선은 지금 구간을 표시", async ({ page }) => {
+test("충전 곡선은 지금 구간을 표시", async ({ page }) => {
   await page.goto("/basics/battery");
-  await page.getByRole("button", { name: "직렬 하나 줄이기" }).click();
-  await expect(page.locator(".bs-pk .pc")).toHaveCount(6);
-  await page.getByRole("button", { name: "병렬 하나 늘리기" }).click();
-  await expect(page.locator(".bs-pk .pc")).toHaveCount(9);
   const seg = page.getByRole("group", { name: "구간으로 이동" });
   for (const t of ["정전류", "정전압", "방전", "거의 빔"]) {
     await seg.getByRole("button", { name: t, exact: true }).click();
@@ -169,11 +137,11 @@ test("직렬 단추로 하나씩, 충전 곡선은 지금 구간을 표시", asy
   }
 });
 
-test("셀 모양은 세 열 · 다섯 항목 표", async ({ page }) => {
+test("셀 모양은 세 열 · 네 항목 표", async ({ page }) => {
   await page.goto("/basics/battery");
   const t = page.getByRole("table", { name: "셀 모양 세 가지 비교" });
   await expect(t.getByRole("columnheader")).toHaveCount(3);
-  await expect(t.getByRole("rowheader")).toHaveText(["속의 층", "좋은 점", "약한 점", "쓰이는 곳", "모듈 부피 가운데 셀"]);
+  await expect(t.getByRole("rowheader")).toHaveText(["속의 층", "좋은 점", "약한 점", "쓰이는 곳"]);
   await expect(t.locator(".lay li")).toHaveCount(5);
 });
 
@@ -201,17 +169,10 @@ test("내부 저항 · 온도 곡선 · 용량 지표 계산", () => {
   expect(g.left + g.out + g.lost).toBeCloseTo(3, 9);
 });
 
-test("새 그림 조작: 전류 · 온도 · 지표", async ({ page }) => {
+test("전류를 바꾸면 전압과 발열이 따라온다", async ({ page }) => {
   await page.goto("/basics/battery");
   await page.getByRole("group", { name: "꺼내는 전류" }).getByRole("button", { name: "4 A" }).click();
   await expect(page.locator(".bs-load")).toContainText("1 A의 16배");
-  await page.getByRole("slider", { name: "꺼낸 용량" }).fill("2600");
-  await expect(page.locator(".bs-ct tbody tr").nth(3)).toContainText("이미 멈춤");
-  await page.getByRole("button", { name: /^전류를 바꾸면/ }).click();
-  await expect(page.locator(".bs-ct tbody th").nth(3)).toHaveText("30 A");
-  await page.getByRole("slider", { name: /꺼내 쓴 양/ }).fill("0");
-  await expect(page.locator(".bs-g3 dd").first()).toHaveText("100 %");
-  await expect(page.locator(".bs-g3 .soh dd")).toHaveText("66 %");
 });
 
 for (const theme of ["light", "dark"])
@@ -236,7 +197,7 @@ test("전압 눈금 · 한 줄 정리 · 마지막 표", async ({ page }) => {
   await expect(page.locator(".bs-sum tbody tr")).toHaveCount(3);
   // 그림 번호가 빠지거나 겹치지 않는다
   const nums = await page.locator(".bs figcaption").evaluateAll((els) => els.map((e) => e.textContent!.match(/그림 (\d-\d)/)?.[1]).filter(Boolean));
-  expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "2-4", "2-5", "2-6", "3-1", "3-2", "4-1"]);
+  expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "3-1", "4-1"]);
 });
 
 test("그림 1-2: 수면이 전위 눈금과 맞고, 양극을 바꾸면 따라 움직인다", async ({ page }) => {
@@ -380,4 +341,99 @@ test("그림 1-1: 방전 중에만 전구가 켜지고, 충전이면 충전기�
   }
   // 글꼴에 없는 아래첨자 글자를 쓰지 않는다
   expect(await page.locator(".bs-eq").textContent()).not.toMatch(/[ₓ₆₁₋]/);
+});
+
+test("근거는 접혀 있고, 인용을 누르면 펼쳐져 그 항목으로 간다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const fold = page.locator(".rc-refs-fold");
+  const item = page.locator("#ref-111");
+  await expect(fold).not.toHaveAttribute("open");
+  await expect(item).toBeHidden();
+  await page.locator('.bs-tr a[href="#ref-111"]').click();
+  await expect(fold).toHaveAttribute("open");
+  await expect(item).toBeInViewport();
+  // 접은 뒤 같은 번호를 다시 눌러도 열린다
+  await fold.locator("summary").click();
+  await expect(item).toBeHidden();
+  await page.locator('.bs-tr a[href="#ref-111"]').click();
+  await expect(item).toBeInViewport();
+  // 주소로 바로 들어와도 열린다
+  await page.goto("/basics/battery#ref-S1");
+  await expect(page.locator("#ref-S1")).toBeInViewport();
+});
+
+test("본문의 인용과 근거 목록이 서로 맞는다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const used = new Set<string>();
+  const collect = async () => (await page.locator('main .rc-cite a[href^="#ref-"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")!.slice(1)))).forEach((x) => used.add(x));
+  // 멀티미터의 설명은 한계 위 · 범위 안(눈금이 없는 값) · 한계 아래마다 인용이 다르다
+  for (const v of ["4.35", "3.3", "2.2"]) {
+    await page.getByRole("slider", { name: "셀 전압" }).fill(v);
+    await collect();
+  }
+  const listed = await page.locator('.rc-reflist li[id^="ref-"]').evaluateAll((ls) => ls.map((l) => l.id));
+  expect(listed.filter((x) => !used.has(x)), "목록에만 있는 근거").toEqual([]);
+  expect([...used].filter((x) => !listed.includes(x)), "목록에 없는 인용").toEqual([]);
+});
+
+test("남은 전압 실험은 06 안전 관리에 있고, 기초 페이지에서 이어진다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  await expect(page.locator("#h-safe").locator("xpath=..").getByRole("link", { name: "06 안전 관리" })).toHaveAttribute("href", "/topics/safety");
+  await page.goto("/topics/safety");
+  await expect(page.locator(".sf-cards")).toContainText("3.94 V 이상");
+  await expect(page.locator("#ref-S6")).toContainText("국립소방연구원");
+});
+
+/* 2주차 페이지에 넣을 그림(CRate · ColdCurves · Gauges · PackBuilder)의 조작 검사. 그 페이지가 생기면 주소를 바꾸고 skip을 푼다 */
+test.describe.skip("2주차에 쓸 그림", () => {
+  test("C-rate 조작", async ({ page }) => {
+    await page.goto("/basics/battery");
+    await page.getByRole("button", { name: /^100 Ah/ }).click();
+    await page.locator(".bs-rate .rows button", { hasText: "0.5C" }).click();
+    await expect(page.locator(".bs-rate .out")).toContainText("2시간");
+    await expect(page.locator(".bs-rate .out .big")).toHaveText("50 A");
+  });
+
+  test("온도 곡선 · 용량 지표 조작", async ({ page }) => {
+    await page.goto("/basics/battery");
+    await page.getByRole("slider", { name: "꺼낸 용량" }).fill("2600");
+    await expect(page.locator(".bs-ct tbody tr").nth(3)).toContainText("이미 멈춤");
+    await page.getByRole("button", { name: /^전류를 바꾸면/ }).click();
+    await expect(page.locator(".bs-ct tbody th").nth(3)).toHaveText("30 A");
+    await page.getByRole("slider", { name: /꺼내 쓴 양/ }).fill("0");
+    await expect(page.locator(".bs-g3 dd").first()).toHaveText("100 %");
+    await expect(page.locator(".bs-g3 .soh dd")).toHaveText("66 %");
+  });
+
+  test("직렬 · 병렬 단추로 하나씩", async ({ page }) => {
+    await page.goto("/basics/battery");
+    await page.getByRole("button", { name: "직렬 하나 줄이기" }).click();
+    await expect(page.locator(".bs-pk .pc")).toHaveCount(6);
+    await page.getByRole("button", { name: "병렬 하나 늘리기" }).click();
+    await expect(page.locator(".bs-pk .pc")).toHaveCount(9);
+  });
+
+  test("직렬 · 병렬 조작", async ({ page }) => {
+    await page.goto("/basics/battery");
+    await page.getByRole("button", { name: /^직렬 4/ }).click();
+    await page.getByRole("button", { name: "셀 하나 끊어 보기" }).click();
+    await expect(page.locator(".bs-out .k-v")).toContainText("0.0 V");
+    await page.getByRole("button", { name: "모두 되돌리기" }).click();
+    await page.getByRole("button", { name: /^해부도 팩/ }).click();
+    await expect(page.locator(".bs-pk .pc")).toHaveCount(192);
+    await expect(page.locator(".bs-out .k-v dd")).toHaveText("342 V");
+  });
+
+  for (const theme of ["light", "dark"])
+    test(`셀 묶음의 글자도 대비를 지킨다: 끊긴 셀, 모듈 이름 (${theme})`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem("rc-theme", t), theme);
+      await page.goto("/basics/battery");
+      for (const pick of [/^셀 하나 1S1P/, /^해부도 팩/]) {
+        await page.getByRole("button", { name: pick }).click();
+        await page.getByRole("button", { name: "셀 하나 끊어 보기" }).click();
+        await expect(page.locator(".bs-pk .is-cut")).toHaveCount(1);
+        await wake(page);
+        expect((await lowContrast(page)).map((l) => `${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
+      }
+    });
 });

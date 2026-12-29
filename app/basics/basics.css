@@ -203,7 +203,7 @@
   .bs-rate .rows button { grid-template-columns: 48px minmax(0, 1fr) 84px; padding: 0 6px; }
 }
 
-/* 2-3 내부 저항 · 2-4 온도 곡선 · 2-5 용량 지표 */
+/* 2-3 내부 저항(.bs-load) · 2주차에 쓸 온도 곡선(.bs-cold)과 용량 지표(.bs-tank · .bs-tk · .bs-g3) */
 .bs { --b-c0: #1f2d5c; --b-c1: #2f55d4; --b-c2: #1d83b8; --b-c3: #128a86; }
 [data-theme="dark"] .bs { --b-c0: #e6ebf5; --b-c1: #8fb0ff; --b-c2: #5fc0ee; --b-c3: #4fd0c4; }
 .bs-load, .bs-cold { margin-top: 8px; }
@@ -279,10 +279,6 @@
 .bs-shapes tbody th { font-size: 14px; font-weight: 700; line-height: 1.8; color: var(--rc-sub); }
 .bs-shapes td { font-size: 15px; line-height: 1.7; }
 .bs-shapes em { display: none; }
-.bs-shapes .bar-w { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; }
-.bs-shapes .bar-w b { font-weight: 800; color: var(--ism-color-foreground); }
-.bs-shapes .bar-t { height: 12px; border-radius: 2px; background: var(--ism-color-surface); }
-.bs-shapes .bar-t i { display: block; height: 100%; border-radius: 2px; background: var(--b-li); }
 .bs-shapes figcaption { margin-top: 16px; font-size: 13px; line-height: 1.7; color: var(--rc-sub); }
 .bs-shapes .pic { display: block; max-width: 320px; margin: 0 0 6px -6px; }
 .bs-shapes .pic img { display: block; height: auto; }
@@ -302,7 +298,7 @@
 .bs-step button:disabled { opacity: 0.45; cursor: default; background: none; }
 .bs-cut { min-height: 44px; padding: 6px 18px; border: 1.5px solid var(--rc-ctl); border-radius: var(--r-btn); font-size: 15px; font-weight: 700; color: var(--ism-color-foreground); }
 .bs-cut:hover { background: var(--rc-tint); }
-/* 3-2 셀 묶음: 셀 그림 위에 금속판 · 전선을 얹는다 */
+/* 2주차에 쓸 셀 묶음: 셀 그림 위에 금속판 · 전선을 얹는다 */
 .bs-pk .pc { cursor: pointer; }
 .bs-pk .shd { fill: url(#bs-shd); }
 .bs-pk .can { fill: url(#bs-can); }
@@ -384,14 +380,6 @@
 .bs-haz h4 { margin: 4px 0 0; font-size: 18px; font-weight: 800; color: var(--ism-color-foreground); }
 .bs-haz p { margin-top: 4px; font-size: 15px; line-height: 1.7; }
 .bs-haz .go { font-weight: 700; color: var(--ism-color-foreground); }
-.bs-vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; margin-top: 20px; border-radius: var(--r-panel); overflow: hidden; }
-.bs-vs > div { padding: 22px 26px 24px; background: var(--rc-panel); }
-.bs-vs .hi { background: var(--b-red-bg); }
-.bs-vs .v { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; color: var(--ism-color-foreground); }
-.bs-vs .v small { font-size: 17px; letter-spacing: 0; }
-.bs-vs b { display: block; margin-top: 6px; font-size: 17px; color: var(--ism-color-foreground); }
-.bs-vs .hi b { color: var(--b-red); }
-.bs-vs span { font-size: 15px; line-height: 1.7; }
 .bs-chk { margin-top: 0; }
 .bs-chk .n { font-size: 15px; font-weight: 600; color: var(--rc-sub); }
 .bs-chk .n b { font-size: 26px; font-weight: 800; color: var(--ism-color-foreground); }
@@ -509,4 +497,4 @@
   .bs-emg, .bs-next { grid-template-columns: minmax(0, 1fr); }
   .bs-emg .e2 { order: -1; }
 }
-@media (max-width: 480px) { .bs-vs { grid-template-columns: minmax(0, 1fr); } .bs-haz { gap: 24px 18px; } }
+@media (max-width: 480px) { .bs-haz { gap: 24px 18px; } }
