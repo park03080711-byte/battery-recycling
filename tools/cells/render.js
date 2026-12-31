@@ -1,4 +1,4 @@
-/* 셀 그림 렌더 → public/basics/cell-*.webp(그림 3-1 · 3-2), haz-*.webp(4절), tank.webp(그림 1-2), data/basics/cells.json(가로세로)
+/* 셀 그림 렌더 → public/basics/cell-*.webp(그림 3-1), why-*.webp(그림 3-2), haz-*.webp(4절), tank.webp(그림 1-2), size.webp(그림 2-1), data/basics/cells.json(가로세로)
    실행: node tools/cells/render.js [장면 …] (저장소 맨 위에서, playwright와 sharp 필요) */
 const http = require("http");
 const fs = require("fs");
@@ -22,12 +22,17 @@ const SCENES = {
   pou: [[640, 440], 40, [200, 30, 1060, 810], 640],
   side: [[560, 166], 16, null, 660],
   tank: [[520, 330], 16, null, 520],
+  size: [[760, 460], 64, null, 900],
+  // 그림 3-2: 원통형(왼쪽) · 각형(오른쪽)을 나란히
+  fit: [[500, 290], 96, [0, 30, 1000, 520], 1000],
+  push: [[500, 290], 96, [0, 30, 1000, 520], 1000],
+  cool: [[500, 290], 96, [0, 30, 1000, 520], 1000],
   over: haz(14),
   short: haz(-28),
   hit: haz(-44),
   heat: haz(84),
 };
-const FILE = { cyl: "cell-cyl", pri: "cell-pri", pou: "cell-pou", side: "cell-side", tank: "tank", over: "haz-over", short: "haz-short", hit: "haz-hit", heat: "haz-heat" };
+const FILE = { cyl: "cell-cyl", pri: "cell-pri", pou: "cell-pou", side: "cell-side", tank: "tank", size: "size", fit: "why-fit", push: "why-push", cool: "why-cool", over: "haz-over", short: "haz-short", hit: "haz-hit", heat: "haz-heat" };
 const JSON_AT = "data/basics/cells.json";
 
 /** 불투명도가 min을 넘는 화소가 차지하는 자리 */
@@ -57,7 +62,7 @@ srv.listen(3212, "127.0.0.1", async () => {
     await p.waitForFunction(() => document.title === "ok", null, { timeout: 400000 });
     const png = await p.screenshot({ omitBackground: true });
     if (process.env.RAW) fs.writeFileSync(path.join(process.env.RAW, `${k}.png`), png);
-    const [left, top, width, height] = cut || (await solid(png, k === "tank" ? 40 : 120));
+    const [left, top, width, height] = cut || (await solid(png, k === "tank" ? 40 : k === "size" ? 7 : 120));
     const up = Math.max(0, -top); // 그림 위로 모자란 만큼 투명하게 덧댄다
     const src = up ? await sharp(png).extend({ top: up, background: "#0000" }).png().toBuffer() : png;
     const r = await sharp(src).extract({ left, top: top + up, width, height }).resize(out).webp({ quality: 84, alphaQuality: 90 }).toFile(`public/basics/${FILE[k]}.webp`);
@@ -67,6 +72,16 @@ srv.listen(3212, "127.0.0.1", async () => {
       const at = await p.evaluate(() => ({ lv: window.at(1.35, 0, 0), bot: window.at(0, -1.02, 1.35), l: window.at(-1.35, 0, 0), r: window.at(1.35, 0, 0) }));
       const X = (v) => +((v * 2 - left) / width).toFixed(4), Y = (v) => +((v * 2 - top) / height).toFixed(4);
       size.tankAt = { lv: Y(at.lv[1]), bot: Y(at.bot[1]), l: X(at.l[0]), r: X(at.r[0]) };
+    }
+    // 크기 비교: 두 셀의 양 끝과 굵기를 그림 좌표(0~1)로 — 치수선을 그릴 때 쓴다
+    if (k === "size") {
+      const at = await p.evaluate(() => {
+        // 카메라가 e만큼 내려다볼 때 누운 원통의 위 · 아래 테두리
+        const e = Math.atan2(13.5 - 0.46, 30.8 - 0.9), C = Math.cos(e), S = Math.sin(e);
+        const top = (x, r, z) => window.at(x, r + r * C, z - r * S), low = (x, r, z) => window.at(x, r - r * C, z + r * S);
+        return { l: top(-3.25, 0.912, -1.05), r: top(3.25, 0.912, -1.05), rl: low(3.25, 0.912, -1.05), al: low(-3.25, 0.7125, 3.15), ar: low(1.8, 0.7125, 3.15) };
+      });
+      size.sizeAt = Object.fromEntries(Object.entries(at).map(([n, v]) => [n, [+((v[0] * 2 - left) / width).toFixed(4), +((v[1] * 2 - top) / height).toFixed(4)]]));
     }
     console.log(k, r.width, r.height, `${Math.round(r.size / 1024)} KB`);
     await p.close();

@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { CATHODES, N_ION, arrived, progress } from "../components/basics/ion";
-import { CD, CV_FILL, EFF, T_ALL, at, hms } from "../components/basics/charge";
+import { CD, CV_FILL, EFF, T_ALL, T_CHG, T_USE, at, hms } from "../components/basics/charge";
+import { STEPS, TESTS, T_AXIS, pace } from "../components/basics/heat";
+import { CORE, PACK, SWELL, mm, pct } from "../components/basics/why";
 import { CELL_AH, CELL_V, pack, place } from "../components/basics/pack";
 import { OCV, R_IN, SETS, drop, gauges, heat, vAt } from "../components/basics/load";
 import { lowContrast, wake } from "./contrast";
@@ -69,14 +71,143 @@ test("충전 · 방전 기록: 원본 용량과 맞고, 4.2 V에서 정전압으
   expect(EFF).toBeCloseTo(0.86, 2);
   expect(at(T_ALL).fill).toBeCloseTo(0, 6);
   expect(hms(1 / 0.75)).toBe("1시간 20분");
+  // 에너지 = 전압 × 전류를 시간으로 더한 값. 60초로 줄인 점으로 다시 더해도 원본 적분과 1 % 안
+  for (const run of [CD.charge, CD.discharge]) {
+    const sum = run.pts.slice(1).reduce((a, p, k) => a + (((p[1] * p[2] + run.pts[k][1] * run.pts[k][2]) / 2) * (p[0] - run.pts[k][0])) / 3600, 0);
+    expect(Math.abs(sum / run.wh - 1)).toBeLessThan(0.01);
+    expect(run.pts.at(-1)![5]).toBeCloseTo(run.wh, 2);
+  }
+  expect(at(T_CHG).wh).toBeCloseTo(7.63, 2);
+  // 셀 온도: 쓰는 동안 24.7 → 38.9 °C
+  expect(T_USE[0]).toBeCloseTo(24.7, 1);
+  expect(T_USE[1]).toBeCloseTo(38.9, 1);
 });
 
 test("충전 곡선 조작", async ({ page }) => {
   await page.goto("/basics/battery");
+  const read = page.locator(".bs-read");
   await page.getByRole("button", { name: "방전", exact: true }).click();
-  await expect(page.locator(".bs-read h4")).toContainText("방전");
-  await expect(page.locator(".bs-read .k-i dd")).toHaveText("2.01 A");
+  await expect(read.locator("h4")).toContainText("방전");
+  await expect(read.locator(".k-i dd")).toHaveText("2.01 A");
+  await expect(read.locator(".k-e dt")).toHaveText("꺼낸 에너지");
+  await page.getByRole("button", { name: "거의 빔" }).click();
+  await expect(read.locator(".k-c dd")).toHaveText(/3\d\.\d\s°C/);
+  await page.getByRole("button", { name: "정전압", exact: true }).click();
+  await expect(read.locator(".k-e dt")).toHaveText("넣은 에너지");
+  // 무엇을 어디서 잰 기록인지
+  await expect(page.locator(".bs-test dt")).toHaveText(["충전한 것", "실험한 곳", "한 번의 순서", "되풀이"]);
+  await expect(page.locator(".bs-test")).toContainText("NASA 에임스 연구센터");
+  await expect(page.locator(".bs-find > li")).toHaveCount(4);
 });
+
+test("열폭주: 온도를 고르면 셀 속 그림 · 이름표 · 설명이 함께 바뀐다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const fig = page.locator(".bs-tr");
+  await fig.scrollIntoViewIfNeeded();
+  await expect(fig.locator(".bs-seg button")).toHaveText(STEPS.map((x) => `${x.b} ${x.s}`));
+  for (const [k, x] of STEPS.entries()) {
+    await fig.getByRole("button", { name: x.s }).click();
+    await expect(fig.locator('.bs-seg [aria-pressed="true"]')).toContainText(x.s);
+    await expect(fig.locator(".say")).toContainText(x.h);
+    await expect(fig.locator(".tag")).toHaveText(x.tag);
+    // 보이는 그림은 하나이고, 그 단계의 것이며, 실제로 받아졌다
+    await expect(fig.locator("picture.on")).toHaveCount(1);
+    await expect(fig.locator("picture").nth(k)).toHaveCSS("opacity", "1");
+    await expect.poll(() => fig.locator("picture.on img").evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth && i.currentSrc.match(/heat-(\d)/)?.[1])).toBe(String(k));
+    // 이름표와 가리키는 선이 그림 밖으로 나가지 않는다
+    const [pic, tag, tip] = await fig.locator(".pic").evaluate((el) => {
+      const t = el.querySelector(".tag")!;
+      const r = (e: Element) => (({ left, right, top, bottom }) => ({ left, right, top, bottom }))(e.getBoundingClientRect());
+      return [r(el), r(t), r(t).bottom + parseFloat(getComputedStyle(t, "::after").height)] as const;
+    });
+    expect(tag.left).toBeGreaterThan(pic.left);
+    expect(tag.right).toBeLessThan(pic.right);
+    expect(tip).toBeLessThan(pic.bottom);
+  }
+});
+
+test("가열 실험: 막대가 눈금의 온도와 맞고, 값이 막대 옆에 있다", async ({ page }) => {
+  expect(TESTS.map((x) => [x.id, x.on, x.max, pace(x.rate)])).toEqual([
+    ["NMC", 91, 731, "1초에 126\u00a0°C"],
+    ["LMO", 91, 581, "1초에 21\u00a0°C"],
+    ["LFP", 90, 259, "1분에 3\u00a0°C"],
+  ]);
+  await page.goto("/basics/battery");
+  const rows = page.locator(".bs-arc .r");
+  await expect(rows).toHaveCount(TESTS.length);
+  const got = await rows.evaluateAll((rs) =>
+    rs.map((r) => {
+      const t = r.querySelector(".trk")!,
+        b = t.querySelector("i")!.getBoundingClientRect(),
+        s = t.querySelector("strong")!.getBoundingClientRect(),
+        a = t.getBoundingClientRect(),
+        x0 = a.left + (t as HTMLElement).clientLeft,
+        w = t.clientWidth;
+      return { on: (b.left - x0) / w, max: (b.right - x0) / w, gap: s.left - b.right, over: s.right - a.right };
+    }),
+  );
+  got.forEach((g, i) => {
+    expect(Math.abs(g.on * T_AXIS - TESTS[i].on)).toBeLessThan(3);
+    expect(Math.abs(g.max * T_AXIS - TESTS[i].max)).toBeLessThan(3);
+    expect(g.gap).toBeGreaterThan(0);
+    expect(g.over).toBeLessThanOrEqual(0);
+  });
+});
+
+test("각형은 왜 그럴까: 원통형과 나란히 놓은 그림 셋과 논문의 값", async ({ page }) => {
+  // 표시하는 값: 반올림은 화면에서만
+  expect([pct(PACK.flat), pct(PACK.cyl), mm(SWELL.fresh), mm(SWELL.used)]).toEqual(["73\u00a0%", "36\u00a0%", "21.4\u00a0mm", "28.7\u00a0mm"]);
+  await page.goto("/basics/battery");
+  const items = page.locator(".bs-why > ul > li");
+  await expect(items.locator("h4")).toHaveText(["좋은 점 꽉 들어차요", "약한 점 옆면이 부풀어요", "약한 점 가운데가 늦게 식어요"]);
+  for (let k = 0; k < 3; k++) {
+    const x = items.nth(k);
+    await x.scrollIntoViewIfNeeded();
+    await expect(x.locator(".two b")).toHaveText(["원통형", "각형"]);
+    await expect(x.locator("dt")).toHaveText(["그래서", "실제로"]);
+    await expect.poll(() => x.locator("img").evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(1000);
+  }
+  await expect(items.nth(0)).toContainText(`평균 ${pct(PACK.flat)}, 원통형이 ${pct(PACK.cyl)}`);
+  await expect(items.nth(1)).toContainText(`새 셀은 ${mm(SWELL.fresh)}, 1,900번 쓴 셀은 ${mm(SWELL.used)}`);
+  await expect(items.nth(2)).toContainText(`${CORE.diff}\u00a0°C까지 높았고, 과충전 실험에서는 속에 넣은 센서가 겉보다 ${CORE.lead}초 먼저`);
+  // 넓은 화면에서는 세 칸의 제목 · 이유 · 그래서가 같은 높이에서 시작한다
+  if (page.viewportSize()!.width > 1000)
+    for (const q of ["h4", ".why", "dl"]) {
+      const tops = await items.locator(q).evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().top)));
+      expect(new Set(tops).size, q).toBe(1);
+    }
+});
+
+test("좁은 폭에서도 시험 카드 · 열폭주 그림의 글자가 넘치지 않는다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  for (const width of [320, 360, 760, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    const bad = await page.evaluate(() => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const all = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
+      const out: string[] = [];
+      if (document.documentElement.scrollWidth > innerWidth) out.push("가로 넘침");
+      for (const b of all(".bs-tr .bs-seg button")) if (b.scrollWidth > b.clientWidth + 1 || box(b).height > 60) out.push(`버튼 ${b.textContent}`);
+      for (const r of all(".bs-arc .r")) if (box(r.querySelector("strong")!).right > box(r.querySelector(".trk")!).right) out.push(`값 ${r.textContent}`);
+      const card = box(document.querySelector(".bs-test svg")!);
+      for (const t of document.querySelectorAll(".bs-test svg text")) if (box(t).right > card.right + 0.5 || box(t).top < card.top - 0.5 || box(t).bottom > card.bottom + 0.5) out.push(`치수 ${t.textContent}`);
+      return out;
+    });
+    expect(bad, `${width}px`).toEqual([]);
+  }
+});
+
+for (const theme of ["light", "dark"])
+  test(`열폭주 다섯 단계 모두 대비를 지킨다 (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("rc-theme", t), theme);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/basics/battery");
+    await wake(page);
+    for (const x of STEPS) {
+      await page.locator(".bs-tr").getByRole("button", { name: x.s }).click();
+      expect((await lowContrast(page)).map((l) => `${x.b}: ${l.sig} "${l.text}" ${l.ratio}`)).toEqual([]);
+    }
+  });
 
 test("직렬 · 병렬 계산: 약한 묶음이 용량을 정하고, 묶음이 통째로 끊기면 멈춘다", () => {
   expect(CELL_V).toBeCloseTo(3.56, 2);
@@ -193,11 +324,10 @@ test("전압 눈금 · 한 줄 정리 · 마지막 표", async ({ page }) => {
   await page.goto("/basics/battery");
   await expect(page.locator(".bs-ru li b")).toHaveText(["2.5 V", "2.7 V", "3.56 V", "3.6 V", "3.84 V", "4.2 V"]);
   await expect(page.locator(".bs-key")).toHaveCount(4);
-  await expect(page.locator(".bs-tr ol li")).toHaveCount(4);
   await expect(page.locator(".bs-sum tbody tr")).toHaveCount(3);
   // 그림 번호가 빠지거나 겹치지 않는다
   const nums = await page.locator(".bs figcaption").evaluateAll((els) => els.map((e) => e.textContent!.match(/그림 (\d-\d)/)?.[1]).filter(Boolean));
-  expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "3-1", "4-1"]);
+  expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "3-1", "3-2", "4-1", "4-2"]);
 });
 
 test("그림 1-2: 수면이 전위 눈금과 맞고, 양극을 바꾸면 따라 움직인다", async ({ page }) => {
