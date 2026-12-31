@@ -399,6 +399,43 @@
 }
 @media (max-width: 400px) { .bs-bar a { font-size: 14px; } }
 
+/* 3-2 각형은 왜 그럴까 — 세 칸의 그림 · 제목 · 이유 · 그래서를 같은 줄에 맞춘다 */
+.bs { --b-ok: #14735a; --b-weak: #9a5200; }
+[data-theme="dark"] .bs { --b-ok: #7fd8b8; --b-weak: #ffbf73; }
+@media print { [data-theme="dark"] .bs { --b-ok: #14735a; --b-weak: #9a5200; } }
+.bs-why { margin: 20px 0 0; }
+.bs-why > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+.bs-why > ul > li { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; min-width: 0; }
+.bs-why img { display: block; width: 100%; height: auto; }
+.bs-why .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 2px; font-size: 14px; line-height: 1.5; text-align: center; color: var(--rc-sub); }
+.bs-why .two b { display: block; font-size: 16px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-why .key { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--rc-sub); }
+.bs-why .key li { display: flex; align-items: center; gap: 7px; }
+.bs-why .key li::before { content: ""; width: 14px; height: 14px; border-radius: 3px; background: var(--c); }
+.bs-why .k-gap { --c: #6cc0ff; } .bs-why .k-gas { --c: #ffcf70; } .bs-why .k-air { --c: #4aa3ff; } .bs-why .k-hot { --c: linear-gradient(90deg, #4a2391, #e1494f 45%, #fb9a2c 70%, #fff2a6); }
+.bs-why .key .k-was::before { width: 22px; height: 0; border-top: 3px dashed var(--ism-color-foreground); border-radius: 0; background: none; }
+.bs-why .key .k-hot::before { width: 34px; }
+.bs-why h4 { margin: 20px 0 0; font-size: 20px; font-weight: 800; line-height: 1.4; color: var(--ism-color-foreground); }
+.bs-why h4 small { display: block; font-size: 14px; font-weight: 800; }
+.bs-why .ok { color: var(--b-ok); } .bs-why .no { color: var(--b-weak); }
+.bs .bs-why .why { margin-top: 6px; font-size: 16px; line-height: 1.75; }
+.bs-why dl { margin-top: 14px; }
+.bs-why dl > div { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 12px; padding: 9px 0; border-top: 1px solid var(--b-line); font-size: 15px; line-height: 1.7; }
+.bs-why dt { font-weight: 800; color: var(--ism-color-foreground); }
+.bs-why dd { margin: 0; }
+.bs-why dd a { color: var(--rc-link); font-weight: 700; }
+.bs-why figcaption { max-width: 62em; margin-top: 18px; font-size: 13px; line-height: 1.7; color: var(--rc-sub); }
+@media (max-width: 1000px) {
+  .bs-why > ul { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .bs-why > ul > li { grid-row: auto; grid-template: auto auto auto 1fr / minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px; }
+  .bs-why .pic { grid-row: 1 / span 4; }
+  .bs-why h4 { margin-top: 0; }
+}
+@media (max-width: 620px) {
+  .bs-why > ul > li { display: block; }
+  .bs-why h4 { margin-top: 16px; }
+}
+
 /* ── 4. 안전 수칙 ── 빨강은 이 절에서만 */
 .bs { --b-red: #b3261e; --b-red-bg: #fdefed; }
 [data-theme="dark"] .bs { --b-red: #ff9d92; --b-red-bg: #351a1b; }

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { CATHODES, N_ION, arrived, progress } from "../components/basics/ion";
 import { CD, CV_FILL, EFF, T_ALL, T_CHG, T_USE, at, hms } from "../components/basics/charge";
 import { STEPS, TESTS, T_AXIS, pace } from "../components/basics/heat";
+import { CORE, PACK, SWELL, mm, pct } from "../components/basics/why";
 import { CELL_AH, CELL_V, pack, place } from "../components/basics/pack";
 import { OCV, R_IN, SETS, drop, gauges, heat, vAt } from "../components/basics/load";
 import { lowContrast, wake } from "./contrast";
@@ -153,6 +154,30 @@ test("가열 실험: 막대가 눈금의 온도와 맞고, 값이 막대 옆에 
   });
 });
 
+test("각형은 왜 그럴까: 원통형과 나란히 놓은 그림 셋과 논문의 값", async ({ page }) => {
+  // 표시하는 값: 반올림은 화면에서만
+  expect([pct(PACK.flat), pct(PACK.cyl), mm(SWELL.fresh), mm(SWELL.used)]).toEqual(["73\u00a0%", "36\u00a0%", "21.4\u00a0mm", "28.7\u00a0mm"]);
+  await page.goto("/basics/battery");
+  const items = page.locator(".bs-why > ul > li");
+  await expect(items.locator("h4")).toHaveText(["좋은 점 꽉 들어차요", "약한 점 옆면이 부풀어요", "약한 점 가운데가 늦게 식어요"]);
+  for (let k = 0; k < 3; k++) {
+    const x = items.nth(k);
+    await x.scrollIntoViewIfNeeded();
+    await expect(x.locator(".two b")).toHaveText(["원통형", "각형"]);
+    await expect(x.locator("dt")).toHaveText(["그래서", "실제로"]);
+    await expect.poll(() => x.locator("img").evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBe(1000);
+  }
+  await expect(items.nth(0)).toContainText(`평균 ${pct(PACK.flat)}, 원통형이 ${pct(PACK.cyl)}`);
+  await expect(items.nth(1)).toContainText(`새 셀은 ${mm(SWELL.fresh)}, 1,900번 쓴 셀은 ${mm(SWELL.used)}`);
+  await expect(items.nth(2)).toContainText(`${CORE.diff}\u00a0°C까지 높았고, 과충전 실험에서는 속에 넣은 센서가 겉보다 ${CORE.lead}초 먼저`);
+  // 넓은 화면에서는 세 칸의 제목 · 이유 · 그래서가 같은 높이에서 시작한다
+  if (page.viewportSize()!.width > 1000)
+    for (const q of ["h4", ".why", "dl"]) {
+      const tops = await items.locator(q).evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().top)));
+      expect(new Set(tops).size, q).toBe(1);
+    }
+});
+
 test("좁은 폭에서도 시험 카드 · 열폭주 그림의 글자가 넘치지 않는다", async ({ page }) => {
   await page.goto("/basics/battery");
   for (const width of [320, 360, 760, 1024]) {
@@ -302,7 +327,7 @@ test("전압 눈금 · 한 줄 정리 · 마지막 표", async ({ page }) => {
   await expect(page.locator(".bs-sum tbody tr")).toHaveCount(3);
   // 그림 번호가 빠지거나 겹치지 않는다
   const nums = await page.locator(".bs figcaption").evaluateAll((els) => els.map((e) => e.textContent!.match(/그림 (\d-\d)/)?.[1]).filter(Boolean));
-  expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "3-1", "4-1", "4-2"]);
+  expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "3-1", "3-2", "4-1", "4-2"]);
 });
 
 test("그림 1-2: 수면이 전위 눈금과 맞고, 양극을 바꾸면 따라 움직인다", async ({ page }) => {

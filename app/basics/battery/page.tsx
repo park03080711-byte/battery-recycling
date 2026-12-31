@@ -8,6 +8,7 @@ import { ChargeCycle } from "@/components/basics/ChargeCycle";
 import { TestCard } from "@/components/basics/TestCard";
 import { CD, CV_FILL, EFF, T_CHG, T_USE, vAtFill } from "@/components/basics/charge";
 import { CellShapes } from "@/components/basics/CellShapes";
+import { PrismaticWhy } from "@/components/basics/PrismaticWhy";
 import { CELL_V } from "@/components/basics/pack";
 import { Hazards } from "@/components/basics/Hazards";
 import { SafetyCheck } from "@/components/basics/SafetyCheck";
@@ -249,6 +250,12 @@ export default function BatteryBasicsPage() {
             <p>속 재료가 같아도 담는 그릇이 달라요. 그릇에 따라 쌓는 법, 식히는 법, 나중에 뜯는 법까지 달라져요.</p>
             <CellShapes />
 
+            <h3 className="bs-h3">각형은 왜 그럴까</h3>
+            <p>
+              각형은 우유팩, 원통형은 음료 캔을 떠올리면 쉬워요. 각형은 네모난 상자라서 <b>꽉 들어차고, 옆면이 부풀고, 가운데가 늦게 식어요.</b>
+            </p>
+            <PrismaticWhy />
+
             <p className="bs-key">
               <b>한 줄 정리</b>
               <span>셀을 묶어 모듈을, 모듈을 묶어 팩을 만들어요. 셀의 겉모양이 달라도 속의 층은 같고, 팩이 되어도 셀마다 지켜봐야 해요.</span>
@@ -386,7 +393,7 @@ export default function BatteryBasicsPage() {
             </ul>
           </nav>
 
-          <RefsSection fold papers={[53, 106, 108, 109, 110, 111, 112]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "S1", "S2", "S3", "S4", "S5"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py, 그림 1-1의 장면은 tools/ion, 2-2는 tools/meter, 1-2 · 3-1과 2절 · 4절의 셀 그림은 tools/cells, 4-1은 tools/heat, 3절의 셀 · 모듈 · 팩 사진은 tools/anatomy에 있습니다." />
+          <RefsSection fold papers={[53, 106, 108, 109, 110, 111, 112, 113, 114, 115]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "S1", "S2", "S3", "S4", "S5"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py, 그림 1-1의 장면은 tools/ion, 2-2는 tools/meter, 1-2 · 3-1과 2절 · 4절의 셀 그림은 tools/cells, 4-1은 tools/heat, 3절의 셀 · 모듈 · 팩 사진은 tools/anatomy에 있습니다." />
         </div>
       </main>
       <Footer />

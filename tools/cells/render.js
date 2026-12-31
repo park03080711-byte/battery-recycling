@@ -1,4 +1,4 @@
-/* 셀 그림 렌더 → public/basics/cell-*.webp(그림 3-1 · 3-2), haz-*.webp(4절), tank.webp(그림 1-2), size.webp(그림 2-1), data/basics/cells.json(가로세로)
+/* 셀 그림 렌더 → public/basics/cell-*.webp(그림 3-1), why-*.webp(그림 3-2), haz-*.webp(4절), tank.webp(그림 1-2), size.webp(그림 2-1), data/basics/cells.json(가로세로)
    실행: node tools/cells/render.js [장면 …] (저장소 맨 위에서, playwright와 sharp 필요) */
 const http = require("http");
 const fs = require("fs");
@@ -23,12 +23,16 @@ const SCENES = {
   side: [[560, 166], 16, null, 660],
   tank: [[520, 330], 16, null, 520],
   size: [[760, 460], 64, null, 900],
+  // 그림 3-2: 원통형(왼쪽) · 각형(오른쪽)을 나란히
+  fit: [[500, 290], 96, [0, 30, 1000, 520], 1000],
+  push: [[500, 290], 96, [0, 30, 1000, 520], 1000],
+  cool: [[500, 290], 96, [0, 30, 1000, 520], 1000],
   over: haz(14),
   short: haz(-28),
   hit: haz(-44),
   heat: haz(84),
 };
-const FILE = { cyl: "cell-cyl", pri: "cell-pri", pou: "cell-pou", side: "cell-side", tank: "tank", size: "size", over: "haz-over", short: "haz-short", hit: "haz-hit", heat: "haz-heat" };
+const FILE = { cyl: "cell-cyl", pri: "cell-pri", pou: "cell-pou", side: "cell-side", tank: "tank", size: "size", fit: "why-fit", push: "why-push", cool: "why-cool", over: "haz-over", short: "haz-short", hit: "haz-hit", heat: "haz-heat" };
 const JSON_AT = "data/basics/cells.json";
 
 /** 불투명도가 min을 넘는 화소가 차지하는 자리 */

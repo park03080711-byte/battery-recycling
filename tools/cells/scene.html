@@ -1,4 +1,4 @@
-<!-- 배터리 기초의 셀 그림: 그림 3-1(cyl · pri · pou), 그림 3-2의 셀(side), 4절의 위험 넷(over · short · hit · heat), 그림 1-2의 물탱크(tank), 그림 2-1의 크기 비교(size). 실행: node tools/cells/render.js -->
+<!-- 배터리 기초의 셀 그림: 그림 3-1(cyl · pri · pou), 그림 3-2의 비교(fit · push · cool), 2주차 직렬 · 병렬 그림의 셀(side), 4절의 위험 넷(over · short · hit · heat), 그림 1-2의 물탱크(tank), 그림 2-1의 크기 비교(size). 실행: node tools/cells/render.js -->
 <!doctype html><meta charset=utf-8><style>body{margin:0;background:transparent}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type=module>
@@ -172,6 +172,71 @@ if(what==='size'){// 18650과 AA 건전지를 같은 눈금으로(1 = 10 mm). �
   mk(new T.CylinderGeometry(.27,.29,.12,60),steel,[0,L2/2+.04,0],[0,0,0],a);
   a.rotation.set(0,0,-Math.PI/2);a.position.set(-3.25+L2/2,R2,3.15);s.add(a);
   cam=[0,13.5,30.8];look=[.1,.46,.9];c.fov=14.4}
+// ───────── 그림 3-2: 원통형(왼쪽)과 각형(오른쪽)을 나란히 — fit 담기 · push 부풂 · cool 식히기
+const XL=-3.75,XR=3.75;
+/** 멀리서 좁게: 두 물건이 기울어 보이지 않게. e = 내려다보는 각(도), vw = 화면에 담는 너비 */
+const far=(e,vw,y=0,x=0)=>{const D=70,a=e*Math.PI/180;look=[x,y,0];cam=[x,y+D*Math.sin(a),D*Math.cos(a)];c.fov=2*Math.atan(vw*H/W/2/D)*180/Math.PI;KP.set(-3.6,15,4.2)};
+const oc=Math.cos,os=Math.sin;
+/** 가벼운 원통 셀(세워 놓기) */
+const canG={};function can(x,z,r,h){const G=canG[r+'/'+h]??={b:new T.CylinderGeometry(r,r,h-.14,80,1,true),t:new T.TorusGeometry(r-.05,.05,16,80),i:new T.RingGeometry(r*.44,r-.04,64),c:new T.CylinderGeometry(r*.4,r*.45,.13,48),f:new T.CircleGeometry(r,64)};
+  mk(G.b,teal,[x,h/2-.05,z]);mk(G.t,teal,[x,h-.12,z],[Math.PI/2,0,0]);mk(G.i,M(0xe4e7ec,.6,0),[x,h-.1,z],[-Math.PI/2,0,0]);mk(G.c,steel,[x,h-.05,z])}
+/** 가벼운 각형 셀(세워 놓기): 너비 w · 높이 h · 두께 d */
+const aluB=M(0xd3d7dd,.38,.72,{map:brushed('#b9c1cc','#96a0ae',true)}),aluL=M(0xd9dde3,.34,.72,{map:brushed('#c6cdd7','#a2acb8')}),blk=M(0x23272f,.55,0),posT=M(0xd2d8e0,.25,.85),negT=M(0xcf7a3e,.3,.85);
+function box(x,z,w,h,d){const g=new T.Group();mk(new RoundedBoxGeometry(w,h,d,6,.13),aluB,[0,h/2,0],[0,0,0],g);mk(new RoundedBoxGeometry(w-.16,.06,d-.16,4,.03),aluL,[0,h+.01,0],[0,0,0],g);
+  for(const[a,m]of[[-w*.34,posT],[w*.34,negT]]){mk(new RoundedBoxGeometry(w*.2,.08,d*.62,4,.03),blk,[a,h+.07,0],[0,0,0],g);mk(new RoundedBoxGeometry(w*.155,.2,d*.42,4,.04),m,[a,h+.17,0],[0,0,0],g)}
+  const v=mk(new T.TorusGeometry(.2,.014,8,60),M(0x7b8492,.5,.8),[0,h+.045,0],[Math.PI/2,0,0],g);v.scale.set(1.7,1,1);g.position.set(x,0,z);s.add(g);return g}
+/** 안이 네모난 상자 */
+function tray(x,a,b,h){const m=M(0x2c3341,.52,0,{clearcoat:.3,clearcoatRoughness:.4}),t=.16;mk(new RoundedBoxGeometry(a+2*t,.16,b+2*t,5,.07),m,[x,.08,0]);for(const q of[-1,1]){mk(new RoundedBoxGeometry(a+2*t,h,t,5,.06),m,[x,h/2,q*(b/2+t/2)]);mk(new RoundedBoxGeometry(t,h,b+2*t,5,.06),m,[x+q*(a/2+t/2),h/2,0])}
+  mk(new T.PlaneGeometry(a,b),new T.MeshBasicMaterial({color:0x6cc0ff,toneMapped:false}),[x,2.72,0],[-Math.PI/2,0,0])}
+/** 바닥에 누운 굵은 화살표: p에서 방향 a(라디안, x축 기준)로 길이 l */
+function arrow(p,a,l,m,w=.09){const g=new T.Group(),hl=w*3.4;mk(new T.CylinderGeometry(w,w,Math.max(.02,l-hl),28),m,[(l-hl)/2,0,0],[0,0,Math.PI/2],g);mk(new T.ConeGeometry(w*2.3,hl,36),m,[l-hl/2,0,0],[0,0,-Math.PI/2],g);g.position.set(...p);g.rotation.y=-a;s.add(g);return g}
+/** 감은 층을 위에서 본 무늬: 너비 w · 두께 d의 납작한 고리들. px = 1단위의 화소 */
+const windTex=(w,d,n,px=200)=>tex(Math.round(w*px),Math.round(d*px),(g,W0,H0)=>{const U=n*per,R0=H0/2;let a=U;g.fillStyle='#10141c';g.fillRect(0,0,W0,H0);for(let k=n;k--;)for(const[c0,b]of[...seq].reverse()){const rr=a/U*R0;g.fillStyle=c0;g.beginPath();g.roundRect(R0-rr,R0-rr,W0-2*(R0-rr),2*rr,rr);g.fill();a-=b}});
+if(what==='fit'){const XL=-3.35,XR=3.35,a=5.2,h=3.3;tray(XL,a,a,2.9);tray(XR,a,a,2.9);
+  const n=4,p=a/n;for(let i=0;i<n;i++)for(let k=0;k<n;k++)can(XL-a/2+p*(i+.5),-a/2+p*(k+.5),p/2-.012,h);
+  for(let k=0;k<n;k++)box(XR,-a/2+p*(k+.5),a-.03,h,p-.012);
+  far(68,13.4,1.55)}
+if(what==='push'){// 가운데 높이에서 잘라 위에서 본 셀. 각형의 두께 변화는 실측 비율(21.4 → 28.7 mm)
+  const XL=-2.95,XR=2.85,Hc=1.5,or=M(0xf26a1b,.42,0,{emissive:0xe2540a,emissiveIntensity:.4}),cutM=M(0xe6eaf0,.3,.6);
+  // 원통형: 둥근 통은 그대로
+  {const R=1.7,t=.11;mk(new T.CylinderGeometry(R,R,Hc,160,1,true),teal,[XL,Hc/2,0]);mk(new T.CylinderGeometry(R-t,R-t,Hc,160,1,true),steel,[XL,Hc/2,0]);mk(new T.RingGeometry(R-t,R,160),cutM,[XL,Hc,0],[-Math.PI/2,0,0]);
+    const D=2*(R-t-.02),q=new T.CircleGeometry(D/2,160);mk(q,M(0xffffff,.55,.05,{map:windTex(D,D,9,300)}),[XL,Hc-.05,0],[-Math.PI/2,0,0]);mk(new T.CylinderGeometry(.13,.13,.02,40),M(0x10141c,.8,0),[XL,Hc-.04,0]);
+    for(let i=0;i<8;i++){const b=i/8*Math.PI*2+Math.PI/8;arrow([XL+oc(b)*.48,Hc+.06,os(b)*.48],b,1.06,or,.075)}}
+  // 각형: 넓은 옆면이 가운데부터 밀려 나온다
+  {const w=5.4,d=1.9,rc=.3,t=.09,B=d*(28.69/21.37-1)/2,N=90;
+    const prof=(x,hw)=>{const u=Math.min(1,Math.abs(x)/hw);return(1-u*u)**2};
+    const con=(o,b)=>{const hw=w/2-o,hd=d/2-o,r0=Math.max(.02,rc-o),p=[];const cor=(cx,cz,a0)=>{for(let i=0;i<=10;i++){const q=a0+i/10*Math.PI/2;p.push([cx+oc(q)*r0,cz+os(q)*r0])}},line=(x0,z0,x1,z1,n)=>{for(let i=1;i<n;i++)p.push([x0+(x1-x0)*i/n,z0+(z1-z0)*i/n])};
+      cor(hw-r0,hd-r0,0);line(hw-r0,hd,-hw+r0,hd,N);cor(-hw+r0,hd-r0,Math.PI/2);line(-hw,hd-r0,-hw,-hd+r0,8);cor(-hw+r0,-hd+r0,Math.PI);line(-hw+r0,-hd,hw-r0,-hd,N);cor(hw-r0,-hd+r0,Math.PI*1.5);line(hw,-hd+r0,hw,hd-r0,8);
+      return p.map(([x,z])=>[x,z+Math.sign(z)*(Math.abs(z)>hd-r0*.2?1:0)*b*prof(x,w/2-.18)])};
+    const wall=(o,m)=>{const J=26,pos=[],idx=[];let n0=0;for(let j=0;j<=J;j++){const y=Hc*j/J,p=con(o,B*os(Math.PI/2*Math.min(1,y/Hc)));n0=p.length;for(const[x,z]of p)pos.push(x,y,z)}for(let j=0;j<J;j++)for(let i=0;i<n0;i++){const a=j*n0+i,b=j*n0+(i+1)%n0;idx.push(a,a+n0,b,b,a+n0,b+n0)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return mk(g,m,[XR,0,0])};
+    const out=M(0xb4bdc9,.34,.78);wall(0,out);wall(t,steel);
+    {const A=con(0,B),I=con(t,B),pos=[],idx=[],n=A.length;for(let i=0;i<n;i++)pos.push(A[i][0],0,A[i][1],I[i][0],0,I[i][1]);for(let i=0;i<n;i++){const a=2*i,b=2*((i+1)%n);idx.push(a,b,a+1,b,b+1,a+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();mk(g,cutM,[XR,Hc,0])}
+    // 가스가 찬 자리
+    {const I=con(t+.004,B),q=new T.Shape();I.forEach(([x,z],i)=>i?q.lineTo(x,-z):q.moveTo(x,-z));const g=new T.ShapeGeometry(q);const o=mk(g,new T.MeshBasicMaterial({color:0xffcf70,toneMapped:false}),[XR,Hc-.05,0],[-Math.PI/2,0,0]);o.castShadow=false}
+    // 속의 층은 거의 그대로
+    const dw=w-2*t-.12,dd=d-2*t-.03,sh=new T.Shape(),rr=dd/2;sh.moveTo(-dw/2+rr,-rr);sh.lineTo(dw/2-rr,-rr);sh.absarc(dw/2-rr,0,rr,-Math.PI/2,Math.PI/2);sh.lineTo(-dw/2+rr,rr);sh.absarc(-dw/2+rr,0,rr,Math.PI/2,Math.PI*1.5);
+    const g=new T.ExtrudeGeometry(sh,{depth:Hc-.05,bevelEnabled:false,curveSegments:40});g.rotateX(-Math.PI/2);mk(g,M(0x3a3550,.6,.1),[XR,0,0]);
+    const tg=new T.ShapeGeometry(sh,60),uv=tg.attributes.uv,ps=tg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,ps.getX(i)/dw+.5,ps.getY(i)/dd+.5);mk(tg,M(0xffffff,.55,.05,{map:windTex(dw,dd,7,260)}),[XR,Hc-.045,0],[-Math.PI/2,0,0]);
+    // 거품
+    const bub=new T.MeshPhysicalMaterial({color:0xfff3d6,roughness:.08,metalness:0,transparent:true,opacity:.75,clearcoat:1});for(let i=0;i<46;i++){const u=(rnd()*2-1)*.72,x=u*w/2,q=B*prof(x,w/2-.18),sg=i%2?1:-1,z=sg*(dd/2+.03+rnd()*Math.max(.01,q-.02)),rad=.03+rnd()*Math.min(.07,q*.28);if(q<.09)continue;mk(new T.SphereGeometry(rad,20,14),bub,[XR+x,Hc-.05,z]).castShadow=false}
+    // 새것일 때의 옆면 자리(점선)
+    const dash=new T.MeshBasicMaterial({color:0x1d2c4d,toneMapped:false});for(const z of[-d/2,d/2])for(let i=0;i<19;i++){const x=-w/2+.42+i*(w-.84)/18;mk(new T.BoxGeometry(.15,.03,.045),dash,[XR+x,Hc+.03,z]).castShadow=false}
+    for(const x of[-1.3,0,1.3])for(const z of[-1,1])arrow([XR+x,Hc+.09,z*.2],z*Math.PI/2,x?.96:1.1,or,.078)}
+  far(62,11.5,.72)}
+if(what==='cool'){// 가운데 높이에서 잘라 온도를 색으로(열화상처럼). 개념도
+  const IR=[[0,'#1c1f6b'],[.22,'#4a2391'],[.42,'#a02a86'],[.6,'#e1494f'],[.78,'#fb9a2c'],[1,'#fff2a6']];
+  const pal=(()=>{const e=document.createElement('canvas');e.width=256;e.height=1;const g=e.getContext('2d'),q=g.createLinearGradient(0,0,256,0);IR.forEach(([a,b])=>q.addColorStop(a,b));g.fillStyle=q;g.fillRect(0,0,256,1);return g.getImageData(0,0,256,1).data})();
+  const heat=(w,h,f)=>{const t=tex(w,h,(g)=>{const im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.max(0,Math.min(255,Math.round(f(x/(w-1)*2-1,y/(h-1)*2-1)*255)))*4,a=(y*w+x)*4;im.data[a]=pal[v];im.data[a+1]=pal[v+1];im.data[a+2]=pal[v+2];im.data[a+3]=255}g.putImageData(im,0,0)});return new T.MeshBasicMaterial({map:t,toneMapped:false,side:T.DoubleSide})};
+  const Hc=1.25,y0=.42,a=5.3,edge=M(0xdfe4eb,.32,.65);
+  // 원통형: 셀 사이로 바람이 지나간다
+  {const n=4,p=a/n,r0=.475;mk(new RoundedBoxGeometry(a+.5,.3,a+.5,5,.1),M(0x2c3341,.52,0,{clearcoat:.3}),[XL,.15,0]);const m=heat(256,256,(x,y)=>.5-.3*Math.min(1,x*x+y*y)+.02*os(Math.hypot(x,y)*60));
+    for(let i=0;i<n;i++)for(let k=0;k<n;k++){const x=XL-a/2+p*(i+.5),z=-a/2+p*(k+.5);mk(new T.CylinderGeometry(r0,r0,Hc,72,1,true),teal,[x,.3+Hc/2,z]);mk(new T.RingGeometry(r0-.045,r0,72),edge,[x,.3+Hc,z],[-Math.PI/2,0,0]);mk(new T.CircleGeometry(r0-.045,72),m,[x,.3+Hc-.005,z],[-Math.PI/2,0,0])}
+    const air=new T.MeshPhysicalMaterial({color:0x1c78e6,roughness:.35,metalness:0,emissive:0x0b5fd0,emissiveIntensity:.5,clearcoat:.4});for(let k=0;k<=n;k++){const z=-a/2+p*k;arrow([XL-a/2-.5,.3+Hc*.62,z],0,a+1.05,air,.085)}}
+  // 각형: 붙어 있어 가운데 열이 남는다. 바닥에 냉각판
+  {const n=4,p=a/n,w=a,plate=M(0x4f86c9,.34,.55,{clearcoat:.3});mk(new RoundedBoxGeometry(a+.5,.34,a+.5,5,.1),plate,[XR,.17,0]);for(const z of[-1.5,1.5]){mk(new T.CylinderGeometry(.15,.15,.7,32),plate,[XR+a/2+.5,.17,z],[0,0,Math.PI/2]);mk(new T.TorusGeometry(.16,.045,14,40),plate,[XR+a/2+.8,.17,z],[0,Math.PI/2,0])}
+    for(let k=0;k<n;k++){const zc=-a/2+p*(k+.5),m=heat(512,128,(x,y)=>{const Z=(zc+y*p/2)/(a/2);const big=(1-Z*Z)*(1-x**6*.55),own=1-y*y*.32;return .16+.84*Math.max(0,big)*own*(1-.12*x*x)});
+      mk(new RoundedBoxGeometry(w,Hc,p-.012,5,.1),aluB,[XR,.34+Hc/2,zc]);const q=mk(new T.PlaneGeometry(w-.14,p-.13),m,[XR,.34+Hc+.004,zc],[-Math.PI/2,0,0]);q.castShadow=false}}
+  far(58,15.0,.6,.16)}
 if(what==='tank'){// 그림 1-2의 물탱크(원통 유리 수조). 수면은 y = 0
   fl.visible=false;const R=1.35,top=.46,bot=-1.02,Rw=1.295,wb=bot+.1;
   const VS='varying vec3 n,e,q;void main(){n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);e=normalize(-m.xyz);q=position;gl_Position=projectionMatrix*m;}';
@@ -196,7 +261,7 @@ c.position.set(...cam);c.lookAt(...look);c.updateProjectionMatrix();
 // ───────── 빛을 조금씩 옮겨 여러 번 찍고 평균 낸다(부드러운 그림자)
 const bw=W*DPR,bh=H*DPR,acc=new Float32Array(bw*bh*4),px=new Uint8Array(bw*bh*4),gl=r.getContext();
 for(let i=0;i<NS;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/NS)*2.6;key.position.copy(KP).add(V(Math.cos(a)*q,Math.sin(a*1.7)*q*.4,Math.sin(a)*q));c.setViewOffset(W,H,(i%4)/4-.375,(Math.floor(i/4)%4)/4-.375,W,H);r.render(s,c);gl.readPixels(0,0,bw,bh,gl.RGBA,gl.UNSIGNED_BYTE,px);for(let j=0;j<acc.length;j++)acc[j]+=px[j]}
-const sm=(t)=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},FE=what==='side'||what==='tank'?1:110,edge=(x,y)=>sm((x+1)/FE)*sm((bw-x)/FE)*sm((bh-y)/FE);
+const sm=(t)=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},FE=what==='side'||what==='tank'?1:/^(fit|push|cool)$/.test(what)?26:110,edge=(x,y)=>sm((x+1)/FE)*sm((bw-x)/FE)*sm((bh-y)/FE);
 const e=document.createElement('canvas');e.width=bw;e.height=bh;e.style.cssText=`width:${W}px;height:${H}px`;const g2=e.getContext('2d'),im=g2.createImageData(bw,bh);
 for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const a=(y*bw+x)*4,b=((bh-1-y)*bw+x)*4,al=acc[b+3]/NS;im.data[a+3]=al*edge(x,y);if(al>0){const k=255/al/NS;im.data[a]=Math.min(255,acc[b]*k);im.data[a+1]=Math.min(255,acc[b+1]*k);im.data[a+2]=Math.min(255,acc[b+2]*k)}}
 g2.putImageData(im,0,0);document.body.append(e);document.title='ok';
