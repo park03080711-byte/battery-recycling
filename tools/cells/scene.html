@@ -1,4 +1,4 @@
-<!-- 배터리 기초의 셀 그림: 그림 3-1(cyl · pri · pou), 그림 3-2의 셀(side), 4절의 위험 넷(over · short · hit · heat), 그림 1-2의 물탱크(tank). 실행: node tools/cells/render.js -->
+<!-- 배터리 기초의 셀 그림: 그림 3-1(cyl · pri · pou), 그림 3-2의 셀(side), 4절의 위험 넷(over · short · hit · heat), 그림 1-2의 물탱크(tank), 그림 2-1의 크기 비교(size). 실행: node tools/cells/render.js -->
 <!doctype html><meta charset=utf-8><style>body{margin:0;background:transparent}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type=module>
@@ -162,6 +162,16 @@ if(what==='heat'){// 난로 앞에 둔 셀
   for(const y of[1.95,3.75]){const p=[];for(let i=0;i<=900;i++){const t=i/900;p.push(V(-3.9+7.8*t,y+.17*Math.sin(t*330),-1.15+.17*Math.cos(t*330)))}mk(new T.TubeGeometry(new T.CatmullRomCurve3(p),2600,.045,6),hotm).castShadow=false;mk(new T.CylinderGeometry(.06,.06,7.9,20),core,[0,y,-1.15],[0,0,Math.PI/2]).castShadow=false;for(let i=0;i<9;i++)spr(glow('255,120,40',.55),[-3.9+i*.975,y,-.95],2.0);for(const x of[-2.4,0,2.4]){const pl=new T.PointLight(0xff7a32,9,9,1.6);pl.position.set(x,y,-.4);s.add(pl)}}
   const bar=M(0xb9c1cc,.25,1);for(let i=0;i<10;i++)mk(new T.CylinderGeometry(.045,.045,4.5,14),bar,[-4.05+i*.9,2.82,-.42]);for(const y of[.62,5.02])mk(new T.CylinderGeometry(.06,.06,8.6,16),bar,[0,y,-.42],[0,0,Math.PI/2]);
   cam=[-1.5,8.2,23];look=[0,2.45,0];c.fov=22}
+if(what==='size'){// 18650과 AA 건전지를 같은 눈금으로(1 = 10 mm). 왼쪽 끝을 맞춘다
+  const wrap=teal.clone();wrap.color.set(0xffffff);
+  const print=(bg,ra,len,f)=>tex(2048,2048,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);const u=w/(2*Math.PI*ra),v=h/len;f((cu,cv,txt,px,col,wt=800)=>{g.save();g.translate(cu*w,(1-cv)*h);g.scale(u/200,v/200);g.rotate(-Math.PI/2);g.fillStyle=col;g.font=`${wt} ${px}px "Noto Sans CJK KR",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,0);g.restore()},(cv,lv,col)=>{g.fillStyle=col;g.fillRect(0,(1-cv)*h-lv*v/2,w,lv*v)})});
+  wrap.map=print('#1b636c',.912,6.37,(t)=>{const U=.915;t(U,.5,'18650',122,'#f2f9f9');t(U,.07,'−',130,'#f2f9f9',700);t(U,.92,'+',130,'#f2f9f9',700)});
+  const g=cell18650({sleeve:wrap});g.rotation.set(0,0,-Math.PI/2);g.position.set(0,.912,-1.05);s.add(g);
+  const R2=.7125,L2=4.95,a=new T.Group();const sl=M(0xffffff,.38,0,{clearcoat:.5,clearcoatRoughness:.25});sl.map=print('#d9dee6',R2,L2-.16,(t,band)=>{band(.93,.5,'#59657a');const U=.915;t(U,.45,'AA',104,'#39445a');t(U,.08,'−',104,'#39445a',700);t(U,.93,'+',104,'#f4f7fb',700)});
+  mk(new T.CylinderGeometry(R2,R2,L2-.16,160,1,true),sl,[0,0,0],[0,0,0],a);mk(new T.CylinderGeometry(R2-.03,R2-.03,L2-.06,120),steel,[0,0,0],[0,0,0],a);for(const y of[-1,1])mk(new T.TorusGeometry(R2-.04,.045,20,120),y>0?sl:steel,[0,y*(L2/2-.08),0],[Math.PI/2,0,0],a);
+  mk(new T.CylinderGeometry(.27,.29,.12,60),steel,[0,L2/2+.04,0],[0,0,0],a);
+  a.rotation.set(0,0,-Math.PI/2);a.position.set(-3.25+L2/2,R2,3.15);s.add(a);
+  cam=[0,13.5,30.8];look=[.1,.46,.9];c.fov=14.4}
 if(what==='tank'){// 그림 1-2의 물탱크(원통 유리 수조). 수면은 y = 0
   fl.visible=false;const R=1.35,top=.46,bot=-1.02,Rw=1.295,wb=bot+.1;
   const VS='varying vec3 n,e,q;void main(){n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);e=normalize(-m.xyz);q=position;gl_Position=projectionMatrix*m;}';

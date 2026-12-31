@@ -134,6 +134,7 @@ export const references: Reference[] = [
   { id: 109, group: "international", title: "From Cell to Battery System in BEVs: Analysis of System Packing Efficiency and Cell Types", authors: "Löbberding, Wessel, Offermanns, Kehrer, Rother, Heimes, Kampker", venue: "World Electric Vehicle Journal 11(4): 77 (2020)", affiliation: "RWTH Aachen University / Fraunhofer IPT", doi: "10.3390/wevj11040077" },
   { id: 110, group: "international", title: "Mechanism of the entire overdischarge process and overdischarge-induced internal short circuit in lithium-ion batteries", authors: "Guo, Lu, Ouyang, Feng", venue: "Scientific Reports 6: 30248 (2016)", affiliation: "칭화대학교", doi: "10.1038/srep30248" },
   { id: 111, group: "international", title: "Advances in Prevention of Thermal Runaway in Lithium-Ion Batteries", authors: "McKerracher, Guzman-Guemez, Wills, Sharkh, Kramer", venue: "Advanced Energy and Sustainability Research 2(5): 2000059 (2021)", affiliation: "University of Southampton / Helmut-Schmidt University", doi: "10.1002/aesr.202000059" },
+  { id: 112, group: "international", title: "Experimental Analysis of Thermal Runaway in 18650 Cylindrical Li-Ion Cells Using an Accelerating Rate Calorimeter", authors: "Lei, Zhao, Ziebert, Uhlmann, Rohde, Seifert", venue: "Batteries 3(2): 14 (2017)", affiliation: "Karlsruhe Institute of Technology", doi: "10.3390/batteries3020014" },
 ];
 
 export const refById = (id: number) => references.find((r) => r.id === id)!;

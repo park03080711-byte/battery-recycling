@@ -5,7 +5,8 @@ import Term from "@/components/Term";
 import TitleBlock from "@/components/TitleBlock";
 import { IonCell } from "@/components/basics/IonCell";
 import { ChargeCycle } from "@/components/basics/ChargeCycle";
-import { CD, CV_FILL, EFF, T_CHG, vAtFill } from "@/components/basics/charge";
+import { TestCard } from "@/components/basics/TestCard";
+import { CD, CV_FILL, EFF, T_CHG, T_USE, vAtFill } from "@/components/basics/charge";
 import { CellShapes } from "@/components/basics/CellShapes";
 import { CELL_V } from "@/components/basics/pack";
 import { Hazards } from "@/components/basics/Hazards";
@@ -150,9 +151,13 @@ export default function BatteryBasicsPage() {
               <span>2</span>충전과 방전
             </h2>
             <p>
-              충전기는 처음부터 끝까지 같은 힘으로 밀어 넣지 않아요. 앞에서는 <b>전류</b>를, 뒤에서는 <b>전압</b>을 붙잡아요. 이것을 정전류 · 정전압(CC-CV) 충전이라고 해요. 아래는 실제 셀 하나를 채우고 비운
-              기록이에요. 그래프를 짚어 보세요. <Cite src={["D1"]} />
+              충전으로 채우는 것은 전류나 전압이 아니라 <b>에너지</b>예요. 전류는 전하를 넣는 빠르기, 전압은 셀이 찰수록 올라가는 높이예요. 둘을 곱해 시간만큼 더하면 넣은 에너지(Wh)가 돼요. 이 에너지는 리튬이 음극으로 옮겨 간 상태로 셀 안에 남아요.
             </p>
+            <p>
+              충전기는 처음부터 끝까지 같은 힘으로 밀어 넣지 않아요. 앞에서는 <b>전류</b>를, 뒤에서는 <b>전압</b>을 일정하게 붙잡아요. 이것을 정전류 · 정전압(<span className="bs-nw">CC-CV</span>) 충전이라고 해요. 아래는 NASA가 배터리 셀 하나를 실제로 채우고 비우면서 잰
+              기록이에요. <Cite src={["D1"]} />
+            </p>
+            <TestCard />
             <ChargeCycle />
 
             <h3 className="bs-h3">기록에서 읽을 수 있는 것</h3>
@@ -173,6 +178,12 @@ export default function BatteryBasicsPage() {
                 <b>{pct(EFF)}&nbsp;%</b>
                 <span>
                   넣은 에너지 {CD.charge.wh.toFixed(2)}&nbsp;Wh 가운데 돌려받은 {CD.discharge.wh.toFixed(2)}&nbsp;Wh의 비율이에요. 셀 안의 저항 때문에 넣을 때는 전압이 높아지고 쓸 때는 낮아지는데, 그 차이는 대부분 열이 돼요(그림 2-3).
+                </span>
+              </li>
+              <li>
+                <b>{Math.round(T_USE[1] - T_USE[0])}&nbsp;°C</b>
+                <span>
+                  2&nbsp;A로 쓰는 동안 오른 셀 온도예요. {T_USE[0].toFixed(1)}&nbsp;°C에서 {T_USE[1].toFixed(1)}&nbsp;°C까지 따뜻해졌어요. 주로 셀 안의 저항에서 나온 열이에요.
                 </span>
               </li>
             </ul>
@@ -375,7 +386,7 @@ export default function BatteryBasicsPage() {
             </ul>
           </nav>
 
-          <RefsSection fold papers={[53, 106, 108, 109, 110, 111]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "S1", "S2", "S3", "S4", "S5"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py, 그림 1-1의 장면은 tools/ion, 2-2는 tools/meter, 1-2 · 3-1과 4절의 그림은 tools/cells, 3절의 셀 · 모듈 · 팩 사진은 tools/anatomy에 있습니다." />
+          <RefsSection fold papers={[53, 106, 108, 109, 110, 111, 112]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "S1", "S2", "S3", "S4", "S5"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py, 그림 1-1의 장면은 tools/ion, 2-2는 tools/meter, 1-2 · 3-1과 2절 · 4절의 셀 그림은 tools/cells, 4-1은 tools/heat, 3절의 셀 · 모듈 · 팩 사진은 tools/anatomy에 있습니다." />
         </div>
       </main>
       <Footer />

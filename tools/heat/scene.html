@@ -1,0 +1,90 @@
+<!-- 배터리 기초 그림 4-1: 뜨거워지는 셀 속(k = 0 평소 · 1 보호막 · 2 분리막 · 3 산소 · 4 이어짐). 실행: node tools/heat/render.js -->
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#0c111b}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as T from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const Q=new URLSearchParams(location.search),K=+(Q.get('k')||0),nar=Q.has('nar'),DPR=+(Q.get('d')||2);
+// 좁은 화면은 전극을 짧게 자른다. A = 음극 x 범위, C0 · C1 = 양극 x 범위
+const {W,H,A,C0,C1,FOV,LX}=nar?{W:760,H:620,A:[-3.72,-1.3],C0:1.3,C1:3.78,FOV:13.2,LX:.03}:{W:1240,H:560,A:[-5.57,-1.3],C0:1.3,C1:5.72,FOV:11.9,LX:.07};
+const hot=[0,.3,.55,.8,1][K];
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(DPR);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.08;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;document.body.append(r.domElement);
+const s=new T.Scene();s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.03).texture;s.environmentIntensity=.55-.12*hot;
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+let seed=23;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const tex=(w,h,f)=>{const e=document.createElement('canvas');e.width=w;e.height=h;f(e.getContext('2d'),w,h);const t=new T.CanvasTexture(e);t.colorSpace=T.SRGBColorSpace;return t};
+// 배경: 차가운 남색에서 달아오른 붉은색으로
+{const top=['#1a2536','#241f2c','#2b1c22','#33191a','#3d1710'][K],mid=['#101824','#17151f','#1c1219','#231113','#33130a'][K],bot=['#0a0f18','#0d0d15','#100b11','#150a0c','#1d0a06'][K];
+ s.background=tex(16,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,mid);q.addColorStop(.45,top);q.addColorStop(1,bot);g.fillStyle=q;g.fillRect(0,0,w,h)})}
+const c=new T.PerspectiveCamera(FOV,W/H,.1,100);c.position.set(nar?1.4:2.2,6.2,30);c.lookAt(LX,.12,0);
+const key=new T.DirectionalLight(0xfff1df,2.5-.5*hot);key.position.set(-5,11,9);key.castShadow=true;key.shadow.mapSize.set(4096,4096);Object.assign(key.shadow.camera,{left:-9,right:9,top:8,bottom:-8});key.shadow.bias=-.0004;key.shadow.normalBias=.02;s.add(key);
+const rim=new T.DirectionalLight(0x9fc0ff,2.4);rim.position.set(6,5,-7);s.add(rim);const fill=new T.DirectionalLight(0xbcd0ff,.7);fill.position.set(2,2,14);s.add(fill);
+const PL=(x,y,z,i,d=7,col=0xff7a2a)=>{const l=new T.PointLight(col,i,d,1.7);l.position.set(x,y,z);s.add(l)};
+const M=(color,rough,metal,x={})=>new T.MeshPhysicalMaterial({color,roughness:rough,metalness:metal,...x});
+const add=(g,m,p=[0,0,0],q=[0,0,0])=>{const o=new T.Mesh(g,m);o.position.set(...p);o.rotation.set(...q);o.castShadow=o.receiveShadow=true;s.add(o);return o};
+const inst=(g,m,list)=>{if(!list.length)return;const o=new T.InstancedMesh(g,m,list.length);list.forEach((x,i)=>o.setMatrixAt(i,x));o.castShadow=o.receiveShadow=true;s.add(o);return o};
+const at=(x,y,z,q=new T.Quaternion(),sc=V(1,1,1))=>new T.Matrix4().compose(V(x,y,z),q,sc);
+const eu=(a,b,d)=>new T.Quaternion().setFromEuler(new T.Euler(a,b,d));
+const glow=(col,a)=>tex(256,256,(g,w)=>{const q=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(.35,`rgba(${col},${a*.36})`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(0,0,w,w)});
+const spr=(t,x,y,z,sc,op=1,o={})=>{const m=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false,transparent:true,opacity:op,toneMapped:false,blending:T.AdditiveBlending,...o.m}));m.position.set(x,y,z);m.scale.set(sc*(o.sx||1),sc*(o.sy||1),1);m.renderOrder=o.ro||20;if(o.rot)m.material.rotation=o.rot;s.add(m);return m};
+const D=2.2,Y=[-2,-1,0,1,2].map(v=>v*1.02),up=V(0,1,0);
+const WARM=glow('255,122,36',.95),WHITE=glow('255,236,196',1);
+// ── 흑연: 벌집 판. 충전된 셀이라 층 사이에 리튬이 있다
+const bl=.4,hx=bl*Math.sqrt(3),atoms=[],bonds=[],[X0,X1]=A;
+for(const y of Y){const pts=[];const sag=K>=4?.1:0;for(let j=-6;j<7;j++)for(let i=0;i<9;i++){const x=X0+i*hx+(j&1?hx/2:0),z=j*bl*1.5;for(const dz of[0,bl]){const zz=z+dz-.2;if(x<=X1&&x>=X0-.01&&Math.abs(zz)<=D/2)pts.push([x,zz,y+Math.sin(x*2.1+y*3)*sag])}}
+ for(const[x,z,h]of pts)atoms.push(at(x,h,z));
+ for(let a=0;a<pts.length;a++)for(let b=a+1;b<pts.length;b++){const p=pts[a],q=pts[b],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bl*1.08){const v=V(q[0]-p[0],q[2]-p[2],q[1]-p[1]),L=v.length();bonds.push(at((p[0]+q[0])/2,(p[2]+q[2])/2,(p[1]+q[1])/2,new T.Quaternion().setFromUnitVectors(up,v.normalize()),V(1,L,1)))}}}
+const gem=[0,.0,.05,.1,.55][K];
+inst(new T.SphereGeometry(.118,24,18),M(0x6c7588,.36,.25,{clearcoat:.6,emissive:0xff4a10,emissiveIntensity:gem}),atoms);inst(new T.CylinderGeometry(.045,.045,1,12),M(0x8791a5,.42,.3,{emissive:0xff4a10,emissiveIntensity:gem}),bonds);
+{const li=[];const n=nar?[.3,.72]:[.16,.42,.68,.9];Y.slice(0,4).forEach((y,j)=>n.forEach((f,i)=>{if(K>=4&&(i+j)%2)return;li.push(at(X0+(X1-X0)*f+(j%2?.12:-.08),y+.51,.72))}));inst(new T.SphereGeometry(.25,32,24),M(0xf2a02c,.3,0,{clearcoat:.8,emissive:0xff8a1c,emissiveIntensity:.12+.3*hot}),li)}
+// ── 보호막(SEI): 음극 표면을 덮은 얇은 조각들. 뜨거워지면 깨져 떨어진다
+{const g=[],film=[],ts=.31,ex=X1+.27;for(let y=-2.42;y<=2.45;y+=ts)for(let z=-1.02;z<=1.05;z+=ts)g.push([y,z]);
+ for(const[y,z]of g){const a=rnd(),b=rnd(),d=rnd();const wob=(rnd()-.5)*.05;
+  const br=K===0?0:K===1?(Math.exp(-((y-.95)**2)/.42)+Math.exp(-((y+1.15)**2)/.5)>.42+a*.35?1:0):a<(K===2?.72:K===3?.86:.97)?1:0;
+  if(!br){film.push(at(ex+wob,y,z,eu((rnd()-.5)*.12,(rnd()-.5)*.12,(rnd()-.5)*.08)));continue}
+  if(K>=3&&b<.7||K===2&&b<.45)continue; // 많은 조각은 이미 녹아 없어졌다
+  const far=.18+b*(K===1?.62:.8);film.push(at(ex+far,y+(d-.35)*.5,z+(rnd()-.5)*.3,eu(rnd()*2.4,rnd()*2.4,rnd()*2.4),V(1,.55+d*.4,.55+a*.4)))}
+ inst(new T.BoxGeometry(.075,ts*.93,ts*.93),M(0x9fd36a,.35,0,{transparent:true,opacity:.86,clearcoat:.7,emissive:K?0xff7a20:0x000000,emissiveIntensity:K?.16:0}),film)}
+// ── 분리막: 구멍 뚫린 섬유 그물. 녹으면 가운데가 뚫리고 가장자리에 방울이 맺힌다
+{const hole=K>=2?(K===2?1.02:K===3?1.35:1.75):0,fib=M(K>=2?0xe9e2d2:0xf3f6fa,K>=2?.4:.7,0,{clearcoat:K>=2?.7:0,emissive:0xff6a20,emissiveIntensity:K>=2?.1+.12*(K-2):0});
+ for(let i=0;i<104;i++){let y=(rnd()-.5)*4.9,z=(rnd()-.5)*(D-.1),x=(rnd()-.5)*.36;const a=(rnd()-.5)*2.6,L=.7+rnd()*1.1,p=[],w=.034+rnd()*.03;const j=[0,0,0,0,0].map(()=>[(rnd()-.5)*.07,(rnd()-.5)*.1]);
+  if(hole&&Math.abs(y)<hole)y=Math.sign(y||1)*(hole+rnd()*.32);
+  for(let t=-2;t<=2;t++){let yy=y+Math.cos(a)*L*t/4+j[t+2][1],zz=z+Math.sin(a)*L*t/4;if(hole&&Math.abs(yy)<hole)yy=Math.sign(y)*(hole+.02+rnd()*.1);p.push(V(x+j[t+2][0],Math.max(-2.45,Math.min(2.45,yy)),Math.max(-D/2,Math.min(D/2,zz))))}
+  add(new T.TubeGeometry(new T.CatmullRomCurve3(p),24,w*(hole?1.35:1),8),fib)}
+ if(hole){const dr=[];for(let i=0;i<34;i++){const sg=i%2?1:-1,R=.07+rnd()*.09;dr.push(at((rnd()-.5)*.34,sg*(hole-.02+rnd()*.1),(rnd()-.5)*D*.92,new T.Quaternion(),V(R,R*(sg>0?1.5:.8),R)))}inst(new T.SphereGeometry(1,20,16),fib,dr)}}
+// ── 양극: 코발트를 산소가 둘러싼 팔면체 판. 무너지면 기울고 산소(빨간 공)가 빠진다
+{const ed=.61,R=ed/Math.sqrt(3),h=ed*Math.sqrt(2/3)/2,v=[];for(let i=0;i<3;i++){const a=i*2*Math.PI/3+Math.PI/2;v.push([Math.cos(a)*R,h,Math.sin(a)*R])}for(let i=0;i<3;i++){const a=i*2*Math.PI/3-Math.PI/2;v.push([Math.cos(a)*R,-h,Math.sin(a)*R])}
+ const hull=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)for(let d=b+1;d<6;d++){const P=V(...v[a]),B=V(...v[b]),C=V(...v[d]);const n=B.clone().sub(P).cross(C.clone().sub(P)).normalize(),o=n.dot(P),side=v.map(q=>n.dot(V(...q))-o);if(side.every(x=>x<1e-5))hull.push(P,B,C);else if(side.every(x=>x>-1e-5))hull.push(P,C,B)}
+ const oct=new T.BufferGeometry().setFromPoints(hull);oct.computeVertexNormals();
+ const os=[],ox=new Map(),co=[],cx0=C0+ed/2,rz=ed*Math.sqrt(3)/2;const bad=K>=3?(K===3?1:1.7):0;
+ for(const y of Y)for(let j=-1;j<=1;j++)for(let i=0;i<9;i++){let x=cx0+i*ed+(j&1?ed/2:0),z=j*rz+.12,yy=y;if(x+ed/2>C1)continue;const near=bad*Math.max(0,1-(x-C0)/(K===3?2.6:5)),q=eu((rnd()-.5)*near*.9,(rnd()-.5)*near*.7,(rnd()-.5)*near*.9);const go=rnd();x+=(rnd()-.6)*near*.34;yy+=(rnd()-.5)*near*.34;z+=(rnd()-.5)*near*.2;
+  const m=at(x,yy,z,q);os.push(m);co.push(at(x,yy,z));for(const p of v){const w=V(...p).applyMatrix4(m);if(near>.12&&rnd()<near*.62)continue;ox.set([w.x,w.y,w.z].map(n=>n.toFixed(near?3:2)).join(),w.toArray())}}
+ const em={emissive:0xff4a18,emissiveIntensity:[0,0,.04,.2,.5][K]};
+ inst(oct,M(0x8a63d8,.28,.05,{transparent:true,opacity:.62,side:T.DoubleSide,clearcoat:.5,flatShading:true,...em}),os);
+ inst(new T.SphereGeometry(.1,20,16),M(0xe5483d,.35,0,{clearcoat:.5}),[...ox.values()].map(q=>at(...q)));inst(new T.SphereGeometry(.13,20,16),M(0x3a4cb4,.3,.2),co);
+ const eg=new T.EdgesGeometry(oct,1).attributes.position,pp=[],P=V(0,0,0);for(const m of os)for(let i=0;i<eg.count;i++){P.fromBufferAttribute(eg,i).applyMatrix4(m);pp.push(P.x,P.y,P.z)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pp,3));s.add(new T.LineSegments(g,new T.LineBasicMaterial({color:0xe3d4ff,transparent:true,opacity:.5})));
+ // 빠져나온 산소 O₂ — 서로 겹치지 않게 흩어 놓는다
+ let O2=null;if(K>=3){const o2=[],got=[],n=K===3?(nar?8:12):(nar?7:11);for(let k=0;k<4000&&got.length<n;k++){const x=C0+.15-rnd()*(K===3?2.45:3.2),y=(rnd()-.5)*4.3,z=.75+rnd()*.55;if(K===3&&Math.abs(y)<.5&&x<.9)continue;if(got.some(p=>Math.hypot(p[0]-x,p[1]-y)<(nar?.66:.74)))continue;got.push([x,y,z]);const a=rnd()*3.1,b=(rnd()-.5)*1.0,d=V(Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b)).multiplyScalar(.135);for(const q of[-1,1])o2.push(at(x+d.x*q,y+d.y*q,z+d.z*q))}
+  // 이름표가 가리킬 산소: 분리막과 양극 사이에서 가장 위
+  O2=got.filter(p=>p[0]>.35).sort((a,b)=>b[1]-a[1])[0];window.o2=O2;inst(new T.SphereGeometry(.165,28,20),M(0xe02a20,.3,0,{clearcoat:.9,envMapIntensity:.7}),o2)}}
+// ── 전해액과 거품(가스)
+{const x0=X0-.25,x1=C1+.25,g=new T.BoxGeometry(x1-x0,4.96,D+.12);const b=add(g,new T.MeshPhysicalMaterial({color:[0x35c3cf,0x6fb6a0,0xb0905a,0xc8743a,0xe2582a][K],transparent:true,opacity:[.1,.1,.1,.1,.12][K],roughness:.05,depthWrite:false,side:T.DoubleSide}),[(x0+x1)/2,0,0]);b.castShadow=b.receiveShadow=false;b.renderOrder=5;
+ const l=new T.LineSegments(new T.EdgesGeometry(g),new T.LineBasicMaterial({color:[0x7fd3dc,0x9fcbb4,0xd8b57a,0xe79a5c,0xff8a4a][K],transparent:true,opacity:.42}));l.position.copy(b.position);s.add(l);
+ const bm=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec3 n,e;void main(){vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);n=normalMatrix*mat3(instanceMatrix)*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n,e;void main(){vec3 N=normalize(n);float k=pow(1.-abs(dot(N,normalize(e))),1.7);vec3 h=normalize(normalize(e)+vec3(-.5,.8,.5));float g=pow(max(0.,dot(N,h)),60.);gl_FragColor=vec4(mix(vec3(.72,.86,.95),vec3(1.),g),clamp(.05+.6*k+g,0.,1.));}'});
+ const n=[0,14,24,30,20][K],bb=[];for(let i=0;i<n;i++){const an=K===1||rnd()<.6,x=an?X1+.25+rnd()*.85:(K===2?.35+rnd()*.6:C0-.8+rnd()*1.4),y=-2.1+rnd()*4.3,R=.06+rnd()*rnd()*.17;bb.push(at(x,y,.35+rnd()*.8,new T.Quaternion(),V(R,R,R)))}const o=inst(new T.SphereGeometry(1,28,20),bm,bb);if(o){o.castShadow=o.receiveShadow=false;o.renderOrder=8}}
+// ── 열과 불꽃
+if(K===1){for(const[y,k]of[[.95,1],[-1.15,.85]]){spr(WARM,X1+.12,y,.9,2.7*k,.62);spr(WARM,X1-.5,y,.9,3.6*k,.3)}PL(X1+.5,.95,1.4,14);PL(X1+.5,-1.15,1.4,11)}
+if(K>=2&&K<4){// 녹은 자리로 두 전극이 이어져 큰 전류가 흐른다
+ const arc=(y0,y1,z,am,w,col)=>{const p=[];const n=11;for(let i=0;i<=n;i++){const t=i/n;p.push(V(X1+.1+(C0-X1-.15)*t,y0+(y1-y0)*t+(i&&i<n?(rnd()-.5)*am:0),z+(i&&i<n?(rnd()-.5)*am*.6:0)))}const o=add(new T.TubeGeometry(new T.CatmullRomCurve3(p,false,'catmullrom',0),160,w,8),new T.MeshBasicMaterial({color:col,toneMapped:false}));o.castShadow=o.receiveShadow=false;o.renderOrder=18;return p};
+ const f=K===2?1:.55;const a=arc(.12,-.05,.95,.42,.034*f,0xfff6e2);arc(.42,.3,.8,.5,.017*f,0xffd9a0);arc(-.3,-.42,.85,.5,.017*f,0xffd9a0);
+ for(const p of a.filter((_,i)=>i%2))spr(WARM,p.x,p.y,p.z,1.5*f+.3,.5*f);spr(WHITE,X1+.12,.1,1,1.35*f,.95*f);spr(WHITE,C0-.05,-.05,1,1.35*f,.95*f);spr(WARM,0,0,.6,5.4,.5*f);PL(0,.1,1.6,34*f,8);PL(X1,.1,1.3,16*f);PL(C0,0,1.3,16*f)}
+if(K===3){spr(WARM,C0+.7,.7,.9,4.4,.55);spr(WARM,C0+1.0,-1.0,.9,3.8,.45);spr(WARM,X1-.4,-.2,.8,3.6,.3);PL(C0+.9,.8,1.5,20,6);PL(C0+1.0,-1.1,1.5,15,6)}
+if(K===4){// 스스로 이어지는 불
+ const fl=tex(256,512,(g,w,h)=>{g.filter='blur(9px)';const q=g.createRadialGradient(w/2,h*.74,6,w/2,h*.62,h*.5);q.addColorStop(0,'rgba(255,244,206,1)');q.addColorStop(.22,'rgba(255,196,84,.95)');q.addColorStop(.55,'rgba(255,110,28,.6)');q.addColorStop(1,'rgba(190,34,6,0)');g.fillStyle=q;g.beginPath();g.moveTo(w*.5,h*.03);g.bezierCurveTo(w*.62,h*.3,w*.95,h*.5,w*.82,h*.8);g.bezierCurveTo(w*.74,h*.97,w*.26,h*.97,w*.18,h*.8);g.bezierCurveTo(w*.05,h*.52,w*.36,h*.34,w*.5,h*.03);g.fill()});
+ const span=C1-X0;for(let i=0;i<(nar?26:40);i++){const t=rnd(),x=X0+span*t,m=1-Math.abs(t-.5)*1.15,y=-1.6+rnd()*2.5,z=-.4+rnd()*1.7,S=1.2+rnd()*1.5*m;spr(fl,x,y+S*.4,z,S,.2+rnd()*.3,{sx:.55+rnd()*.2,sy:1.35,rot:(rnd()-.5)*.5})}
+ for(const[x,y,k,o]of[[0,-.2,8.6,.6],[-2.9,-.6,6,.42],[3,-.6,6,.42]])spr(WARM,nar?x*.6:x,y,.2,k,o);spr(WHITE,0,-.3,1.1,2.8,.45);
+ const sp=[];for(let i=0;i<70;i++){const x=(rnd()-.5)*span*.9,y=-1.6+rnd()*4.3,R=.018+rnd()*.03;sp.push(at(x,y,.4+rnd()*1.2,new T.Quaternion(),V(R,R*(1+rnd()*2),R)))}const o=inst(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:0xffc45e,toneMapped:false}),sp);o.castShadow=o.receiveShadow=false;
+ for(const x of[-3.2,-1.2,1.2,3.2])PL(nar?x*.6:x,-.3,1.9,22,8)}
+r.render(s,c);
+{const v=V(0,0,0),P=(x,y,z)=>{v.set(x,y,z).project(c);return[+((v.x+1)/2*100).toFixed(2),+((1-v.y)/2*100).toFixed(2)]};window.geo={w:W,h:H,neg:P((X0+X1)/2,2.1,0),pos:P((C0+C1)/2,2.1,0),sep:P(0,2.45,0),sei:P(X1+.27,2.42,0),hole:P(0,0,1),o2:P(...(window.o2||[0,0,0])),low:P(0,-2.5,1.1)}}
+document.title='ok';
+</script>
