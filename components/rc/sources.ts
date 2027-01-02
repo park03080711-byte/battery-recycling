@@ -4,7 +4,7 @@
  *  - 문자 출처: 문헌 목록 밖의 정책 · 기업 · 바탕 보고서 자료 (아래 extraSources)
  */
 export type Level = "paper" | "policy" | "company" | "judgement";
-export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8" | "D9" | "D10" | "D11" | "D12" | "D13" | "S1" | "S2" | "S3" | "S4" | "S5" | "S6";
+export type Extra = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7" | "P8" | "P9" | "P10" | "P11" | "P12" | "P13" | "P14" | "P15" | "P16" | "P17" | "P18" | "C1" | "C2" | "R" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8" | "D9" | "D10" | "D11" | "D12" | "D13" | "D14" | "D15" | "D16" | "S1" | "S2" | "S3" | "S4" | "S5" | "S6";
 export type Src = number | Extra;
 
 export const levelLabel: Record<Level, string> = {
@@ -44,7 +44,7 @@ export const extraSources: Record<Extra, { title: string; note: string; label: s
   C2: { title: "THOTH(토트) DisMantleBot — CES 2025 혁신상(Innovation Awards) 수상작 소개 페이지 (CES 주관사 CTA)", note: "기업 자체 발표 · 외부 검증 전", label: "기업" },
   D1: { title: "B. Saha, K. Goebel (2007). Battery Data Set — NASA Prognostics Data Repository, NASA Ames Research Center (셀 B0005 · B0006 · B0007 · B0018). 원본 .mat 그대로 담은 GitHub 사본(XiuzeZhou/RUL)에서 받아 처리. 시험 장치와 셀 설명은 data.nasa.gov의 Li-ion Battery Aging Datasets", note: "공개 데이터 · 미국 정부 공개 자료", label: "NASA" },
   D2: { title: "R.K. Iyer, J.C. Kelly (2023). Updates to Lithium-Ion Battery Material Composition for Vehicles. Argonne National Laboratory, GREET 기술 문서 — 표 5(전기 승용차 팩 Wh/kg) · 표 12(400마일 전기 승용차 팩 재료 무게 비율, BatPaC 5.1 계산값). greet.anl.gov/files/battery_updates", note: "미국 국립연구소 공개 자료 · 모델 계산값(실측 아님)", label: "아르곤" },
-  D3: { title: "U.S. Geological Survey (2026). Mineral Commodity Summaries 2026 — 니켈 · 코발트 · 리튬 · 망간 · 구리 · 알루미늄 장의 Salient Statistics 가격 줄(2021–2025, 2025는 추정). 리튬 가격은 Benchmark Mineral Intelligence 인용. pubs.usgs.gov/periodicals/mcs2026", note: "미국 정부 공개 자료 · 연평균 시세", label: "USGS" },
+  D3: { title: "U.S. Geological Survey (2026). Mineral Commodity Summaries 2026 — 니켈 · 코발트 · 리튬 · 망간 · 구리 · 알루미늄 · 철강 스크랩 장의 Salient Statistics 가격 줄(2021–2025, 2025는 추정)과 코발트 장의 생산국 설명. 리튬 가격은 Benchmark Mineral Intelligence 인용. pubs.usgs.gov/periodicals/mcs2026", note: "미국 정부 공개 자료 · 연평균 시세", label: "USGS" },
   D4: { title: "The Royal Swedish Academy of Sciences (2019). Scientific Background on the Nobel Prize in Chemistry 2019: Lithium-Ion Batteries. kva.se/app/uploads/2019/10/scibackkeen19.pdf", note: "노벨위원회 해설 자료", label: "노벨 2019" },
   D5: { title: "MIT Electric Vehicle Team (2008). A Guide to Understanding Battery Specifications. web.mit.edu/evt/summary_battery_specifications.pdf", note: "대학 학생팀 해설 자료 · 용어 정의", label: "MIT EVT" },
   D6: { title: "Battery University. BU-409: Charging Lithium-ion. batteryuniversity.com/article/bu-409-charging-lithium-ion", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-409" },
@@ -55,6 +55,9 @@ export const extraSources: Record<Extra, { title: string; note: string; label: s
   D11: { title: "Battery University. BU-410: Charging at High and Low Temperatures. batteryuniversity.com/article/bu-410-charging-at-high-and-low-temperatures", note: "업계 해설 자료 · Cadex Electronics 운영", label: "BU-410" },
   D12: { title: "OpenStax. College Physics for AP Courses 2e, 20.1 Current · 21.2 Electromotive Force: Terminal Voltage. openstax.org/books/college-physics-ap-courses-2e", note: "공개 대학 교재", label: "OpenStax" },
   D13: { title: "Apple. Why Lithium-ion? apple.com/batteries/why-lithium-ion", note: "제조사 안내 · 충전 사이클 세는 법", label: "Apple" },
+  D14: { title: "BloombergNEF (2025. 12. 9.). Lithium-Ion Battery Pack Prices Fall to $108 Per Kilowatt-Hour, Despite Rising Metal Prices · (2026. 12. 1.). Battery Pack Prices Rise 5% to $117 per Kilowatt-Hour. about.bnef.com", note: "시장조사 기관의 해마다 하는 배터리 가격 조사 보도자료 · IEA도 이 조사를 씀", label: "BNEF" },
+  D15: { title: "International Energy Agency (2026). Global EV Outlook 2026 — Electric vehicle batteries. iea.org/reports/global-ev-outlook-2026/electric-vehicle-batteries", note: "국제에너지기구 보고서", label: "IEA 2026" },
+  D16: { title: "International Energy Agency (2024). Batteries and Secure Energy Transitions — Executive summary. iea.org/reports/batteries-and-secure-energy-transitions/executive-summary", note: "국제에너지기구 보고서", label: "IEA 2024" },
   S1: { title: "「연구실 내 배터리 취급·관리 매뉴얼」. 서울대학교 게시본(fam.snu.ac.kr, 2024. 11.)", note: "연구실 안전 매뉴얼 · 문서에 발행 기관 표기가 없으나 과학기술정보통신부 사고 보고 절차를 담고 있음", label: "연구실 매뉴얼" },
   S2: { title: "소방청 (2024. 7. 23.). 스마트폰, 블루투스 헤드셋 등에 쓰이는 ‘리튬이온배터리’, 화재예방 이렇게 하세요! 대한민국 정책브리핑. korea.kr/news/policyNewsView.do?newsId=148931754", note: "정부 안내", label: "소방청" },
   S3: { title: "OSHA (2025. 1.). Lithium-ion Battery Safety. Fact Sheet FS-4480. osha.gov/sites/default/files/publications/OSHA4480.pdf", note: "미국 직업안전보건청 안내", label: "OSHA 2025" },

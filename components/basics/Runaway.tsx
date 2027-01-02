@@ -73,7 +73,7 @@ export function Runaway() {
         <figcaption>그림 4-1. 그림 1-1의 셀 속이 뜨거워지는 모습을 그린 개념도예요. 시작 온도는 재료 · 충전 정도 · 데우는 속도에 따라 달라요. 안에서 단락되면 앞 단계를 건너뛰고 갑자기 뜨거워지기도 해요.</figcaption>
       </figure>
 
-      <figure className="rc-panel bs-panel bs-arc">
+      <figure id="g-heat" className="rc-panel bs-panel bs-arc">
         <div className="hd">
           <h4>실제로 데워 본 18650 셀 세 가지</h4>
           <Mark kind="paper" chip>

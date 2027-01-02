@@ -3,6 +3,8 @@ import { CATHODES, N_ION, arrived, progress } from "../components/basics/ion";
 import { CD, CV_FILL, EFF, T_ALL, T_CHG, T_USE, at, hms } from "../components/basics/charge";
 import { STEPS, TESTS, T_AXIS, pace } from "../components/basics/heat";
 import { CORE, PACK, SWELL, mm, pct } from "../components/basics/why";
+import { HEAVIER, LFP_METAL, NMC_METAL, NMC_METAL_USD, NMC_RANGE, PACK_USD, SAVE, SAVE_PCT } from "../components/basics/cost";
+import CELLS from "../data/basics/cells.json";
 import { CELL_AH, CELL_V, pack, place } from "../components/basics/pack";
 import { OCV, R_IN, SETS, drop, gauges, heat, vAt } from "../components/basics/load";
 import { lowContrast, wake } from "./contrast";
@@ -178,7 +180,7 @@ test("각형은 왜 그럴까: 원통형과 나란히 놓은 그림 셋과 논�
     }
 });
 
-test("좁은 폭에서도 시험 카드 · 열폭주 그림의 글자가 넘치지 않는다", async ({ page }) => {
+test("좁은 폭에서도 팩 가격 · 시험 카드 · 열폭주 그림의 글자가 넘치지 않는다", async ({ page }) => {
   await page.goto("/basics/battery");
   for (const width of [320, 360, 760, 1024]) {
     await page.setViewportSize({ width, height: 900 });
@@ -189,6 +191,10 @@ test("좁은 폭에서도 시험 카드 · 열폭주 그림의 글자가 넘치�
       if (document.documentElement.scrollWidth > innerWidth) out.push("가로 넘침");
       for (const b of all(".bs-tr .bs-seg button")) if (b.scrollWidth > b.clientWidth + 1 || box(b).height > 60) out.push(`버튼 ${b.textContent}`);
       for (const r of all(".bs-arc .r")) if (box(r.querySelector("strong")!).right > box(r.querySelector(".trk")!).right) out.push(`값 ${r.textContent}`);
+      // 그림 1-3: 금속 이름끼리 겹치지 않고, 막대 속 글자가 막대 안에 든다
+      const [ni, co] = all("#g-lfp .nmc .pic li").map(box);
+      if (ni.right + 3 > co.left) out.push("니켈 · 코발트 이름이 겹침");
+      for (const t of all("#g-lfp .bar, #g-lfp .gap")) if (t.scrollWidth > t.clientWidth + 1) out.push(`막대 ${t.textContent}`);
       const card = box(document.querySelector(".bs-test svg")!);
       for (const t of document.querySelectorAll(".bs-test svg text")) if (box(t).right > card.right + 0.5 || box(t).top < card.top - 0.5 || box(t).bottom > card.bottom + 0.5) out.push(`치수 ${t.textContent}`);
       return out;
@@ -327,7 +333,7 @@ test("전압 눈금 · 한 줄 정리 · 마지막 표", async ({ page }) => {
   await expect(page.locator(".bs-sum tbody tr")).toHaveCount(3);
   // 그림 번호가 빠지거나 겹치지 않는다
   const nums = await page.locator(".bs figcaption").evaluateAll((els) => els.map((e) => e.textContent!.match(/그림 (\d-\d)/)?.[1]).filter(Boolean));
-  expect(nums).toEqual(["1-1", "1-2", "2-1", "2-2", "2-3", "3-1", "3-2", "4-1", "4-2"]);
+  expect(nums).toEqual(["1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "4-1", "4-2"]);
 });
 
 test("그림 1-2: 수면이 전위 눈금과 맞고, 양극을 바꾸면 따라 움직인다", async ({ page }) => {
@@ -351,6 +357,45 @@ test("그림 1-2: 수면이 전위 눈금과 맞고, 양극을 바꾸면 따라 
     return +im.getAttribute("y")! + +im.getAttribute("height")! * 0.3426 - +svg.querySelector(".lvl")!.getAttribute("d")!.split(" ")[1];
   });
   expect(Math.abs(off)).toBeLessThan(1);
+});
+
+test("그림 1-3의 계산: 절감액과 금속값이 출처에서 다시 나온다", () => {
+  // BNEF 2025년 조사의 두 평균에서
+  expect(SAVE).toBe(128 - 81);
+  expect(SAVE_PCT).toBe(Math.round((47 / 128) * 100));
+  // 니켈 15,000달러/t · 코발트 15달러/lb(USGS 2025) × NMC622 팩 1 kWh에 든 무게
+  const [ni, co] = NMC_METAL,
+    [fe] = LFP_METAL;
+  expect(ni.usd).toBeCloseTo((ni.g / 1000) * 15, 6);
+  expect(co.usd).toBeCloseTo((co.g / 453.59237) * 15, 6);
+  expect(NMC_METAL_USD).toBeGreaterThan(NMC_RANGE[0]);
+  expect(NMC_METAL_USD).toBeLessThan(NMC_RANGE[1]);
+  expect(NMC_METAL_USD).toBeLessThan(SAVE); // 차이의 일부일 뿐이라는 설명과 맞는다
+  expect(HEAVIER).toBeCloseTo(1.3, 1);
+  // 금속 덩어리는 그 무게로 그렸다: 부피 = 무게 ÷ 밀도
+  for (const [m, rho] of [[ni, 8.908], [co, 8.9], [fe, 7.874]] as const) {
+    expect(CELLS.metal[m.id].g).toBeCloseTo(m.g, 0);
+    expect(CELLS.metal[m.id].cm ** 3 * rho).toBeCloseTo(CELLS.metal[m.id].g, 0);
+  }
+});
+
+test("그림 1-3: 막대의 길이가 값에 비례하고, [LiFePO₄] 설명에서 이어진다", async ({ page }) => {
+  await page.goto("/basics/battery");
+  const fig = page.locator("#g-lfp");
+  const w = (s: string) => fig.locator(s).evaluate((e) => e.getBoundingClientRect().width);
+  for (const [s, usd] of [[".nmc .bar", PACK_USD.nmc], [".nmc .mt", NMC_METAL_USD], [".lfp .bar", PACK_USD.lfp], [".lfp .gap", SAVE]] as const) expect((await w(s)) / (await w(".nmc .trk")), s).toBeCloseTo(usd / PACK_USD.nmc, 2);
+  const say = page.locator(".bs-volt-r .d").first();
+  await expect(say).not.toContainText("싸요");
+  await page.getByRole("button", { name: /LiFePO₄/ }).click();
+  await expect(say).toContainText(new RegExp(`약 ${SAVE_PCT}\\s% 싸요`));
+  await say.getByRole("link", { name: "그림 1-3" }).click();
+  await expect(fig.locator("h4").first()).toBeInViewport();
+  await expect(fig).toContainText(new RegExp(`약 ${SAVE_PCT}\\s% 싸요`));
+  // 4절의 실험 값과 같은 숫자를 쓴다
+  const top = (id: string) => TESTS.find((t) => t.id === id)!.max;
+  await expect(fig.locator(".pts")).toContainText(new RegExp(`${top("NMC")}\\s°C까지 치솟고 LFP는 ${top("LFP")}\\s°C`));
+  await fig.getByRole("link", { name: "그림 4-2" }).click();
+  await expect(page.locator("#g-heat h4").first()).toBeInViewport();
 });
 
 test("그림 파일이 모두 열린다", async ({ page }) => {
