@@ -33,7 +33,8 @@ function useGlide(to: number, ms = 520) {
   return v;
 }
 
-export function VoltageGap() {
+/** save: LFP 팩이 NMC 팩보다 싼 비율(%) — 그림 1-3의 값 */
+export function VoltageGap({ save }: { save: number }) {
   const [id, setId] = useState<CathodeId>("lco");
   const [ref, W] = useWidth<HTMLDivElement>(700);
   const c = CATHODES[id];
@@ -167,7 +168,15 @@ export function VoltageGap() {
             {c.v.toFixed(2)} − {V_GRAPHITE.toFixed(2)} = <b>{c.cell.toFixed(2)}&nbsp;V</b>
           </p>
           <Mark kind={c.cellFrom}>{c.cellFrom === "paper" ? "셀 전압: 학술 문헌" : "셀 전압: 문헌 값으로 재계산"}</Mark>
-          <p className="d">{id === "lco" ? "휴대폰 · 노트북 배터리에 쓰여 온 조합이에요. 리튬이 양극에 더 단단히 붙어 전압이 높아요." : "ESS에 많이 쓰는 조합이에요. 전압은 낮지만 니켈 · 코발트가 들어가지 않아요."}</p>
+          <p className="d">
+            {id === "lco" ? (
+              "휴대폰 · 노트북 배터리에 쓰여 온 조합이에요. 리튬이 양극에 더 단단히 붙어 전압이 높아요."
+            ) : (
+              <>
+                ESS에 많이 쓰는 조합이에요. 전압은 낮지만 니켈 · 코발트가 들어가지 않아요. 팩 값은 둘 다 들어가는 NMC 배터리보다 <b>약 {save}&nbsp;%</b> 싸요. 까닭과 다른 좋은 점은 <a className="bs-nw" href="#g-lfp">그림 1-3</a>에 있어요.
+              </>
+            )}
+          </p>
         </div>
       </div>
       <figcaption>

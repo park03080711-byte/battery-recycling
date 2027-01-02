@@ -126,6 +126,35 @@
 .bs-volt-r .big { font-size: 24px; font-weight: 700; color: var(--ism-color-foreground); }
 .bs-volt-r .big b { font-size: 60px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
 .bs-volt-r .d { margin-top: 12px; line-height: 1.7; }
+/* 1-3 니켈 · 코발트가 없으면: 금속 덩어리 | 팩 가격 막대 */
+.bs { --b-nmc: #5d6a80; --b-lfp: #1c7a5e; }
+[data-theme="dark"] .bs { --b-nmc: #5d6a80; --b-lfp: #1f8365; }
+.bs-lfp, .bs-arc { scroll-margin-top: 138px; }
+.bs-lfp .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
+.bs-lfp h4 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.4; color: var(--ism-color-foreground); }
+.bs-lfp .hd p { font-size: 14px; color: var(--rc-sub); }
+.bs-lfp .bs-volt { margin-top: 10px; }
+.bs-lfp .row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 24px; align-items: center; }
+.bs-lfp .row + .row { margin-top: 12px; }
+.bs-lfp .pic { position: relative; padding-bottom: 42px; }
+.bs-lfp .pic img { display: block; width: 100%; height: auto; }
+.bs-lfp .pic li { position: absolute; left: var(--x); bottom: 0; transform: translateX(-50%); font-size: 13px; font-weight: 600; line-height: 1.45; text-align: center; white-space: nowrap; color: var(--rc-sub); }
+.bs-lfp .pic li b { display: block; font-size: 15px; font-weight: 800; color: var(--b-pos); }
+.bs-lfp .n { font-size: 15px; line-height: 1.5; }
+.bs-lfp .n b { font-size: 18px; font-weight: 800; color: var(--ism-color-foreground); }
+.bs-lfp .trk { position: relative; margin-top: 6px; }
+.bs-lfp .bar { height: 42px; padding-left: 14px; border-radius: 4px; font-size: 19px; font-weight: 800; line-height: 42px; white-space: nowrap; color: #fff; background: var(--b-nmc); }
+.bs-lfp .lfp .bar { border-radius: 4px 0 0 4px; background: var(--b-lfp); }
+.bs-lfp .mt { position: absolute; right: 0; top: 0; height: 42px; border-left: 2px solid var(--rc-panel); border-radius: 0 4px 4px 0; background: var(--b-pos); }
+.bs-lfp .mt-t { margin-top: 3px; font-size: 13.5px; font-weight: 700; text-align: right; color: var(--b-pos); }
+.bs-lfp .gap { position: absolute; right: 0; top: 0; height: 42px; border: 2px dashed var(--b-ok); border-left: 0; border-radius: 0 4px 4px 0; font-size: 16px; font-weight: 800; line-height: 38px; text-align: center; white-space: nowrap; color: var(--b-ok); }
+.bs-lfp .mks { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.bs-lfp .pts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 36px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--b-line); }
+.bs-lfp .pts small { display: block; font-size: 14px; font-weight: 800; }
+.bs-lfp .ok { color: var(--b-ok); } .bs-lfp .no { color: var(--b-weak); }
+.bs-lfp .pts p { margin-top: 4px; font-size: 15px; line-height: 1.7; }
+/* 본문 속 링크(출처 번호는 제외) */
+.bs-volt-r .d > a, .bs-lfp .pts p > a { color: var(--rc-link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .bs-qa { max-width: 50em; border-bottom: 1px solid var(--b-line); }
 .bs-qa details { border-top: 1px solid var(--b-line); }
 .bs-qa summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 10px 0; font-size: var(--fs-md); font-weight: 800; line-height: 1.5; color: var(--ism-color-foreground); cursor: pointer; list-style: none; }
@@ -140,9 +169,17 @@
   .bs-say, .bs-volt { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .bs-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bs-eq { grid-template-columns: minmax(0, 1fr); }
+  .bs-lfp .pts { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
 @media (max-width: 620px) {
   .bs-panel { padding: 16px 14px; }
+  /* 1-3: 금속 덩어리 옆에 이름, 막대는 그 아래 온 너비로 */
+  .bs-lfp .row { grid-template-columns: 176px minmax(0, 1fr); gap: 0 12px; }
+  .bs-lfp .row + .row { margin-top: 24px; }
+  .bs-lfp .val { display: contents; }
+  .bs-lfp .n b { display: block; }
+  .bs-lfp .trk { grid-column: 1 / -1; margin-top: 10px; }
+  .bs-lfp .gap { font-size: 15px; }
   .bs-btns { width: 100%; } .bs-btns button { flex: 1; min-width: 0; }
   .bs-range { flex: 1 1 100%; }
   .bs-parts { grid-template-columns: minmax(0, 1fr); gap: 18px; }

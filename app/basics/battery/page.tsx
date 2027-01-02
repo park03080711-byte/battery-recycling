@@ -8,6 +8,8 @@ import { ChargeCycle } from "@/components/basics/ChargeCycle";
 import { TestCard } from "@/components/basics/TestCard";
 import { CD, CV_FILL, EFF, T_CHG, T_USE, vAtFill } from "@/components/basics/charge";
 import { CellShapes } from "@/components/basics/CellShapes";
+import { SAVE_PCT } from "@/components/basics/cost";
+import { LfpWhy } from "@/components/basics/LfpWhy";
 import { PrismaticWhy } from "@/components/basics/PrismaticWhy";
 import { CELL_V } from "@/components/basics/pack";
 import { Hazards } from "@/components/basics/Hazards";
@@ -130,11 +132,17 @@ export default function BatteryBasicsPage() {
             <p>
               높은 곳의 물이 낮은 곳으로 흐르려는 것과 비슷해요. 높이 차이가 전압, 흐르는 물의 양이 전류예요. 전선을 끊으면 전자가 갈 길이 없고, 이온도 전자 없이 혼자 계속 갈 수 없어서 함께 멈춰요. 그래서 스위치를 켰을 때만 전기가 나와요.
             </p>
-            <VoltageGap />
+            <VoltageGap save={SAVE_PCT} />
+
+            <h3 className="bs-h3">니켈 · 코발트가 없으면 무엇이 좋을까</h3>
+            <p>
+              인산철리튬 배터리(LFP)는 전압이 낮은데도 ESS에 가장 많이 써요. 2025년에 새로 설치된 배터리 저장장치의 90&nbsp;%를 넘게 차지했어요. <Cite src={["D15"]} /> 니켈 · 망가니즈 · 코발트를 쓰는 배터리(NMC)와 견줘 보면 까닭이 보여요.
+            </p>
+            <LfpWhy />
 
             <p className="bs-key">
               <b>한 줄 정리</b>
-              <span>리튬이 양극으로 가려는 힘이 전압이고, 이온과 전자의 길이 갈리기 때문에 그 힘을 전기로 꺼내 쓸 수 있어요.</span>
+              <span>리튬이 양극으로 가려는 힘이 전압이고, 이온과 전자의 길이 갈리기 때문에 그 힘을 전기로 꺼내 쓸 수 있어요. 양극 재료를 바꾸면 전압도 값도 달라져요.</span>
             </p>
 
             <h3 className="bs-h3">헷갈리기 쉬운 것</h3>
@@ -393,7 +401,7 @@ export default function BatteryBasicsPage() {
             </ul>
           </nav>
 
-          <RefsSection fold papers={[53, 106, 108, 109, 110, 111, 112, 113, 114, 115]} other={["D1", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "S1", "S2", "S3", "S4", "S5"]} note="그림 속 계산은 components/basics의 ion.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py, 그림 1-1의 장면은 tools/ion, 2-2는 tools/meter, 1-2 · 3-1과 2절 · 4절의 셀 그림은 tools/cells, 4-1은 tools/heat, 3절의 셀 · 모듈 · 팩 사진은 tools/anatomy에 있습니다." />
+          <RefsSection fold papers={[53, 106, 108, 109, 110, 111, 112, 113, 114, 115]} other={["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D14", "D15", "D16", "S1", "S2", "S3", "S4", "S5"]} note="그림 속 계산은 components/basics의 ion.ts · cost.ts · charge.ts · load.ts · pack.ts, 기록 처리는 tools/nasa/charge.py, 그림 1-1의 장면은 tools/ion, 2-2는 tools/meter, 1-2 · 1-3 · 3-1과 2절 · 4절의 셀 그림은 tools/cells, 4-1은 tools/heat, 3절의 셀 · 모듈 · 팩 사진은 tools/anatomy에 있습니다." />
         </div>
       </main>
       <Footer />

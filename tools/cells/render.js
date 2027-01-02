@@ -1,4 +1,4 @@
-/* 셀 그림 렌더 → public/basics/cell-*.webp(그림 3-1), why-*.webp(그림 3-2), haz-*.webp(4절), tank.webp(그림 1-2), size.webp(그림 2-1), data/basics/cells.json(가로세로)
+/* 셀 그림 렌더 → public/basics/cell-*.webp(그림 3-1), why-*.webp(그림 3-2), haz-*.webp(4절), tank.webp(그림 1-2), metal-*.webp(그림 1-3), size.webp(그림 2-1), data/basics/cells.json(가로세로)
    실행: node tools/cells/render.js [장면 …] (저장소 맨 위에서, playwright와 sharp 필요) */
 const http = require("http");
 const fs = require("fs");
@@ -23,6 +23,9 @@ const SCENES = {
   side: [[560, 166], 16, null, 660],
   tank: [[520, 330], 16, null, 520],
   size: [[760, 460], 64, null, 900],
+  // 그림 1-3: 두 그림의 눈금이 같아야 해서 자르는 자리와 너비도 같다
+  nmc: [[520, 300], 96, [0, 30, 1040, 540], 720],
+  lfp: [[520, 300], 96, [0, 30, 1040, 540], 720],
   // 그림 3-2: 원통형(왼쪽) · 각형(오른쪽)을 나란히
   fit: [[500, 290], 96, [0, 30, 1000, 520], 1000],
   push: [[500, 290], 96, [0, 30, 1000, 520], 1000],
@@ -32,8 +35,13 @@ const SCENES = {
   hit: haz(-44),
   heat: haz(84),
 };
-const FILE = { cyl: "cell-cyl", pri: "cell-pri", pou: "cell-pou", side: "cell-side", tank: "tank", size: "size", fit: "why-fit", push: "why-push", cool: "why-cool", over: "haz-over", short: "haz-short", hit: "haz-hit", heat: "haz-heat" };
+const FILE = { cyl: "cell-cyl", pri: "cell-pri", pou: "cell-pou", side: "cell-side", tank: "tank", nmc: "metal-nmc", lfp: "metal-lfp", size: "size", fit: "why-fit", push: "why-push", cool: "why-cool", over: "haz-over", short: "haz-short", hit: "haz-hit", heat: "haz-heat" };
 const JSON_AT = "data/basics/cells.json";
+/* 그림 1-3: 팩 1 kWh의 양극에 든 금속의 무게(g) — components/basics/cost.ts의 계산과 같은지 tests/basics.spec.ts가 견준다 */
+const METAL = { nmc: { Ni: 518.2, Co: 173.5 }, lfp: { Fe: 683.2 } };
+const RHO = { Ni: 8.908, Co: 8.9, Fe: 7.874 }; // 밀도 g/cm³
+/** 정육면체로 뭉쳤을 때 한 변(cm) */
+const edge = (k, g) => +Math.cbrt(g / RHO[k]).toFixed(3);
 
 /** 불투명도가 min을 넘는 화소가 차지하는 자리 */
 async function solid(png, min) {
@@ -58,7 +66,7 @@ srv.listen(3212, "127.0.0.1", async () => {
     if (only.length && !only.includes(k)) continue;
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
     p.on("pageerror", (e) => console.error(k, e.message));
-    await p.goto(`http://127.0.0.1:3212/tools/cells/scene.html?s=${k}&w=${w}&h=${h}&n=${n}`, { waitUntil: "commit", timeout: 120000 });
+    await p.goto(`http://127.0.0.1:3212/tools/cells/scene.html?s=${k}&w=${w}&h=${h}&n=${n}${METAL[k] ? `&m=${Object.entries(METAL[k]).map(([e, g]) => `${e}:${edge(e, g)}`)}` : ""}`, { waitUntil: "commit", timeout: 120000 });
     await p.waitForFunction(() => document.title === "ok", null, { timeout: 400000 });
     const png = await p.screenshot({ omitBackground: true });
     if (process.env.RAW) fs.writeFileSync(path.join(process.env.RAW, `${k}.png`), png);
@@ -72,6 +80,11 @@ srv.listen(3212, "127.0.0.1", async () => {
       const at = await p.evaluate(() => ({ lv: window.at(1.35, 0, 0), bot: window.at(0, -1.02, 1.35), l: window.at(-1.35, 0, 0), r: window.at(1.35, 0, 0) }));
       const X = (v) => +((v * 2 - left) / width).toFixed(4), Y = (v) => +((v * 2 - top) / height).toFixed(4);
       size.tankAt = { lv: Y(at.lv[1]), bot: Y(at.bot[1]), l: X(at.l[0]), r: X(at.r[0]) };
+    }
+    // 금속 덩어리: 무게 · 한 변의 길이와, 이름을 그 아래에 놓을 가로 자리(0~1)
+    if (METAL[k]) {
+      const at = await p.evaluate(() => window.blocks.map(([e, x, z]) => [e, window.at(x, 0, z)[0]]));
+      size.metal = { ...size.metal, ...Object.fromEntries(at.map(([e, x]) => [e, { g: METAL[k][e], cm: edge(e, METAL[k][e]), x: +((x * 2 - left) / width).toFixed(3) }])) };
     }
     // 크기 비교: 두 셀의 양 끝과 굵기를 그림 좌표(0~1)로 — 치수선을 그릴 때 쓴다
     if (k === "size") {

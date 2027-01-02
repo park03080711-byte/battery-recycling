@@ -1,4 +1,4 @@
-<!-- 배터리 기초의 셀 그림: 그림 3-1(cyl · pri · pou), 그림 3-2의 비교(fit · push · cool), 2주차 직렬 · 병렬 그림의 셀(side), 4절의 위험 넷(over · short · hit · heat), 그림 1-2의 물탱크(tank), 그림 2-1의 크기 비교(size). 실행: node tools/cells/render.js -->
+<!-- 배터리 기초의 셀 그림: 그림 3-1(cyl · pri · pou), 그림 3-2의 비교(fit · push · cool), 2주차 직렬 · 병렬 그림의 셀(side), 4절의 위험 넷(over · short · hit · heat), 그림 1-2의 물탱크(tank), 그림 1-3의 금속 덩어리(nmc · lfp), 그림 2-1의 크기 비교(size). 실행: node tools/cells/render.js -->
 <!doctype html><meta charset=utf-8><style>body{margin:0;background:transparent}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type=module>
@@ -237,6 +237,18 @@ if(what==='cool'){// 가운데 높이에서 잘라 온도를 색으로(열화상
     for(let k=0;k<n;k++){const zc=-a/2+p*(k+.5),m=heat(512,128,(x,y)=>{const Z=(zc+y*p/2)/(a/2);const big=(1-Z*Z)*(1-x**6*.55),own=1-y*y*.32;return .16+.84*Math.max(0,big)*own*(1-.12*x*x)});
       mk(new RoundedBoxGeometry(w,Hc,p-.012,5,.1),aluB,[XR,.34+Hc/2,zc]);const q=mk(new T.PlaneGeometry(w-.14,p-.13),m,[XR,.34+Hc+.004,zc],[-Math.PI/2,0,0]);q.castShadow=false}}
   far(58,15.0,.6,.16)}
+// ───────── 그림 1-3: 팩 1 kWh의 양극에 든 금속을 정육면체로(1 = 1 cm). 기호와 변의 길이는 주소의 m=Ni:3.88,Co:2.69처럼 받는다
+if(what==='nmc'||what==='lfp'){
+  const KIND={Ni:[28,'#f3efe6','#cfc9bb',.3],Co:[27,'#cbd6e8','#a0aec6',.33],Fe:[26,'#bfc2c8','#90949c',.42]};
+  const block=(k,a,x,z,turn)=>{const[no,c1,c2,ro]=KIND[k],g=new T.Group();
+    const b=mk(new RoundedBoxGeometry(a,a,a,8,.13),M(0xffffff,ro,1,{map:brushed(c1,c2)}),[0,a/2,0],[0,0,0],g);
+    // 새긴 글자: 어두운 글자 오른쪽 아래에 밝은 모서리를 겹쳐 파인 것처럼 보이게 한다
+    const t=tex(1024,1024,(q,w)=>{const put=(s,x,y,px,wt)=>{q.font=`${wt} ${px}px "Noto Sans CJK KR",sans-serif`;q.fillStyle='rgba(255,255,255,.75)';q.fillText(s,x+5,y+6);q.fillStyle='rgba(22,27,36,.9)';q.fillText(s,x,y)};q.textBaseline='alphabetic';q.textAlign='center';put(k,w/2,w*.66,470,800);q.textAlign='left';put(String(no),w*.1,w*.215,130,700)});
+    const f=mk(new T.PlaneGeometry(a*.94,a*.94),M(0xffffff,.55,.1,{map:t,transparent:true}),[0,a/2,a/2+.02],[0,0,0],g);f.castShadow=false;f.receiveShadow=false;
+    g.position.set(x,0,z);g.rotation.y=turn;s.add(g);(window.blocks??=[]).push([k,x,z]);return b};
+  const L=Q.get('m').split(',').map((q)=>q.split(':')).map(([k,a])=>[k,+a]);
+  if(L.length>1){block(L[0][0],L[0][1],-2.8,0,.42);block(L[1][0],L[1][1],2.95,.35,.42)}else block(L[0][0],L[0][1],0,0,.42);
+  s.environmentIntensity=.82;fill.intensity=1.7;fill.position.set(11,4,13);c.near=40;far(21,13,2.15);KP.set(-7,14,8)}
 if(what==='tank'){// 그림 1-2의 물탱크(원통 유리 수조). 수면은 y = 0
   fl.visible=false;const R=1.35,top=.46,bot=-1.02,Rw=1.295,wb=bot+.1;
   const VS='varying vec3 n,e,q;void main(){n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);e=normalize(-m.xyz);q=position;gl_Position=projectionMatrix*m;}';
@@ -261,7 +273,7 @@ c.position.set(...cam);c.lookAt(...look);c.updateProjectionMatrix();
 // ───────── 빛을 조금씩 옮겨 여러 번 찍고 평균 낸다(부드러운 그림자)
 const bw=W*DPR,bh=H*DPR,acc=new Float32Array(bw*bh*4),px=new Uint8Array(bw*bh*4),gl=r.getContext();
 for(let i=0;i<NS;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/NS)*2.6;key.position.copy(KP).add(V(Math.cos(a)*q,Math.sin(a*1.7)*q*.4,Math.sin(a)*q));c.setViewOffset(W,H,(i%4)/4-.375,(Math.floor(i/4)%4)/4-.375,W,H);r.render(s,c);gl.readPixels(0,0,bw,bh,gl.RGBA,gl.UNSIGNED_BYTE,px);for(let j=0;j<acc.length;j++)acc[j]+=px[j]}
-const sm=(t)=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},FE=what==='side'||what==='tank'?1:/^(fit|push|cool)$/.test(what)?26:110,edge=(x,y)=>sm((x+1)/FE)*sm((bw-x)/FE)*sm((bh-y)/FE);
+const sm=(t)=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},FE=what==='side'||what==='tank'?1:/^(fit|push|cool|nmc|lfp)$/.test(what)?26:110,edge=(x,y)=>sm((x+1)/FE)*sm((bw-x)/FE)*sm((bh-y)/FE);
 const e=document.createElement('canvas');e.width=bw;e.height=bh;e.style.cssText=`width:${W}px;height:${H}px`;const g2=e.getContext('2d'),im=g2.createImageData(bw,bh);
 for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const a=(y*bw+x)*4,b=((bh-1-y)*bw+x)*4,al=acc[b+3]/NS;im.data[a+3]=al*edge(x,y);if(al>0){const k=255/al/NS;im.data[a]=Math.min(255,acc[b]*k);im.data[a+1]=Math.min(255,acc[b+1]*k);im.data[a+2]=Math.min(255,acc[b+2]*k)}}
 g2.putImageData(im,0,0);document.body.append(e);document.title='ok';
